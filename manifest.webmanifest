@@ -1,0 +1,16 @@
+{
+  "name": "Groundhog.cast · Code Fauna",
+  "short_name": "Groundhog.cast",
+  "start_url": "/groundhog-cast/",
+  "scope": "/groundhog-cast/",
+  "display": "standalone",
+  "background_color": "#eef1ec",
+  "theme_color": "#eef1ec",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

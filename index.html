@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Gerado por scripts/gerar.py a partir de conteudo/. Não edite à mão. -->
+<title>Curso de séries temporais grátis em jogo: ARIMA, Holt-Winters e Prophet · Groundhog.cast</title>
+<meta name="description" content="Ementa de um jogo grátis para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost com defasagens e previsão conformal. Em desenho, em português e inglês.">
+<meta name="theme-color" content="#eef1ec">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/groundhog-cast/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/groundhog-cast/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Curso de séries temporais grátis em jogo: ARIMA, Holt-Winters e Prophet · Groundhog.cast">
+<meta property="og:description" content="Ementa de um jogo grátis para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost com defasagens e previsão conformal. Em desenho, em português e inglês.">
+<meta property="og:url" content="https://yucavalcante.com/groundhog-cast/">
+<meta property="og:image" content="https://yucavalcante.com/groundhog-cast/img/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Mulish:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=1">
+<link rel="stylesheet" href="css/tema.css?v=1">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Course",
+ "name": "Curso de séries temporais grátis em jogo: ARIMA, Holt-Winters e Prophet · Groundhog.cast",
+ "description": "Ementa de um jogo grátis para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost com defasagens e previsão conformal. Em desenho, em português e inglês.",
+ "url": "https://yucavalcante.com/groundhog-cast/",
+ "inLanguage": [
+  "pt-BR",
+  "en"
+ ],
+ "isAccessibleForFree": true,
+ "educationalLevel": "Intermediário",
+ "teaches": [
+  "previsão de séries temporais",
+  "time series forecasting",
+  "decomposição STL",
+  "previsão ingênua sazonal",
+  "suavização exponencial",
+  "Holt-Winters (ETS)",
+  "ACF e PACF",
+  "ARIMA",
+  "SARIMA e SARIMAX",
+  "Prophet",
+  "XGBoost e LightGBM com defasagens",
+  "Croston",
+  "previsão conformal",
+  "MAE, RMSE, MAPE e MASE",
+  "statsmodels"
+ ],
+ "image": "https://yucavalcante.com/groundhog-cast/img/capa.png",
+ "provider": {
+  "@type": "Organization",
+  "name": "Code Fauna",
+  "url": "https://yucavalcante.com/code-fauna/"
+ },
+ "author": {
+  "@type": "Person",
+  "name": "Yury Cavalcante",
+  "url": "https://yucavalcante.com/"
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": 0,
+  "priceCurrency": "BRL",
+  "category": "Free"
+ },
+ "syllabusSections": [
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 1: Primeira dobra",
+   "description": "Data, frequência, fuso horário, buracos, repetições e soma por período"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 2: Estações",
+   "description": "Tendência, sazonalidade, ciclo, feriados, decomposição clássica e STL"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 3: Cortina",
+   "description": "Previsão ingênua e ingênua sazonal, média móvel, corte no tempo, origem móvel e vazamento"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 4: Balança",
+   "description": "MAE, RMSE, MAPE, MASE, viés, custo de faltar e de sobrar"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 5: Bola de neve",
+   "description": "Suavização exponencial simples, Holt, Holt-Winters e ETS"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 6: Pegadas",
+   "description": "Estacionariedade, diferença, autocorrelação, ACF, PACF e passeio aleatório"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 7: Chalé ARIMA",
+   "description": "ARIMA, SARIMA, SARIMAX, variáveis externas, resíduos e escolha automática"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 8: Salão Prophet",
+   "description": "Prophet: tendência com mudanças, sazonalidades, feriados, ajuste e limites"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 9: Prateleiras",
+   "description": "XGBoost e LightGBM com defasagens, muitas séries, demanda intermitente, Croston e produto novo"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 10: Leque",
+   "description": "Faixa de previsão, quantis, cobertura, previsão conformal e cenários"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 11: Geada",
+   "description": "Detecção de anomalia, mudança de regime, atualização, monitoramento, Chronos e TimesFM"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 12: Almanaque",
+   "description": "Projeto final: uma previsão usada em uma decisão"
+  }
+ ]
+}
+</script>
+</head>
+<body data-titulo-pt="Curso de séries temporais grátis em jogo: ARIMA, Holt-Winters e Prophet · Groundhog.cast" data-titulo-en="Free time series course as a game: ARIMA, Holt-Winters and Prophet · Groundhog.cast" class="lado-esquerda">
+<a class="skip" href="#principal"><span data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</span></a>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>Groundhog<b>.cast</b></span></a>
+    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
+    <div class="ajustes">
+      <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+    </div>
+  </div>
+</header>
+
+<main id="principal">
+  <section class="cena" id="inicio" aria-labelledby="titulo">
+    <div class="cena-arte com-recorte" style="--cel-ar:680/830;--cel-l:211.76%;--cel-x:-109.56%;--cel-y:-2.89%"><svg viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="cena-t" ><title id="cena-t">Livro pop-up aberto: a marmota Groundhog, de cachecol listrado, sentada num montinho de neve, lê o caderno; à esquerda o papel faz um inverno com pinheiros e neve, à direita um outono de árvores laranja</title><image href="img/arte/cena.webp" width="1440" height="860" preserveAspectRatio="none"/></svg></div>
+    <div class="wrap cena-in">
+      <div class="hero-txt">
+        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / <span data-pt="Previsão de séries temporais" data-en="Time series forecasting">Previsão de séries temporais</span></p>
+        <h1 id="titulo" style="--letras:14">Groundhog<span>.cast</span></h1>
+        <p class="slogan" data-pt="Olhe para trás. Olhe adiante. Assuma o erro." data-en="Look back. Look ahead. Own the error.">Olhe para trás. Olhe adiante. Assuma o erro.</p>
+        <p class="lead" data-pt="Todo ano a marmota Groundhog adivinha o fim do inverno, e erra mais do que acerta. Agora ela quer prever direito: com Holt-Winters, ARIMA e Prophet, e contando a chance de estar errada." data-en="Every year Groundhog guesses when winter will end, and is wrong more often than right. Now she wants to forecast properly: with Holt-Winters, ARIMA and Prophet, and saying how likely she is to be wrong.">Todo ano a marmota Groundhog adivinha o fim do inverno, e erra mais do que acerta. Agora ela quer prever direito: com Holt-Winters, ARIMA e Prophet, e contando a chance de estar errada.</p>
+        <div class="hero-acoes">
+          <a class="btn primario" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
+          <a class="btn contorno" href="/finch-stat/"><span data-pt="Enquanto isso, jogue o Finch.stat" data-en="Meanwhile, play Finch.stat">Enquanto isso, jogue o Finch.stat</span></a>
+          <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
+        </div>
+        <ul class="stats"><li><b>12</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
+      </div>
+      
+    </div>
+  </section>
+
+  <section id="sobre" class="faixa f1">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+    <div class="wrap sobre">
+      <div class="revela"><p class="rotulo" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Groundhog.cast é um jogo para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA e Prophet. Série temporal é qualquer medida anotada ao longo do tempo, como vendas por dia ou chuva por mês." data-en="Groundhog.cast is a game to learn time series forecasting in Python: exponential smoothing, Holt-Winters, ARIMA, SARIMA and Prophet. A time series is any measurement written down over time, such as sales per day or rain per month.">Groundhog.cast é um jogo para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA e Prophet. Série temporal é qualquer medida anotada ao longo do tempo, como vendas por dia ou chuva por mês.</p></div>
+      <dl class="revela">
+        <div><dt data-pt="Para quem é" data-en="Who it is for">Para quem é</dt><dd data-pt="Quem planeja estoque, vendas, equipe, energia ou orçamento, pessoas de dados e estudantes de administração, economia e engenharia. Pede Python básico, média e leitura de gráfico." data-en="Anyone who plans stock, sales, staff, energy or budgets, data people and students of business, economics and engineering. It asks for basic Python, averages and reading charts.">Quem planeja estoque, vendas, equipe, energia ou orçamento, pessoas de dados e estudantes de administração, economia e engenharia. Pede Python básico, média e leitura de gráfico.</dd></div>
+        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Trilha sugerida: Dados. Combina com Finch.stat, que ensina a pensar com incerteza, e com Raccoon.ml, que apresenta o XGBoost." data-en="Suggested track: Data. It pairs with Finch.stat, which teaches how to think with uncertainty, and with Raccoon.ml, which introduces XGBoost.">Trilha sugerida: Dados. Combina com Finch.stat, que ensina a pensar com incerteza, e com Raccoon.ml, que apresenta o XGBoost.</dd></div>
+        <div><dt data-pt="Situação" data-en="Status">Situação</dt><dd data-pt="Próxima leva da Code Fauna, ainda sem número" data-en="Next batch of Code Fauna, no number yet">Próxima leva da Code Fauna, ainda sem número</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="jornada" class="faixa f0">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+    <div class="wrap">
+      <h2><small><span data-pt="A jornada · ementa" data-en="The journey · syllabus">A jornada · ementa</span></small><span data-pt="O livro de um ano inteiro" data-en="The book of a whole year">O livro de um ano inteiro</span></h2>
+      <p class="intro" data-pt="Cada estação é uma página que se abre e fica em pé. As páginas viradas são o passado, e só elas podem ser usadas para prever." data-en="Each season is a page that opens and stands up. The pages already turned are the past, and only they can be used to forecast.">Cada estação é uma página que se abre e fica em pé. As páginas viradas são o passado, e só elas podem ser usadas para prever.</p>
+      <p class="intro dica" data-pt="São 12 mundos em 4 atos. Toque num recorte para ver a missão e o que você sai sabendo." data-en="12 worlds in 4 acts. Tap a cutout to see its mission and what you’ll be able to do.">São 12 mundos em 4 atos. Toque num recorte para ver a missão e o que você sai sabendo.</p>
+
+      <div class="mapa com-lugares placa-embaixo mapa-celular" data-mapa>
+        <div class="mapa-palco" style="--ar:1112/940;--ar-cel:390/1800">
+          <div class="mapa-arte" aria-hidden="true"><svg viewBox="0 0 1112 940" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/mapa.webp" width="1112" height="940" preserveAspectRatio="none"/></svg></div>
+          <div class="mapa-arte mapa-arte-cel" aria-hidden="true"><svg viewBox="0 0 390 1800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/mapa-celular.webp" width="390" height="1800" preserveAspectRatio="none"/></svg></div>
+          <svg class="trilha" viewBox="0 0 1112 940" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path class="t-base" d="M0 0"/><path class="t-luz" d="M0 0" pathLength="1"/></svg>
+          <ul class="atos-rot" aria-hidden="true"><li class="ato-rot" style="--x:25.00%;--y:6.60%;--cx:50.00%;--cy:2.89%"><b><span data-pt="Ato 1" data-en="Act 1">Ato 1</span></b><span class="ato-nome" data-pt="Inverno" data-en="Winter">Inverno</span></li><li class="ato-rot" style="--x:75.00%;--y:6.60%;--cx:50.00%;--cy:27.89%"><b><span data-pt="Ato 2" data-en="Act 2">Ato 2</span></b><span class="ato-nome" data-pt="Primavera" data-en="Spring">Primavera</span></li><li class="ato-rot" style="--x:25.00%;--y:56.60%;--cx:50.00%;--cy:52.89%"><b><span data-pt="Ato 3" data-en="Act 3">Ato 3</span></b><span class="ato-nome" data-pt="Verão" data-en="Summer">Verão</span></li><li class="ato-rot" style="--x:75.00%;--y:56.60%;--cx:50.00%;--cy:77.89%"><b><span data-pt="Ato 4" data-en="Act 4">Ato 4</span></b><span class="ato-nome" data-pt="Outono" data-en="Fall">Outono</span></li></ul>
+          <ol class="nos" aria-label="Mundos" data-aria-pt="Mundos" data-aria-en="Worlds">
+          <li class="no-li" data-ato="1" style="--x:10.07%;--y:20.85%;--i:0;--cx:27.18%;--cy:8.56%">
+            <p class="no-ato"><span data-pt="Ato 1 · Inverno" data-en="Act 1 · Winter">Ato 1 · Inverno</span></p>
+            <button type="button" class="no" data-mundo="1" aria-controls="placa" aria-pressed="true">
+              <span class="no-n" aria-hidden="true">01</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-01.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><span data-pt="Primeira dobra" data-en="First Fold">Primeira dobra</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="1" style="--x:25.00%;--y:33.83%;--i:1;--cx:72.82%;--cy:8.56%">
+            
+            <button type="button" class="no" data-mundo="2" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">02</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-02.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><span data-pt="Estações" data-en="Seasons">Estações</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="1" style="--x:39.93%;--y:20.85%;--i:2;--cx:50.00%;--cy:18.00%">
+            
+            <button type="button" class="no" data-mundo="3" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">03</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-03.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><span data-pt="Cortina" data-en="Curtain">Cortina</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="2" style="--x:60.07%;--y:20.85%;--i:3;--cx:27.18%;--cy:33.56%">
+            <p class="no-ato"><span data-pt="Ato 2 · Primavera" data-en="Act 2 · Spring">Ato 2 · Primavera</span></p>
+            <button type="button" class="no" data-mundo="4" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">04</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-04.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><span data-pt="Balança" data-en="Scales">Balança</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="2" style="--x:75.00%;--y:33.83%;--i:4;--cx:72.82%;--cy:33.56%">
+            
+            <button type="button" class="no" data-mundo="5" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">05</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-05.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><span data-pt="Bola de neve" data-en="Snowball">Bola de neve</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="2" style="--x:89.93%;--y:20.85%;--i:5;--cx:50.00%;--cy:43.00%">
+            
+            <button type="button" class="no" data-mundo="6" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">06</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-06.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><span data-pt="Pegadas" data-en="Footprints">Pegadas</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="3" style="--x:10.07%;--y:70.85%;--i:6;--cx:27.18%;--cy:58.56%">
+            <p class="no-ato"><span data-pt="Ato 3 · Verão" data-en="Act 3 · Summer">Ato 3 · Verão</span></p>
+            <button type="button" class="no" data-mundo="7" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">07</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-07.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><span data-pt="Chalé ARIMA" data-en="ARIMA Lodge">Chalé ARIMA</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="3" style="--x:25.00%;--y:83.83%;--i:7;--cx:72.82%;--cy:58.56%">
+            
+            <button type="button" class="no" data-mundo="8" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">08</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-08.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><span data-pt="Salão Prophet" data-en="Prophet Hall">Salão Prophet</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="3" style="--x:39.93%;--y:70.85%;--i:8;--cx:50.00%;--cy:68.00%">
+            
+            <button type="button" class="no" data-mundo="9" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">09</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-09.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><span data-pt="Prateleiras" data-en="Many Shelves">Prateleiras</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="4" style="--x:60.07%;--y:70.85%;--i:9;--cx:27.18%;--cy:83.56%">
+            <p class="no-ato"><span data-pt="Ato 4 · Outono" data-en="Act 4 · Fall">Ato 4 · Outono</span></p>
+            <button type="button" class="no" data-mundo="10" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">10</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-10.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><span data-pt="Leque" data-en="Fan">Leque</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="4" style="--x:75.00%;--y:83.83%;--i:10;--cx:72.82%;--cy:83.56%">
+            
+            <button type="button" class="no" data-mundo="11" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">11</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-11.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><span data-pt="Geada" data-en="Frost">Geada</span></span>
+            </button>
+          </li>
+          <li class="no-li" data-ato="4" style="--x:89.93%;--y:70.85%;--i:11;--cx:50.00%;--cy:93.00%">
+            
+            <button type="button" class="no" data-mundo="12" aria-controls="placa" aria-pressed="false">
+              <span class="no-n" aria-hidden="true">12</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-12.webp" width="120" height="120"/></svg>
+              <span class="no-nome"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><span data-pt="Almanaque" data-en="Almanac">Almanaque</span></span>
+            </button>
+          </li>
+          </ol>
+        </div>
+        <div class="placa" id="placa" aria-live="polite">
+          <div class="placa-guia" aria-hidden="true"><div class="guia"><svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="400" height="440" preserveAspectRatio="none"/></svg></div><p class="balao"><span data-balao>01</span> / 12</p></div>
+          
+          <article class="m-det" id="mundo-01" data-mundo="1" aria-labelledby="mt-1">
+            <p class="m-ato"><span data-pt="Ato 1 · Inverno" data-en="Act 1 · Winter">Ato 1 · Inverno</span></p>
+            <h3 id="mt-1"><span class="m-num"><span data-pt="Mundo 01" data-en="World 01">Mundo 01</span></span> <span data-pt="Primeira dobra" data-en="First Fold">Primeira dobra</span></h3>
+            <p class="m-comp" data-pt="Data, frequência, fuso horário, buracos, repetições e soma por período" data-en="Dates, frequency, time zones, gaps, duplicates and totals per period">Data, frequência, fuso horário, buracos, repetições e soma por período</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Arrumar o caderno de vendas da padaria." data-en="Tidy up the bakery’s sales notebook.">Arrumar o caderno de vendas da padaria.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Entregar uma série regular, com o buraco marcado e não inventado." data-en="Deliver a regular series, with the gap marked and not made up.">Entregar uma série regular, com o buraco marcado e não inventado.</span></p>
+          </article>
+          <article class="m-det" id="mundo-02" data-mundo="2" aria-labelledby="mt-2">
+            <p class="m-ato"><span data-pt="Ato 1 · Inverno" data-en="Act 1 · Winter">Ato 1 · Inverno</span></p>
+            <h3 id="mt-2"><span class="m-num"><span data-pt="Mundo 02" data-en="World 02">Mundo 02</span></span> <span data-pt="Estações" data-en="Seasons">Estações</span></h3>
+            <p class="m-comp" data-pt="Tendência, sazonalidade, ciclo, feriados, decomposição clássica e STL" data-en="Trend, seasonality, cycles, holidays, classical decomposition and STL">Tendência, sazonalidade, ciclo, feriados, decomposição clássica e STL</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Descobrir se a feira cresceu ou se só era dezembro." data-en="Find out whether the fair grew or whether it was just December.">Descobrir se a feira cresceu ou se só era dezembro.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Separar as partes da série e ler cada uma sem exagero." data-en="Separate the parts of the series and read each one without overreaching.">Separar as partes da série e ler cada uma sem exagero.</span></p>
+          </article>
+          <article class="m-det" id="mundo-03" data-mundo="3" aria-labelledby="mt-3">
+            <p class="m-ato"><span data-pt="Ato 1 · Inverno" data-en="Act 1 · Winter">Ato 1 · Inverno</span></p>
+            <h3 id="mt-3"><span class="m-num"><span data-pt="Mundo 03" data-en="World 03">Mundo 03</span></span> <span data-pt="Cortina" data-en="Curtain">Cortina</span></h3>
+            <p class="m-comp" data-pt="Previsão ingênua e ingênua sazonal, média móvel, corte no tempo, origem móvel e vazamento" data-en="Naive and seasonal naive forecasts, moving average, time split, rolling origin and leakage">Previsão ingênua e ingênua sazonal, média móvel, corte no tempo, origem móvel e vazamento</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Construir a referência que todos terão de vencer." data-en="Build the baseline that everyone will have to beat.">Construir a referência que todos terão de vencer.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Prever sem usar nenhuma informação do futuro." data-en="Forecast without using any information from the future.">Prever sem usar nenhuma informação do futuro.</span></p>
+          </article>
+          <article class="m-det" id="mundo-04" data-mundo="4" aria-labelledby="mt-4">
+            <p class="m-ato"><span data-pt="Ato 2 · Primavera" data-en="Act 2 · Spring">Ato 2 · Primavera</span></p>
+            <h3 id="mt-4"><span class="m-num"><span data-pt="Mundo 04" data-en="World 04">Mundo 04</span></span> <span data-pt="Balança" data-en="Scales">Balança</span></h3>
+            <p class="m-comp" data-pt="MAE, RMSE, MAPE, MASE, viés, custo de faltar e de sobrar" data-en="MAE, RMSE, MAPE, MASE, bias, cost of running out and of having too much">MAE, RMSE, MAPE, MASE, viés, custo de faltar e de sobrar</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Escolher a régua com o Seu Alce." data-en="Choose the yardstick with Seu Alce.">Escolher a régua com o Seu Alce.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Justificar a medida e saber quando o MAPE engana." data-en="Justify the measure and know when MAPE misleads.">Justificar a medida e saber quando o MAPE engana.</span></p>
+          </article>
+          <article class="m-det" id="mundo-05" data-mundo="5" aria-labelledby="mt-5">
+            <p class="m-ato"><span data-pt="Ato 2 · Primavera" data-en="Act 2 · Spring">Ato 2 · Primavera</span></p>
+            <h3 id="mt-5"><span class="m-num"><span data-pt="Mundo 05" data-en="World 05">Mundo 05</span></span> <span data-pt="Bola de neve" data-en="Snowball">Bola de neve</span></h3>
+            <p class="m-comp" data-pt="Suavização exponencial simples, Holt, Holt-Winters e ETS" data-en="Simple exponential smoothing, Holt, Holt-Winters and ETS">Suavização exponencial simples, Holt, Holt-Winters e ETS</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Dar mais peso ao que é recente, sem esquecer a estação." data-en="Give more weight to what is recent, without forgetting the season.">Dar mais peso ao que é recente, sem esquecer a estação.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Prever o efeito de cada parâmetro antes de ajustar." data-en="Predict the effect of each parameter before tuning it.">Prever o efeito de cada parâmetro antes de ajustar.</span></p>
+          </article>
+          <article class="m-det" id="mundo-06" data-mundo="6" aria-labelledby="mt-6">
+            <p class="m-ato"><span data-pt="Ato 2 · Primavera" data-en="Act 2 · Spring">Ato 2 · Primavera</span></p>
+            <h3 id="mt-6"><span class="m-num"><span data-pt="Mundo 06" data-en="World 06">Mundo 06</span></span> <span data-pt="Pegadas" data-en="Footprints">Pegadas</span></h3>
+            <p class="m-comp" data-pt="Estacionariedade, diferença, autocorrelação, ACF, PACF e passeio aleatório" data-en="Stationarity, differencing, autocorrelation, ACF, PACF and random walks">Estacionariedade, diferença, autocorrelação, ACF, PACF e passeio aleatório</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Ler as pegadas que o passado deixou." data-en="Read the footprints the past left behind.">Ler as pegadas que o passado deixou.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Distinguir dependência de coincidência." data-en="Tell dependence from coincidence.">Distinguir dependência de coincidência.</span></p>
+          </article>
+          <article class="m-det" id="mundo-07" data-mundo="7" aria-labelledby="mt-7">
+            <p class="m-ato"><span data-pt="Ato 3 · Verão" data-en="Act 3 · Summer">Ato 3 · Verão</span></p>
+            <h3 id="mt-7"><span class="m-num"><span data-pt="Mundo 07" data-en="World 07">Mundo 07</span></span> <span data-pt="Chalé ARIMA" data-en="ARIMA Lodge">Chalé ARIMA</span></h3>
+            <p class="m-comp" data-pt="ARIMA, SARIMA, SARIMAX, variáveis externas, resíduos e escolha automática" data-en="ARIMA, SARIMA, SARIMAX, external variables, residuals and automatic selection">ARIMA, SARIMA, SARIMAX, variáveis externas, resíduos e escolha automática</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Prever a pista de esqui com a neve informada." data-en="Forecast the ski slope with the reported snow.">Prever a pista de esqui com a neve informada.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Conferir os resíduos e só usar o que se sabe na data." data-en="Check the residuals and use only what is known on that date.">Conferir os resíduos e só usar o que se sabe na data.</span></p>
+          </article>
+          <article class="m-det" id="mundo-08" data-mundo="8" aria-labelledby="mt-8">
+            <p class="m-ato"><span data-pt="Ato 3 · Verão" data-en="Act 3 · Summer">Ato 3 · Verão</span></p>
+            <h3 id="mt-8"><span class="m-num"><span data-pt="Mundo 08" data-en="World 08">Mundo 08</span></span> <span data-pt="Salão Prophet" data-en="Prophet Hall">Salão Prophet</span></h3>
+            <p class="m-comp" data-pt="Prophet: tendência com mudanças, sazonalidades, feriados, ajuste e limites" data-en="Prophet: trend with changes, seasonalities, holidays, tuning and limits">Prophet: tendência com mudanças, sazonalidades, feriados, ajuste e limites</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Tratar Carnaval, Páscoa e promoções." data-en="Handle Carnival, Easter and sales.">Tratar Carnaval, Páscoa e promoções.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Comparar de forma justa com Holt-Winters e com a referência." data-en="Compare fairly with Holt-Winters and with the baseline.">Comparar de forma justa com Holt-Winters e com a referência.</span></p>
+          </article>
+          <article class="m-det" id="mundo-09" data-mundo="9" aria-labelledby="mt-9">
+            <p class="m-ato"><span data-pt="Ato 3 · Verão" data-en="Act 3 · Summer">Ato 3 · Verão</span></p>
+            <h3 id="mt-9"><span class="m-num"><span data-pt="Mundo 09" data-en="World 09">Mundo 09</span></span> <span data-pt="Prateleiras" data-en="Many Shelves">Prateleiras</span></h3>
+            <p class="m-comp" data-pt="XGBoost e LightGBM com defasagens, muitas séries, demanda intermitente, Croston e produto novo" data-en="XGBoost and LightGBM with lags, many series, intermittent demand, Croston and new products">XGBoost e LightGBM com defasagens, muitas séries, demanda intermitente, Croston e produto novo</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Planejar trezentos itens da farmácia." data-en="Plan three hundred items for the pharmacy.">Planejar trezentos itens da farmácia.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Medir o ganho por grupo, inclusive nos itens raros." data-en="Measure the gain by group, including rare items.">Medir o ganho por grupo, inclusive nos itens raros.</span></p>
+          </article>
+          <article class="m-det" id="mundo-10" data-mundo="10" aria-labelledby="mt-10">
+            <p class="m-ato"><span data-pt="Ato 4 · Outono" data-en="Act 4 · Fall">Ato 4 · Outono</span></p>
+            <h3 id="mt-10"><span class="m-num"><span data-pt="Mundo 10" data-en="World 10">Mundo 10</span></span> <span data-pt="Leque" data-en="Fan">Leque</span></h3>
+            <p class="m-comp" data-pt="Faixa de previsão, quantis, cobertura, previsão conformal e cenários" data-en="Prediction intervals, quantiles, coverage, conformal prediction and scenarios">Faixa de previsão, quantis, cobertura, previsão conformal e cenários</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Convencer a Prefeita a aceitar uma faixa." data-en="Convince the Mayor to accept a range.">Convencer a Prefeita a aceitar uma faixa.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Conferir se a faixa de 80% acerta perto de 80% das vezes." data-en="Check that the 80% range is right about 80% of the time.">Conferir se a faixa de 80% acerta perto de 80% das vezes.</span></p>
+          </article>
+          <article class="m-det" id="mundo-11" data-mundo="11" aria-labelledby="mt-11">
+            <p class="m-ato"><span data-pt="Ato 4 · Outono" data-en="Act 4 · Fall">Ato 4 · Outono</span></p>
+            <h3 id="mt-11"><span class="m-num"><span data-pt="Mundo 11" data-en="World 11">Mundo 11</span></span> <span data-pt="Geada" data-en="Frost">Geada</span></h3>
+            <p class="m-comp" data-pt="Detecção de anomalia, mudança de regime, atualização, monitoramento, Chronos e TimesFM" data-en="Anomaly detection, regime change, updating, monitoring, Chronos and TimesFM">Detecção de anomalia, mudança de regime, atualização, monitoramento, Chronos e TimesFM</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Decidir quando parar de confiar no modelo." data-en="Decide when to stop trusting the model.">Decidir quando parar de confiar no modelo.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Definir a regra de alerta antes do problema." data-en="Set the alert rule before the problem.">Definir a regra de alerta antes do problema.</span></p>
+          </article>
+          <article class="m-det" id="mundo-12" data-mundo="12" aria-labelledby="mt-12">
+            <p class="m-ato"><span data-pt="Ato 4 · Outono" data-en="Act 4 · Fall">Ato 4 · Outono</span></p>
+            <h3 id="mt-12"><span class="m-num"><span data-pt="Mundo 12" data-en="World 12">Mundo 12</span></span> <span data-pt="Almanaque" data-en="Almanac">Almanaque</span></h3>
+            <p class="m-comp" data-pt="Projeto final: uma previsão usada em uma decisão" data-en="Final project: a forecast used in a decision">Projeto final: uma previsão usada em uma decisão</p>
+            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Publicar o almanaque da cidade." data-en="Publish the town’s almanac.">Publicar o almanaque da cidade.</span></p>
+            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Defender referência, validação, faixa, custo e revisão." data-en="Defend the baseline, validation, range, cost and review.">Defender referência, validação, faixa, custo e revisão.</span></p>
+          </article>
+          <div class="placa-nav">
+            <button type="button" class="btn" data-passo="-1"><span data-pt="← Anterior" data-en="← Previous">← Anterior</span></button>
+            <button type="button" class="btn primario" data-passo="1"><span data-pt="Próximo →" data-en="Next →">Próximo →</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="missao" class="faixa f2">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+    <div class="wrap">
+      <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
+      <div class="ciclo-wrap"><svg class="ciclo-linha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M10.0 30 30.0 70 50.0 30 70.0 70 90.0 30"/></svg><ol class="ciclo" style="--passos:5"><li class="revela"><span class="c-n">01</span><b data-pt="Olhar" data-en="Look">Olhar</b><span data-pt="A série, e anotar o que se repete." data-en="At the series, and note what repeats.">A série, e anotar o que se repete.</span></li><li class="revela"><span class="c-n">02</span><b data-pt="Repetir" data-en="Repeat">Repetir</b><span data-pt="Fazer primeiro a previsão mais simples." data-en="Make the simplest forecast first.">Fazer primeiro a previsão mais simples.</span></li><li class="revela"><span class="c-n">03</span><b data-pt="Propor" data-en="Propose">Propor</b><span data-pt="Um modelo, e prever o erro dele." data-en="A model, and predict its error.">Um modelo, e prever o erro dele.</span></li><li class="revela"><span class="c-n">04</span><b data-pt="Comparar" data-en="Compare">Comparar</b><span data-pt="Movendo a cortina por várias datas." data-en="By moving the curtain across several dates.">Movendo a cortina por várias datas.</span></li><li class="revela"><span class="c-n">05</span><b data-pt="Entregar" data-en="Deliver">Entregar</b><span data-pt="Faixa, custo do erro e data de revisão." data-en="A range, the cost of error and a review date.">Faixa, custo do erro e data de revisão.</span></li></ol></div>
+
+      <div class="pg pg-rodadas" id="jogar" data-pergunta="rodadas">
+        <div class="pg-topo">
+          <p class="demo-tag"><span data-pt="Experimente uma missão" data-en="Try a mission">Experimente uma missão</span></p>
+          <h3 data-pt="O modelo que errava só nove" data-en="The model that was only nine off">O modelo que errava só nove</h3>
+          <p class="pg-convite" data-pt="A Prefeita quer comprar um modelo que erra só 9 pães. Descubra se nove é pouco." data-en="The Mayor wants to buy a model that is only 9 loaves off. Find out whether nine is small.">A Prefeita quer comprar um modelo que erra só 9 pães. Descubra se nove é pouco.</p>
+        </div>
+        <div class="pg-fala"><div class="pg-guia" aria-hidden="true"><svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="400" height="440" preserveAspectRatio="none"/></svg></div><div class="pg-balao"><div role="status" data-certo-pt="Boa! Olhe o caderno." data-certo-en="Nice! Look at the notebook." data-errado-pt="Ainda não. Leia o motivo e tente outra." data-errado-en="Not yet. Read why and try another." data-acabou-pt="Pronto: uma conta de papel venceu o modelo caro." data-acabou-en="Done: a calculation on a scrap of paper beat the expensive model."><p data-fala><span data-pt="É melhor que repetir o ano passado?" data-en="Is it better than repeating last year?">É melhor que repetir o ano passado?</span></p><p class="so-leitor" data-fala-motivo><span data-pt="" data-en=""></span></p></div></div></div>
+        <div class="pg-rodada" data-rodada="1">
+          <div class="pg-tela">
+            <p class="pg-aviso"><span data-pt="O caderno da padaria" data-en="The bakery’s notebook">O caderno da padaria</span></p>
+            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffefa"/><text x="20" y="34" data-pt="O anúncio do consultor" data-en="The consultant’s claim" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#1b2536" >O anúncio do consultor</text><text x="180" y="142" data-pt="9" data-en="9" text-anchor="middle" font-family="Fraunces, serif" font-weight="800" font-size="92" fill="#a8431b" >9</text><text x="180" y="178" data-pt="pães de erro médio" data-en="loaves of average error" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#1b2536" >pães de erro médio</text><text x="180" y="236" data-pt="É pouco ou é muito?" data-en="Is that a little or a lot?" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >É pouco ou é muito?</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffefa"/><text x="20" y="34" data-pt="Palpite: repetir o ano passado" data-en="The guess: repeat last year" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#1b2536" >Palpite: repetir o ano passado</text><text x="20" y="70" data-pt="Estação" data-en="Season" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >Estação</text><text x="212" y="70" data-pt="palpite" data-en="guess" text-anchor="end" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >palpite</text><text x="330" y="70" data-pt="real" data-en="actual" text-anchor="end" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >real</text><path d="M20 80H340" stroke="#1b2536" stroke-width="2"/><text x="20" y="108" data-pt="Inverno" data-en="Winter" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Inverno</text><text x="212" y="108" data-pt="108" data-en="108" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >108</text><text x="330" y="108" data-pt="112" data-en="112" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >112</text><text x="20" y="142" data-pt="Primavera" data-en="Spring" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Primavera</text><text x="212" y="142" data-pt="130" data-en="130" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >130</text><text x="330" y="142" data-pt="135" data-en="135" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >135</text><text x="20" y="176" data-pt="Verão" data-en="Summer" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Verão</text><text x="212" y="176" data-pt="98" data-en="98" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >98</text><text x="330" y="176" data-pt="102" data-en="102" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >102</text><text x="20" y="210" data-pt="Outono" data-en="Fall" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Outono</text><text x="212" y="210" data-pt="172" data-en="172" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >172</text><text x="330" y="210" data-pt="178" data-en="178" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >178</text><text x="20" y="262" data-pt="Inverno com inverno, verão com verão." data-en="Winter with winter, summer with summer." text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >Inverno com inverno, verão com verão.</text></svg></div></div>
+            <div class="pg-situacao"><p class="pg-antes" data-pt="O consultor diz: “erro médio de só 9 pães!”. A Prefeita já quer comprar." data-en="The consultant says: “an average error of only 9 loaves!” The Mayor already wants to buy it.">O consultor diz: “erro médio de só 9 pães!”. A Prefeita já quer comprar.</p><p class="pg-depois" data-pt="O palpite mais simples com estação é repetir o ano passado: inverno com inverno, verão com verão." data-en="The simplest guess with seasons is to repeat last year: winter with winter, summer with summer.">O palpite mais simples com estação é repetir o ano passado: inverno com inverno, verão com verão.</p></div>
+          </div>
+          <div class="pg-escolha">
+            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 1 de 3" data-en="Step 1 of 3">Etapa 1 de 3</span></span> <span data-pt="O que perguntar antes de decidir?" data-en="What should you ask before deciding?">O que perguntar antes de decidir?</span></h4>
+            <ul class="pg-ops">
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="O nome não diz se ele acerta. Um método famoso também pode perder para uma conta simples." data-diz-en="The name doesn’t tell you if it works. A famous method can also lose to a simple sum."><span data-pt="Qual é o algoritmo do modelo?" data-en="Which algorithm does it use?">Qual é o algoritmo do modelo?</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="O nome não diz se ele acerta. Um método famoso também pode perder para uma conta simples." data-en="The name doesn’t tell you if it works. A famous method can also lose to a simple sum.">O nome não diz se ele acerta. Um método famoso também pode perder para uma conta simples.</span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Um erro só tem sentido ao lado de outro." data-diz-en="That’s it. An error only makes sense next to another one."><span data-pt="Nove é pouco comparado a quê?" data-en="Nine is small compared to what?">Nove é pouco comparado a quê?</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Um erro só tem sentido ao lado de outro." data-en="That’s it. An error only makes sense next to another one.">Isso. Um erro só tem sentido ao lado de outro.</span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Melhorar antes de comparar? Talvez uma conta de papel já chegue lá." data-diz-en="Improve before comparing? Maybe a sum on paper already gets there."><span data-pt="Dá para baixar para cinco?" data-en="Can it go down to five?">Dá para baixar para cinco?</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Melhorar antes de comparar? Talvez uma conta de papel já chegue lá." data-en="Improve before comparing? Maybe a sum on paper already gets there.">Melhorar antes de comparar? Talvez uma conta de papel já chegue lá.</span></span></button></li>
+            </ul>
+            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
+          </div>
+        </div>
+        <div class="pg-rodada" data-rodada="2" hidden>
+          <div class="pg-tela">
+            <p class="pg-aviso"><span data-pt="O caderno da padaria" data-en="The bakery’s notebook">O caderno da padaria</span></p>
+            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffefa"/><text x="20" y="34" data-pt="Quanto o palpite errou" data-en="How far off the guess was" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#1b2536" >Quanto o palpite errou</text><text x="20" y="70" data-pt="Estação" data-en="Season" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >Estação</text><text x="236" y="70" data-pt="palpite e real" data-en="guess and actual" text-anchor="end" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >palpite e real</text><text x="330" y="70" data-pt="erro" data-en="error" text-anchor="end" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >erro</text><path d="M20 80H340" stroke="#1b2536" stroke-width="2"/><text x="20" y="108" data-pt="Inverno" data-en="Winter" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Inverno</text><text x="236" y="108" data-pt="108 → 112" data-en="108 → 112" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >108 → 112</text><text x="330" y="108" data-pt="4" data-en="4" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >4</text><text x="20" y="142" data-pt="Primavera" data-en="Spring" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Primavera</text><text x="236" y="142" data-pt="130 → 135" data-en="130 → 135" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >130 → 135</text><text x="330" y="142" data-pt="5" data-en="5" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >5</text><text x="20" y="176" data-pt="Verão" data-en="Summer" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Verão</text><text x="236" y="176" data-pt="98 → 102" data-en="98 → 102" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >98 → 102</text><text x="330" y="176" data-pt="4" data-en="4" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >4</text><text x="20" y="210" data-pt="Outono" data-en="Fall" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Outono</text><text x="236" y="210" data-pt="172 → 178" data-en="172 → 178" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#23395d" >172 → 178</text><text x="330" y="210" data-pt="6" data-en="6" text-anchor="end" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >6</text><text x="20" y="268" data-pt="Erro médio = soma ÷ 4 = ?" data-en="Average error = sum ÷ 4 = ?" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Erro médio = soma ÷ 4 = ?</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffefa"/><text x="20" y="34" data-pt="Erro médio, em pães" data-en="Average error, in loaves" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#1b2536" >Erro médio, em pães</text><text x="20" y="80" data-pt="Modelo caro" data-en="Expensive model" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Modelo caro</text><rect x="20" y="92" width="243" height="34" rx="3" fill="#c9622c" /><text x="273" y="116" data-pt="9" data-en="9" text-anchor="start" font-family="inherit" font-weight="700" font-size="19" fill="#1b2536" >9</text><text x="20" y="166" data-pt="Repetir o ano passado" data-en="Repeat last year" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#1b2536" >Repetir o ano passado</text><rect x="20" y="178" width="128.25" height="34" rx="3" fill="#23395d" /><text x="158.25" y="202" data-pt="4,75" data-en="4.75" text-anchor="start" font-family="inherit" font-weight="700" font-size="19" fill="#1b2536" >4,75</text><text x="20" y="268" data-pt="Menor é melhor." data-en="Lower is better." text-anchor="start" font-family="inherit" font-weight="400" font-size="15.5" fill="#1b2536" >Menor é melhor.</text></svg></div></div>
+            <div class="pg-situacao"><p class="pg-antes" data-pt="Repetir o ano passado erra 4, 5, 4 e 6 pães nas quatro estações." data-en="Repeating last year is off by 4, 5, 4 and 6 loaves in the four seasons.">Repetir o ano passado erra 4, 5, 4 e 6 pães nas quatro estações.</p><p class="pg-depois" data-pt="A média é 4,75. O modelo caro erra quase o dobro de uma conta que cabe num papel." data-en="The average is 4.75. The expensive model errs almost twice as much as a calculation that fits on a scrap of paper.">A média é 4,75. O modelo caro erra quase o dobro de uma conta que cabe num papel.</p></div>
+          </div>
+          <div class="pg-escolha">
+            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 2 de 3" data-en="Step 2 of 3">Etapa 2 de 3</span></span> <span data-pt="Qual é o erro médio desse palpite?" data-en="What is the average error of this guess?">Qual é o erro médio desse palpite?</span></h4>
+            <ul class="pg-ops">
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="19 é a soma dos quatro erros. Falta dividir pelas quatro estações." data-diz-en="19 is the sum of the four errors. You still need to divide by the four seasons."><span data-pt="19 pães" data-en="19 loaves">19 pães</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="19 é a soma dos quatro erros. Falta dividir pelas quatro estações." data-en="19 is the sum of the four errors. You still need to divide by the four seasons.">19 é a soma dos quatro erros. Falta dividir pelas quatro estações.</span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Some os quatro erros e divida por quatro. Dá bem menos que 9." data-diz-en="Add the four errors and divide by four. It is much less than 9."><span data-pt="9 pães, igual ao modelo" data-en="9 loaves, same as the model">9 pães, igual ao modelo</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Some os quatro erros e divida por quatro. Dá bem menos que 9." data-en="Add the four errors and divide by four. It is much less than 9.">Some os quatro erros e divida por quatro. Dá bem menos que 9.</span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso: 4 + 5 + 4 + 6 = 19, dividido por 4." data-diz-en="That’s it: 4 + 5 + 4 + 6 = 19, divided by 4."><span data-pt="4,75 pães" data-en="4.75 loaves">4,75 pães</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso: 4 + 5 + 4 + 6 = 19, dividido por 4." data-en="That’s it: 4 + 5 + 4 + 6 = 19, divided by 4.">Isso: 4 + 5 + 4 + 6 = 19, dividido por 4.</span></span></button></li>
+            </ul>
+            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
+          </div>
+        </div>
+        <div class="pg-rodada" data-rodada="3" hidden>
+          <div class="pg-tela">
+            <p class="pg-aviso"><span data-pt="O caderno da padaria" data-en="The bakery’s notebook">O caderno da padaria</span></p>
+            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffefa"/><text x="20" y="34" data-pt="Palpite e vendas reais" data-en="Guess and actual sales" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#1b2536" >Palpite e vendas reais</text><path d="M20 226H340" stroke="#1b2536" stroke-width="2"/><rect x="26" y="148.24" width="28" height="77.75999999999999" rx="2" fill="#23395d" /><rect x="57" y="145.36" width="28" height="80.64" rx="2" fill="#c9622c" /><text x="56" y="246" data-pt="Inverno" data-en="Winter" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Inverno</text><rect x="107" y="132.4" width="28" height="93.6" rx="2" fill="#23395d" /><rect x="138" y="128.8" width="28" height="97.2" rx="2" fill="#c9622c" /><text x="137" y="246" data-pt="Primavera" data-en="Spring" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Primavera</text><rect x="188" y="155.44" width="28" height="70.56" rx="2" fill="#23395d" /><rect x="219" y="152.56" width="28" height="73.44" rx="2" fill="#c9622c" /><text x="218" y="246" data-pt="Verão" data-en="Summer" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Verão</text><rect x="269" y="102.16000000000001" width="28" height="123.83999999999999" rx="2" fill="#23395d" /><rect x="300" y="97.84" width="28" height="128.16" rx="2" fill="#c9622c" /><text x="299" y="246" data-pt="Outono" data-en="Fall" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Outono</text><rect x="20" y="264" width="15" height="15" rx="2" fill="#23395d" /><text x="41" y="277" data-pt="palpite" data-en="guess" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >palpite</text><rect x="118" y="264" width="15" height="15" rx="2" fill="#c9622c" /><text x="139" y="277" data-pt="vendas reais" data-en="actual sales" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >vendas reais</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffefa"/><text x="20" y="34" data-pt="Sempre abaixo: isso é viés" data-en="Always below: that is bias" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#1b2536" >Sempre abaixo: isso é viés</text><path d="M20 226H340" stroke="#1b2536" stroke-width="2"/><rect x="26" y="148.24" width="28" height="77.75999999999999" rx="2" fill="#23395d" /><rect x="57" y="145.36" width="28" height="80.64" rx="2" fill="#c9622c" /><text x="56" y="246" data-pt="Inverno" data-en="Winter" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Inverno</text><text x="56" y="136.36" data-pt="+4" data-en="+4" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >+4</text><rect x="107" y="132.4" width="28" height="93.6" rx="2" fill="#23395d" /><rect x="138" y="128.8" width="28" height="97.2" rx="2" fill="#c9622c" /><text x="137" y="246" data-pt="Primavera" data-en="Spring" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Primavera</text><text x="137" y="119.80000000000001" data-pt="+5" data-en="+5" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >+5</text><rect x="188" y="155.44" width="28" height="70.56" rx="2" fill="#23395d" /><rect x="219" y="152.56" width="28" height="73.44" rx="2" fill="#c9622c" /><text x="218" y="246" data-pt="Verão" data-en="Summer" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Verão</text><text x="218" y="143.56" data-pt="+4" data-en="+4" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >+4</text><rect x="269" y="102.16000000000001" width="28" height="123.83999999999999" rx="2" fill="#23395d" /><rect x="300" y="97.84" width="28" height="128.16" rx="2" fill="#c9622c" /><text x="299" y="246" data-pt="Outono" data-en="Fall" text-anchor="middle" font-family="inherit" font-weight="700" font-size="14.2" fill="#1b2536" >Outono</text><text x="299" y="88.84" data-pt="+6" data-en="+6" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#a8431b" >+6</text><rect x="20" y="264" width="15" height="15" rx="2" fill="#23395d" /><text x="41" y="277" data-pt="palpite" data-en="guess" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >palpite</text><rect x="118" y="264" width="15" height="15" rx="2" fill="#c9622c" /><text x="139" y="277" data-pt="vendas reais" data-en="actual sales" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#1b2536" >vendas reais</text></svg></div></div>
+            <div class="pg-situacao"><p class="pg-antes" data-pt="Compare as barras: o palpite ficou abaixo do real nas quatro estações." data-en="Compare the bars: the guess was below the actual value in all four seasons.">Compare as barras: o palpite ficou abaixo do real nas quatro estações.</p><p class="pg-depois" data-pt="Errar sempre para o mesmo lado se chama viés. Aqui ele mostra um crescimento que dá para somar ao palpite." data-en="Always erring on the same side is called bias. Here it shows growth that you can add to the guess.">Errar sempre para o mesmo lado se chama viés. Aqui ele mostra um crescimento que dá para somar ao palpite.</p></div>
+          </div>
+          <div class="pg-escolha">
+            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 3 de 3" data-en="Step 3 of 3">Etapa 3 de 3</span></span> <span data-pt="O que esse padrão conta?" data-en="What does this pattern tell you?">O que esse padrão conta?</span></h4>
+            <ul class="pg-ops">
+              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. O próximo passo é somar o crescimento, como faz o Holt-Winters." data-diz-en="That’s it. The next step is to add the growth, as Holt-Winters does."><span data-pt="As vendas crescem, e o palpite ignora" data-en="Sales are growing, and the guess ignores it">As vendas crescem, e o palpite ignora</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. O próximo passo é somar o crescimento, como faz o Holt-Winters." data-en="That’s it. The next step is to add the growth, as Holt-Winters does.">Isso. O próximo passo é somar o crescimento, como faz o Holt-Winters.</span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Se fosse acaso, você esperaria erros para os dois lados." data-diz-en="If it were chance, you would expect errors on both sides."><span data-pt="Foi azar nas quatro estações" data-en="It was bad luck in all four seasons">Foi azar nas quatro estações</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Se fosse acaso, você esperaria erros para os dois lados." data-en="If it were chance, you would expect errors on both sides.">Se fosse acaso, você esperaria erros para os dois lados.</span></span></button></li>
+              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="O desenho se repete: outono alto, verão baixo. O que mudou foi a altura." data-diz-en="The shape does repeat: high in fall, low in summer. What changed was the height."><span data-pt="As estações não se repetem" data-en="The seasons don’t repeat">As estações não se repetem</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="O desenho se repete: outono alto, verão baixo. O que mudou foi a altura." data-en="The shape does repeat: high in fall, low in summer. What changed was the height.">O desenho se repete: outono alto, verão baixo. O que mudou foi a altura.</span></span></button></li>
+            </ul>
+            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
+          </div>
+        </div>
+        <div class="pg-fim" data-fim hidden>
+            <div class="pg-amigo" aria-hidden="true"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-raposa.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
+            
+            <h4 data-pt="Referência construída" data-en="Baseline built">Referência construída</h4>
+            <p data-pt="Você comparou, fez a conta e achou o viés. No jogo, você ainda soma o crescimento e confere em outros anos." data-en="You compared, did the math and found the bias. In the game, you also add the growth and check it on other years.">Você comparou, fez a conta e achou o viés. No jogo, você ainda soma o crescimento e confere em outros anos.</p>
+            <button type="button" class="btn contorno" data-denovo><span data-pt="Jogar de novo" data-en="Play again">Jogar de novo</span></button>
+          </div>
+        <noscript><p>Para jogar aqui, ligue o JavaScript do navegador.</p></noscript>
+      </div>
+      <details class="pg-mais"><summary><span data-pt="Como essa missão funciona no jogo" data-en="How this mission works in the game">Como essa missão funciona no jogo</span></summary>
+          <ol class="demo-linha">
+            <li><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="A padaria vendeu 108, 130, 98 e 172 pães especiais nas quatro estações do ano passado. Um consultor traz um modelo caro e anuncia: “erro médio de só 9 pães!”. As vendas reais deste ano foram 112, 135, 102 e 178." data-en="The bakery sold 108, 130, 98 and 172 special loaves in last year’s four seasons. A consultant brings an expensive model and announces: “an average error of only 9 loaves!” This year’s actual sales were 112, 135, 102 and 178.">A padaria vendeu 108, 130, 98 e 172 pães especiais nas quatro estações do ano passado. Um consultor traz um modelo caro e anuncia: “erro médio de só 9 pães!”. As vendas reais deste ano foram 112, 135, 102 e 178.</p></li>
+            <li><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você pergunta “pouco comparado a quê?”, calcula o palpite de repetir o ano passado e coloca os dois erros lado a lado." data-en="You ask “small compared to what?”, work out the guess of repeating last year and put the two errors side by side.">Você pergunta “pouco comparado a quê?”, calcula o palpite de repetir o ano passado e coloca os dois erros lado a lado.</p></li>
+            <li class="ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Você compara com a referência sazonal, percebe para que lado ela erra e propõe um próximo passo que possa vencê-la." data-en="You compare with the seasonal baseline, notice which way it errs and propose a next step that could beat it.">Você compara com a referência sazonal, percebe para que lado ela erra e propõe um próximo passo que possa vencê-la.</p></li>
+            <li><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="Outro modelo vence a referência com folga nos testes e fracassa na vida real. As datas foram embaralhadas antes de separar treino e teste, e ele treinou com dias posteriores aos que previa. Trocar de algoritmo não resolve." data-en="Another model beats the baseline easily in tests and fails in real life. The dates were shuffled before splitting train and test, so it trained on days later than the ones it was predicting. Changing the algorithm won’t fix it.">Outro modelo vence a referência com folga nos testes e fracassa na vida real. As datas foram embaralhadas antes de separar treino e teste, e ele treinou com dias posteriores aos que previa. Trocar de algoritmo não resolve.</p></li>
+          </ol>
+      </details>
+    </div>
+  </section>
+
+  <section id="personagens" class="faixa f0">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+    <div class="wrap">
+      <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem vive em Seis Semanas" data-en="Who lives in Six Weeks">Quem vive em Seis Semanas</span></h2>
+      <div class="palco">
+        <div class="palco-arte" aria-hidden="true"><svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ></svg></div>
+        <ul class="pers"><li class="revela" style="--c:#a8431b">
+          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-groundhog.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
+          <h3>Groundhog</h3><p class="p-papel" data-pt="Guia · marmota" data-en="Guide · groundhog">Guia · marmota</p><p class="p-desc" data-pt="Cansou de ser oráculo. Usa cachecol e carrega um caderno em que anota cada erro. Pergunta: é melhor que repetir o ano passado?" data-en="She is tired of being an oracle. She wears a scarf and carries a notebook where she writes down every mistake. She asks: is it better than repeating last year?">Cansou de ser oráculo. Usa cachecol e carrega um caderno em que anota cada erro. Pergunta: é melhor que repetir o ano passado?</p>
+        </li><li class="revela" style="--c:#a8431b">
+          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-raposa.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
+          <h3>Prefeita Raposa</h3><p class="p-papel" data-pt="Prefeita · raposa" data-en="Mayor · fox">Prefeita · raposa</p><p class="p-desc" data-pt="Quer um número só, agora e com certeza. É com ela que você aprende a defender uma faixa." data-en="She wants a single number, right now and for sure. With her you learn how to defend a range.">Quer um número só, agora e com certeza. É com ela que você aprende a defender uma faixa.</p>
+        </li><li class="revela" style="--c:#a8431b">
+          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-alce.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
+          <h3>Seu Alce</h3><p class="p-papel" data-pt="Dono do armazém · alce" data-en="Shopkeeper · moose">Dono do armazém · alce</p><p class="p-desc" data-pt="Lembra que sobrar e faltar custam diferente, e que o erro tem preço." data-en="He reminds you that having too much and too little cost differently, and that errors have a price.">Lembra que sobrar e faltar custam diferente, e que o erro tem preço.</p>
+        </li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projeto" class="faixa f1">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+    <div class="wrap final">
+      <div class="revela">
+        <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="O almanaque de Seis Semanas" data-en="The Six Weeks almanac">O almanaque de Seis Semanas</span></h2>
+        <p data-pt="Você escolhe uma série pública ou própria e uma decisão que dependa dela. Entrega limpeza, referência, dois métodos de famílias diferentes, uma faixa conferida, o custo do erro e a regra de revisão. No meio do projeto acontece uma mudança brusca, e você decide se ajusta, refaz ou suspende a previsão." data-en="You choose a public series or your own and a decision that depends on it. You deliver the cleaning, a baseline, two methods from different families, a checked range, the cost of error and a review rule. Midway through, something changes suddenly, and you decide whether to adjust, redo or suspend the forecast.">Você escolhe uma série pública ou própria e uma decisão que dependa dela. Entrega limpeza, referência, dois métodos de famílias diferentes, uma faixa conferida, o custo do erro e a regra de revisão. No meio do projeto acontece uma mudança brusca, e você decide se ajusta, refaz ou suspende a previsão.</p>
+        <ul class="rubrica"><li class="revela" style="--peso:25"><b data-pt="Série" data-en="Series">Série</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Leitura, limpeza e referência." data-en="Reading, cleaning and baseline.">Leitura, limpeza e referência.</span></li><li class="revela" style="--peso:30"><b data-pt="Validação" data-en="Validation">Validação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">30%</span><span class="r-ev" data-pt="Sem futuro, com comparação justa." data-en="No future, with a fair comparison.">Sem futuro, com comparação justa.</span></li><li class="revela" style="--peso:25"><b data-pt="Modelo" data-en="Model">Modelo</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Com faixa e diagnóstico." data-en="With a range and a diagnosis.">Com faixa e diagnóstico.</span></li><li class="revela" style="--peso:20"><b data-pt="Decisão" data-en="Decision">Decisão</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">20%</span><span class="r-ev" data-pt="Custo do erro e clareza." data-en="Cost of error and clarity.">Custo do erro e clareza.</span></li></ul>
+        <p class="nota" data-pt="Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre." data-en="Proposed certificate: the essential missions of all 12 worlds and a project with at least 75% on the rubric. It is a free-course completion certificate.">Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre.</p>
+      </div>
+      <div class="revela mvp">
+        <h2><small><span data-pt="Primeira versão" data-en="First version">Primeira versão</span></small><span data-pt="Por onde o jogo começa" data-en="Where the game starts">Por onde o jogo começa</span></h2>
+        <p data-pt="O primeiro recorte traz os mundos 1 a 5, da série arrumada ao Holt-Winters." data-en="The first slice brings worlds 1 to 5, from a tidy series to Holt-Winters.">O primeiro recorte traz os mundos 1 a 5, da série arrumada ao Holt-Winters.</p>
+        <ul class="chips"><li><span data-pt="Primeira dobra" data-en="First Fold">Primeira dobra</span></li><li><span data-pt="Estações" data-en="Seasons">Estações</span></li><li><span data-pt="Cortina" data-en="Curtain">Cortina</span></li><li><span data-pt="Balança" data-en="Scales">Balança</span></li><li><span data-pt="Bola de neve" data-en="Snowball">Bola de neve</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="principios" class="faixa f0">
+    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+    <div class="wrap">
+      <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Prever é assumir o erro" data-en="Forecasting means owning the error">Prever é assumir o erro</span></h2>
+      <ul class="princ"><li class="revela"><span class="pr-n" aria-hidden="true">01</span><b data-pt="Primeiro, o palpite simples" data-en="The simple guess comes first">Primeiro, o palpite simples</b><span data-pt="Todo modelo precisa vencer a conta de repetir a estação passada. Se não vence, não vale o preço." data-en="Every model has to beat the sum of repeating last season. If it doesn’t, it isn’t worth the price.">Todo modelo precisa vencer a conta de repetir a estação passada. Se não vence, não vale o preço.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">02</span><b data-pt="Nada de espiar" data-en="No peeking">Nada de espiar</b><span data-pt="Uma cortina cobre o futuro. Quem puxa a aba antes da hora descobre por que o teste mentiu." data-en="A curtain covers the future. Pull the tab too early and you find out why the test lied.">Uma cortina cobre o futuro. Quem puxa a aba antes da hora descobre por que o teste mentiu.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">03</span><b data-pt="Faixa, não certeza" data-en="A range, not certainty">Faixa, não certeza</b><span data-pt="A entrega diz entre quais valores o número deve ficar, e com que frequência essa faixa acerta." data-en="What you deliver says between which values the number should fall, and how often that range is right.">A entrega diz entre quais valores o número deve ficar, e com que frequência essa faixa acerta.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">04</span><b data-pt="Caderno no Google Colab" data-en="Google Colab notebook">Caderno no Google Colab</b><span data-pt="O Prophet roda de verdade no caderno do mundo 8, na mesma série do jogo. O do mundo 11 traz modelos prontos, como Chronos e TimesFM. É um complemento: missões e certificado não dependem dele." data-en="The real Prophet runs in the notebook for world 8, on the same series as the game. The one for world 11 brings ready-made models such as Chronos and TimesFM. It is an extra: missions and the certificate don’t depend on it.">O Prophet roda de verdade no caderno do mundo 8, na mesma série do jogo. O do mundo 11 traz modelos prontos, como Chronos e TimesFM. É um complemento: missões e certificado não dependem dele.</span></li></ul>
+      <div class="enquanto">
+        <div><h3 data-pt="Quer começar hoje?" data-en="Want to start today?">Quer começar hoje?</h3><p data-pt="O Finch.stat já está no ar e é gratuito: aprenda estatística investigando pistas e chegue aqui sabendo ler média, variação e incerteza." data-en="Finch.stat is already live and free: learn statistics by following clues and arrive here able to read averages, variation and uncertainty.">O Finch.stat já está no ar e é gratuito: aprenda estatística investigando pistas e chegue aqui sabendo ler média, variação e incerteza.</p></div>
+        <a class="btn primario" href="/finch-stat/"><span data-pt="Jogar o Finch.stat" data-en="Play Finch.stat">Jogar o Finch.stat</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L360 40 L720 60 L1080 40 L1440 58 V80Z"/></svg>
+  <div class="wrap rodape-in">
+    <div class="rodape-guia" aria-hidden="true"><svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="400" height="440" preserveAspectRatio="none"/></svg></div>
+    <div>
+    <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>Groundhog<b>.cast</b></span></a></p>
+    <p data-pt="Groundhog.cast é uma proposta para a próxima leva da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho, sem data de lançamento: esta ementa pode mudar." data-en="Groundhog.cast is a proposal for the next batch of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed, with no release date: this syllabus may change.">Groundhog.cast é uma proposta para a próxima leva da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho, sem data de lançamento: esta ementa pode mudar.</p>
+    <p class="links"><a href="/code-fauna/"><span data-pt="Todos os jogos da Code Fauna" data-en="All Code Fauna games">Todos os jogos da Code Fauna</span></a><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a><a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p>
+    <p class="licenca" data-pt="Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0." data-en="Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p><p class="licenca" data-pt="O Dia da Marmota é celebrado em 2 de fevereiro nos Estados Unidos e no Canadá. O jogo brinca com a tradição e deixa os animais em paz." data-en="Groundhog Day is celebrated on February 2 in the United States and Canada. The game plays with the tradition and leaves the animals in peace.">O Dia da Marmota é celebrado em 2 de fevereiro nos Estados Unidos e no Canadá. O jogo brinca com a tradição e deixa os animais em paz.</p>
+    </div>
+  </div>
+</footer>
+<script src="js/site.js?v=1"></script>
+</body>
+</html>
