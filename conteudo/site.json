@@ -1,0 +1,793 @@
+{
+ "slug": "groundhog-cast",
+ "nome": "Groundhog.cast",
+ "base": "Groundhog",
+ "sufixo": ".cast",
+ "slogan": "Look back. Look ahead. Own the error.",
+ "slogan_par": {
+  "pt": "Olhe para trás. Olhe adiante. Assuma o erro.",
+  "en": "Look back. Look ahead. Own the error."
+ },
+ "versao_css": 1,
+ "widget": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "",
+   "en": ""
+  },
+  "linhas": []
+ },
+ "situacao": {
+  "pt": "Próxima leva da Code Fauna, ainda sem número",
+  "en": "Next batch of Code Fauna, no number yet"
+ },
+ "esquema": "light",
+ "cores": {
+  "fundo": "#eef1ec"
+ },
+ "nivel": "Intermediário",
+ "fontes": {
+  "google": "family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Mulish:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700"
+ },
+ "capa_txt": "Um jogo para aprender séries temporais: Holt-Winters, ARIMA e Prophet.",
+ "seo": {
+  "titulo": {
+   "pt": "Curso de séries temporais grátis em jogo: ARIMA, Holt-Winters e Prophet · Groundhog.cast",
+   "en": "Free time series course as a game: ARIMA, Holt-Winters and Prophet · Groundhog.cast"
+  },
+  "desc": {
+   "pt": "Ementa de um jogo grátis para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost com defasagens e previsão conformal. Em desenho, em português e inglês.",
+   "en": "Syllabus of a free game to learn time series forecasting in Python: exponential smoothing, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost with lags and conformal prediction. In design, in Portuguese and English."
+  },
+  "ensina": [
+   "previsão de séries temporais",
+   "time series forecasting",
+   "decomposição STL",
+   "previsão ingênua sazonal",
+   "suavização exponencial",
+   "Holt-Winters (ETS)",
+   "ACF e PACF",
+   "ARIMA",
+   "SARIMA e SARIMAX",
+   "Prophet",
+   "XGBoost e LightGBM com defasagens",
+   "Croston",
+   "previsão conformal",
+   "MAE, RMSE, MAPE e MASE",
+   "statsmodels"
+  ]
+ },
+ "hero": {
+  "botao": {
+   "pt": "Ver a ementa",
+   "en": "See the syllabus"
+  },
+  "kicker": {
+   "pt": "Previsão de séries temporais",
+   "en": "Time series forecasting"
+  },
+  "lead": {
+   "pt": "Todo ano a marmota Groundhog adivinha o fim do inverno, e erra mais do que acerta. Agora ela quer prever direito: com Holt-Winters, ARIMA e Prophet, e contando a chance de estar errada.",
+   "en": "Every year Groundhog guesses when winter will end, and is wrong more often than right. Now she wants to forecast properly: with Holt-Winters, ARIMA and Prophet, and saying how likely she is to be wrong."
+  }
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Groundhog.cast é um jogo para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA e Prophet. Série temporal é qualquer medida anotada ao longo do tempo, como vendas por dia ou chuva por mês.",
+   "en": "Groundhog.cast is a game to learn time series forecasting in Python: exponential smoothing, Holt-Winters, ARIMA, SARIMA and Prophet. A time series is any measurement written down over time, such as sales per day or rain per month."
+  },
+  "publico": {
+   "pt": "Quem planeja estoque, vendas, equipe, energia ou orçamento, pessoas de dados e estudantes de administração, economia e engenharia. Pede Python básico, média e leitura de gráfico.",
+   "en": "Anyone who plans stock, sales, staff, energy or budgets, data people and students of business, economics and engineering. It asks for basic Python, averages and reading charts."
+  },
+  "lugar": {
+   "pt": "Trilha sugerida: Dados. Combina com Finch.stat, que ensina a pensar com incerteza, e com Raccoon.ml, que apresenta o XGBoost.",
+   "en": "Suggested track: Data. It pairs with Finch.stat, which teaches how to think with uncertainty, and with Raccoon.ml, which introduces XGBoost."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "O livro de um ano inteiro",
+   "en": "The book of a whole year"
+  },
+  "texto": {
+   "pt": "Cada estação é uma página que se abre e fica em pé. As páginas viradas são o passado, e só elas podem ser usadas para prever.",
+   "en": "Each season is a page that opens and stands up. The pages already turned are the past, and only they can be used to forecast."
+  },
+  "toque": {
+   "pt": "Toque num recorte",
+   "en": "Tap a cutout"
+  }
+ },
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Olhar",
+    "en": "Look"
+   },
+   "desc": {
+    "pt": "A série, e anotar o que se repete.",
+    "en": "At the series, and note what repeats."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Repetir",
+    "en": "Repeat"
+   },
+   "desc": {
+    "pt": "Fazer primeiro a previsão mais simples.",
+    "en": "Make the simplest forecast first."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Propor",
+    "en": "Propose"
+   },
+   "desc": {
+    "pt": "Um modelo, e prever o erro dele.",
+    "en": "A model, and predict its error."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Comparar",
+    "en": "Compare"
+   },
+   "desc": {
+    "pt": "Movendo a cortina por várias datas.",
+    "en": "By moving the curtain across several dates."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Entregar",
+    "en": "Deliver"
+   },
+   "desc": {
+    "pt": "Faixa, custo do erro e data de revisão.",
+    "en": "A range, the cost of error and a review date."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "O modelo que errava só nove",
+   "en": "The model that was only nine off"
+  },
+  "cena": {
+   "pt": "A padaria vendeu 108, 130, 98 e 172 pães especiais nas quatro estações do ano passado. Um consultor traz um modelo caro e anuncia: “erro médio de só 9 pães!”. As vendas reais deste ano foram 112, 135, 102 e 178.",
+   "en": "The bakery sold 108, 130, 98 and 172 special loaves in last year’s four seasons. A consultant brings an expensive model and announces: “an average error of only 9 loaves!” This year’s actual sales were 112, 135, 102 and 178."
+  },
+  "acao": {
+   "pt": "Você pergunta “pouco comparado a quê?”, calcula o palpite de repetir o ano passado e coloca os dois erros lado a lado.",
+   "en": "You ask “small compared to what?”, work out the guess of repeating last year and put the two errors side by side."
+  },
+  "criterio": {
+   "pt": "Você compara com a referência sazonal, percebe para que lado ela erra e propõe um próximo passo que possa vencê-la.",
+   "en": "You compare with the seasonal baseline, notice which way it errs and propose a next step that could beat it."
+  },
+  "transferencia": {
+   "pt": "Outro modelo vence a referência com folga nos testes e fracassa na vida real. As datas foram embaralhadas antes de separar treino e teste, e ele treinou com dias posteriores aos que previa. Trocar de algoritmo não resolve.",
+   "en": "Another model beats the baseline easily in tests and fails in real life. The dates were shuffled before splitting train and test, so it trained on days later than the ones it was predicting. Changing the algorithm won’t fix it."
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem vive em Seis Semanas",
+  "en": "Who lives in Six Weeks"
+ },
+ "personagens": [
+  {
+   "nome": "Groundhog",
+   "arte": "p-groundhog",
+   "cor": "#a8431b",
+   "papel": {
+    "pt": "Guia · marmota",
+    "en": "Guide · groundhog"
+   },
+   "desc": {
+    "pt": "Cansou de ser oráculo. Usa cachecol e carrega um caderno em que anota cada erro. Pergunta: é melhor que repetir o ano passado?",
+    "en": "She is tired of being an oracle. She wears a scarf and carries a notebook where she writes down every mistake. She asks: is it better than repeating last year?"
+   }
+  },
+  {
+   "nome": "Prefeita Raposa",
+   "arte": "p-raposa",
+   "cor": "#a8431b",
+   "papel": {
+    "pt": "Prefeita · raposa",
+    "en": "Mayor · fox"
+   },
+   "desc": {
+    "pt": "Quer um número só, agora e com certeza. É com ela que você aprende a defender uma faixa.",
+    "en": "She wants a single number, right now and for sure. With her you learn how to defend a range."
+   }
+  },
+  {
+   "nome": "Seu Alce",
+   "arte": "p-alce",
+   "cor": "#a8431b",
+   "papel": {
+    "pt": "Dono do armazém · alce",
+    "en": "Shopkeeper · moose"
+   },
+   "desc": {
+    "pt": "Lembra que sobrar e faltar custam diferente, e que o erro tem preço.",
+    "en": "He reminds you that having too much and too little cost differently, and that errors have a price."
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "O almanaque de Seis Semanas",
+   "en": "The Six Weeks almanac"
+  },
+  "texto": {
+   "pt": "Você escolhe uma série pública ou própria e uma decisão que dependa dela. Entrega limpeza, referência, dois métodos de famílias diferentes, uma faixa conferida, o custo do erro e a regra de revisão. No meio do projeto acontece uma mudança brusca, e você decide se ajusta, refaz ou suspende a previsão.",
+   "en": "You choose a public series or your own and a decision that depends on it. You deliver the cleaning, a baseline, two methods from different families, a checked range, the cost of error and a review rule. Midway through, something changes suddenly, and you decide whether to adjust, redo or suspend the forecast."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Série",
+    "en": "Series"
+   },
+   "ev": {
+    "pt": "Leitura, limpeza e referência.",
+    "en": "Reading, cleaning and baseline."
+   },
+   "peso": 25
+  },
+  {
+   "nome": {
+    "pt": "Validação",
+    "en": "Validation"
+   },
+   "ev": {
+    "pt": "Sem futuro, com comparação justa.",
+    "en": "No future, with a fair comparison."
+   },
+   "peso": 30
+  },
+  {
+   "nome": {
+    "pt": "Modelo",
+    "en": "Model"
+   },
+   "ev": {
+    "pt": "Com faixa e diagnóstico.",
+    "en": "With a range and a diagnosis."
+   },
+   "peso": 25
+  },
+  {
+   "nome": {
+    "pt": "Decisão",
+    "en": "Decision"
+   },
+   "ev": {
+    "pt": "Custo do erro e clareza.",
+    "en": "Cost of error and clarity."
+   },
+   "peso": 20
+  }
+ ],
+ "rubrica_nota": {
+  "pt": "Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre.",
+  "en": "Proposed certificate: the essential missions of all 12 worlds and a project with at least 75% on the rubric. It is a free-course completion certificate."
+ },
+ "principios_titulo": {
+  "pt": "Prever é assumir o erro",
+  "en": "Forecasting means owning the error"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Primeiro, o palpite simples",
+    "en": "The simple guess comes first"
+   },
+   "d": {
+    "pt": "Todo modelo precisa vencer a conta de repetir a estação passada. Se não vence, não vale o preço.",
+    "en": "Every model has to beat the sum of repeating last season. If it doesn’t, it isn’t worth the price."
+   }
+  },
+  {
+   "t": {
+    "pt": "Nada de espiar",
+    "en": "No peeking"
+   },
+   "d": {
+    "pt": "Uma cortina cobre o futuro. Quem puxa a aba antes da hora descobre por que o teste mentiu.",
+    "en": "A curtain covers the future. Pull the tab too early and you find out why the test lied."
+   }
+  },
+  {
+   "t": {
+    "pt": "Faixa, não certeza",
+    "en": "A range, not certainty"
+   },
+   "d": {
+    "pt": "A entrega diz entre quais valores o número deve ficar, e com que frequência essa faixa acerta.",
+    "en": "What you deliver says between which values the number should fall, and how often that range is right."
+   }
+  },
+  {
+   "t": {
+    "pt": "Caderno no Google Colab",
+    "en": "Google Colab notebook"
+   },
+   "d": {
+    "pt": "O Prophet roda de verdade no caderno do mundo 8, na mesma série do jogo. O do mundo 11 traz modelos prontos, como Chronos e TimesFM. É um complemento: missões e certificado não dependem dele.",
+    "en": "The real Prophet runs in the notebook for world 8, on the same series as the game. The one for world 11 brings ready-made models such as Chronos and TimesFM. It is an extra: missions and the certificate don’t depend on it."
+   }
+  }
+ ],
+ "enquanto": {
+  "slug": "finch-stat",
+  "nome": "Finch.stat",
+  "texto": {
+   "pt": "O Finch.stat já está no ar e é gratuito: aprenda estatística investigando pistas e chegue aqui sabendo ler média, variação e incerteza.",
+   "en": "Finch.stat is already live and free: learn statistics by following clues and arrive here able to read averages, variation and uncertainty."
+  }
+ },
+ "aviso_rodape": {
+  "pt": "O Dia da Marmota é celebrado em 2 de fevereiro nos Estados Unidos e no Canadá. O jogo brinca com a tradição e deixa os animais em paz.",
+  "en": "Groundhog Day is celebrated on February 2 in the United States and Canada. The game plays with the tradition and leaves the animals in peace."
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Inverno",
+    "en": "Winter"
+   }
+  },
+  {
+   "nome": {
+    "pt": "Primavera",
+    "en": "Spring"
+   }
+  },
+  {
+   "nome": {
+    "pt": "Verão",
+    "en": "Summer"
+   }
+  },
+  {
+   "nome": {
+    "pt": "Outono",
+    "en": "Fall"
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "First Fold",
+   "nome_pt": "Primeira dobra",
+   "ato": 1,
+   "comp": {
+    "pt": "Data, frequência, fuso horário, buracos, repetições e soma por período",
+    "en": "Dates, frequency, time zones, gaps, duplicates and totals per period"
+   },
+   "missao": {
+    "pt": "Arrumar o caderno de vendas da padaria.",
+    "en": "Tidy up the bakery’s sales notebook."
+   },
+   "sabe": {
+    "pt": "Entregar uma série regular, com o buraco marcado e não inventado.",
+    "en": "Deliver a regular series, with the gap marked and not made up."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Seasons",
+   "nome_pt": "Estações",
+   "ato": 1,
+   "comp": {
+    "pt": "Tendência, sazonalidade, ciclo, feriados, decomposição clássica e STL",
+    "en": "Trend, seasonality, cycles, holidays, classical decomposition and STL"
+   },
+   "missao": {
+    "pt": "Descobrir se a feira cresceu ou se só era dezembro.",
+    "en": "Find out whether the fair grew or whether it was just December."
+   },
+   "sabe": {
+    "pt": "Separar as partes da série e ler cada uma sem exagero.",
+    "en": "Separate the parts of the series and read each one without overreaching."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Curtain",
+   "nome_pt": "Cortina",
+   "ato": 1,
+   "comp": {
+    "pt": "Previsão ingênua e ingênua sazonal, média móvel, corte no tempo, origem móvel e vazamento",
+    "en": "Naive and seasonal naive forecasts, moving average, time split, rolling origin and leakage"
+   },
+   "missao": {
+    "pt": "Construir a referência que todos terão de vencer.",
+    "en": "Build the baseline that everyone will have to beat."
+   },
+   "sabe": {
+    "pt": "Prever sem usar nenhuma informação do futuro.",
+    "en": "Forecast without using any information from the future."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Scales",
+   "nome_pt": "Balança",
+   "ato": 2,
+   "comp": {
+    "pt": "MAE, RMSE, MAPE, MASE, viés, custo de faltar e de sobrar",
+    "en": "MAE, RMSE, MAPE, MASE, bias, cost of running out and of having too much"
+   },
+   "missao": {
+    "pt": "Escolher a régua com o Seu Alce.",
+    "en": "Choose the yardstick with Seu Alce."
+   },
+   "sabe": {
+    "pt": "Justificar a medida e saber quando o MAPE engana.",
+    "en": "Justify the measure and know when MAPE misleads."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Snowball",
+   "nome_pt": "Bola de neve",
+   "ato": 2,
+   "comp": {
+    "pt": "Suavização exponencial simples, Holt, Holt-Winters e ETS",
+    "en": "Simple exponential smoothing, Holt, Holt-Winters and ETS"
+   },
+   "missao": {
+    "pt": "Dar mais peso ao que é recente, sem esquecer a estação.",
+    "en": "Give more weight to what is recent, without forgetting the season."
+   },
+   "sabe": {
+    "pt": "Prever o efeito de cada parâmetro antes de ajustar.",
+    "en": "Predict the effect of each parameter before tuning it."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Footprints",
+   "nome_pt": "Pegadas",
+   "ato": 2,
+   "comp": {
+    "pt": "Estacionariedade, diferença, autocorrelação, ACF, PACF e passeio aleatório",
+    "en": "Stationarity, differencing, autocorrelation, ACF, PACF and random walks"
+   },
+   "missao": {
+    "pt": "Ler as pegadas que o passado deixou.",
+    "en": "Read the footprints the past left behind."
+   },
+   "sabe": {
+    "pt": "Distinguir dependência de coincidência.",
+    "en": "Tell dependence from coincidence."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "ARIMA Lodge",
+   "nome_pt": "Chalé ARIMA",
+   "ato": 3,
+   "comp": {
+    "pt": "ARIMA, SARIMA, SARIMAX, variáveis externas, resíduos e escolha automática",
+    "en": "ARIMA, SARIMA, SARIMAX, external variables, residuals and automatic selection"
+   },
+   "missao": {
+    "pt": "Prever a pista de esqui com a neve informada.",
+    "en": "Forecast the ski slope with the reported snow."
+   },
+   "sabe": {
+    "pt": "Conferir os resíduos e só usar o que se sabe na data.",
+    "en": "Check the residuals and use only what is known on that date."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Prophet Hall",
+   "nome_pt": "Salão Prophet",
+   "ato": 3,
+   "comp": {
+    "pt": "Prophet: tendência com mudanças, sazonalidades, feriados, ajuste e limites",
+    "en": "Prophet: trend with changes, seasonalities, holidays, tuning and limits"
+   },
+   "missao": {
+    "pt": "Tratar Carnaval, Páscoa e promoções.",
+    "en": "Handle Carnival, Easter and sales."
+   },
+   "sabe": {
+    "pt": "Comparar de forma justa com Holt-Winters e com a referência.",
+    "en": "Compare fairly with Holt-Winters and with the baseline."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Many Shelves",
+   "nome_pt": "Prateleiras",
+   "ato": 3,
+   "comp": {
+    "pt": "XGBoost e LightGBM com defasagens, muitas séries, demanda intermitente, Croston e produto novo",
+    "en": "XGBoost and LightGBM with lags, many series, intermittent demand, Croston and new products"
+   },
+   "missao": {
+    "pt": "Planejar trezentos itens da farmácia.",
+    "en": "Plan three hundred items for the pharmacy."
+   },
+   "sabe": {
+    "pt": "Medir o ganho por grupo, inclusive nos itens raros.",
+    "en": "Measure the gain by group, including rare items."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Fan",
+   "nome_pt": "Leque",
+   "ato": 4,
+   "comp": {
+    "pt": "Faixa de previsão, quantis, cobertura, previsão conformal e cenários",
+    "en": "Prediction intervals, quantiles, coverage, conformal prediction and scenarios"
+   },
+   "missao": {
+    "pt": "Convencer a Prefeita a aceitar uma faixa.",
+    "en": "Convince the Mayor to accept a range."
+   },
+   "sabe": {
+    "pt": "Conferir se a faixa de 80% acerta perto de 80% das vezes.",
+    "en": "Check that the 80% range is right about 80% of the time."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Frost",
+   "nome_pt": "Geada",
+   "ato": 4,
+   "comp": {
+    "pt": "Detecção de anomalia, mudança de regime, atualização, monitoramento, Chronos e TimesFM",
+    "en": "Anomaly detection, regime change, updating, monitoring, Chronos and TimesFM"
+   },
+   "missao": {
+    "pt": "Decidir quando parar de confiar no modelo.",
+    "en": "Decide when to stop trusting the model."
+   },
+   "sabe": {
+    "pt": "Definir a regra de alerta antes do problema.",
+    "en": "Set the alert rule before the problem."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Almanac",
+   "nome_pt": "Almanaque",
+   "ato": 4,
+   "comp": {
+    "pt": "Projeto final: uma previsão usada em uma decisão",
+    "en": "Final project: a forecast used in a decision"
+   },
+   "missao": {
+    "pt": "Publicar o almanaque da cidade.",
+    "en": "Publish the town’s almanac."
+   },
+   "sabe": {
+    "pt": "Defender referência, validação, faixa, custo e revisão.",
+    "en": "Defend the baseline, validation, range, cost and review."
+   }
+  }
+ ],
+ "pergunta": {
+  "tipo": "rodadas",
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao": {
+     "pt": "O consultor diz: “erro médio de só 9 pães!”. A Prefeita já quer comprar.",
+     "en": "The consultant says: “an average error of only 9 loaves!” The Mayor already wants to buy it."
+    },
+    "situacao_fim": {
+     "pt": "O palpite mais simples com estação é repetir o ano passado: inverno com inverno, verão com verão.",
+     "en": "The simplest guess with seasons is to repeat last year: winter with winter, summer with summer."
+    },
+    "pergunta": {
+     "pt": "O que perguntar antes de decidir?",
+     "en": "What should you ask before deciding?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Qual é o algoritmo do modelo?",
+       "en": "Which algorithm does it use?"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O nome não diz se ele acerta. Um método famoso também pode perder para uma conta simples.",
+       "en": "The name doesn’t tell you if it works. A famous method can also lose to a simple sum."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nove é pouco comparado a quê?",
+       "en": "Nine is small compared to what?"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Um erro só tem sentido ao lado de outro.",
+       "en": "That’s it. An error only makes sense next to another one."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Dá para baixar para cinco?",
+       "en": "Can it go down to five?"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Melhorar antes de comparar? Talvez uma conta de papel já chegue lá.",
+       "en": "Improve before comparing? Maybe a sum on paper already gets there."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "arte_fim": "leitura-2b",
+    "situacao": {
+     "pt": "Repetir o ano passado erra 4, 5, 4 e 6 pães nas quatro estações.",
+     "en": "Repeating last year is off by 4, 5, 4 and 6 loaves in the four seasons."
+    },
+    "situacao_fim": {
+     "pt": "A média é 4,75. O modelo caro erra quase o dobro de uma conta que cabe num papel.",
+     "en": "The average is 4.75. The expensive model errs almost twice as much as a calculation that fits on a scrap of paper."
+    },
+    "pergunta": {
+     "pt": "Qual é o erro médio desse palpite?",
+     "en": "What is the average error of this guess?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "19 pães",
+       "en": "19 loaves"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "19 é a soma dos quatro erros. Falta dividir pelas quatro estações.",
+       "en": "19 is the sum of the four errors. You still need to divide by the four seasons."
+      }
+     },
+     {
+      "texto": {
+       "pt": "9 pães, igual ao modelo",
+       "en": "9 loaves, same as the model"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Some os quatro erros e divida por quatro. Dá bem menos que 9.",
+       "en": "Add the four errors and divide by four. It is much less than 9."
+      }
+     },
+     {
+      "texto": {
+       "pt": "4,75 pães",
+       "en": "4.75 loaves"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso: 4 + 5 + 4 + 6 = 19, dividido por 4.",
+       "en": "That’s it: 4 + 5 + 4 + 6 = 19, divided by 4."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "arte_fim": "leitura-3b",
+    "situacao": {
+     "pt": "Compare as barras: o palpite ficou abaixo do real nas quatro estações.",
+     "en": "Compare the bars: the guess was below the actual value in all four seasons."
+    },
+    "situacao_fim": {
+     "pt": "Errar sempre para o mesmo lado se chama viés. Aqui ele mostra um crescimento que dá para somar ao palpite.",
+     "en": "Always erring on the same side is called bias. Here it shows growth that you can add to the guess."
+    },
+    "pergunta": {
+     "pt": "O que esse padrão conta?",
+     "en": "What does this pattern tell you?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "As vendas crescem, e o palpite ignora",
+       "en": "Sales are growing, and the guess ignores it"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. O próximo passo é somar o crescimento, como faz o Holt-Winters.",
+       "en": "That’s it. The next step is to add the growth, as Holt-Winters does."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Foi azar nas quatro estações",
+       "en": "It was bad luck in all four seasons"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Se fosse acaso, você esperaria erros para os dois lados.",
+       "en": "If it were chance, you would expect errors on both sides."
+      }
+     },
+     {
+      "texto": {
+       "pt": "As estações não se repetem",
+       "en": "The seasons don’t repeat"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O desenho se repete: outono alto, verão baixo. O que mudou foi a altura.",
+       "en": "The shape does repeat: high in fall, low in summer. What changed was the height."
+      }
+     }
+    ]
+   }
+  ],
+  "nome_rodada": {
+   "pt": "Etapa",
+   "en": "Step"
+  },
+  "errado": {
+   "pt": "Ainda não. Leia o motivo e tente outra.",
+   "en": "Not yet. Read why and try another."
+  },
+  "amigo": "p-raposa",
+  "aviso": {
+   "pt": "O caderno da padaria",
+   "en": "The bakery’s notebook"
+  },
+  "convite": {
+   "pt": "A Prefeita quer comprar um modelo que erra só 9 pães. Descubra se nove é pouco.",
+   "en": "The Mayor wants to buy a model that is only 9 loaves off. Find out whether nine is small."
+  },
+  "comeco": {
+   "pt": "É melhor que repetir o ano passado?",
+   "en": "Is it better than repeating last year?"
+  },
+  "certo": {
+   "pt": "Boa! Olhe o caderno.",
+   "en": "Nice! Look at the notebook."
+  },
+  "acabou": {
+   "pt": "Pronto: uma conta de papel venceu o modelo caro.",
+   "en": "Done: a calculation on a scrap of paper beat the expensive model."
+  },
+  "fim": {
+   "titulo": {
+    "pt": "Referência construída",
+    "en": "Baseline built"
+   },
+   "texto": {
+    "pt": "Você comparou, fez a conta e achou o viés. No jogo, você ainda soma o crescimento e confere em outros anos.",
+    "en": "You compared, did the math and found the bias. In the game, you also add the growth and check it on other years."
+   }
+  }
+ },
+ "mvp": {
+  "texto": {
+   "pt": "O primeiro recorte traz os mundos 1 a 5, da série arrumada ao Holt-Winters.",
+   "en": "The first slice brings worlds 1 to 5, from a tidy series to Holt-Winters."
+  },
+  "mundos": [
+   "First Fold",
+   "Seasons",
+   "Curtain",
+   "Scales",
+   "Snowball"
+  ]
+ }
+}
