@@ -14,19 +14,19 @@ export const refDe = ex => o => { const { sr, m } = contas(ex); return prever(ex
 
 export function desenhar(ex) {
   const { sr, os } = contas(ex), id = ++n0, palco = h('div', { class: 'dz-palco' }), regua = h('div', { class: 'dz-regua' }), fim = h('div', { class: 'dz-fim', role: 'status' });
-  let vez = 0, aberta = false, travado = false, v = [], res = null;
+  let vez = 0, aberta = false, vista = false, travado = false, v = [], res = null;
   const visto = sr.y.slice(0, os[os.length - 1]), topo = Math.ceil(Math.max(...visto) * 1.15 / 10) * 10, base = Math.max(0, Math.floor(Math.min(...visto) * .8 / 10) * 10);
   function pintar() {
     const o = os[vez], g = { s: sr, o, hist: sr.y.slice(Math.max(0, o - (ex.hist || 21)), o), h: ex.h, mao: v, ...(aberta ? { real: sr.y.slice(o, o + ex.h), ref: refDe(ex)(o) } : {}) };
-    const f = linhas({ ...g, real: g.real || [], ref: g.ref || [] }, { semTabela: !aberta });
-    limpar(palco).append(f);
+    const f = linhas({ ...g, real: g.real || [], ref: g.ref || [], abrindo: aberta && !vista }, { semTabela: !aberta });
+    vista = aberta; limpar(palco).append(f);
     if (!aberta && !travado) arrastar(f);
   }
   // com o mouse ou o dedo, a linha vai aonde se toca; por teclado, cada período tem a sua régua
   function arrastar(f) {
-    const svg = f.querySelector('svg'), e = f.escala; svg.classList.add('dz-pega');
-    const por = ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * e.W, y = (ev.clientY - b.top) / b.height * e.H, k = Math.floor((x - e.x0) / (e.x1 - e.x0) * (e.nh + ex.h)) - e.nh; if (k < 0 || k >= ex.h) return; mudar(k, Math.round(Math.min(topo, Math.max(base, e.inv(y))))); };
-    svg.addEventListener('pointerdown', ev => { const b = svg.getBoundingClientRect(); if ((ev.clientX - b.left) / b.width * e.W < e.x0 + (e.x1 - e.x0) * e.nh / (e.nh + ex.h)) return; ev.preventDefault(); por(ev); });
+    const svg = f.querySelector('svg'); svg.classList.add('dz-pega');
+    const por = ev => { const e = f.escala, b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * e.W, y = (ev.clientY - b.top) / b.height * e.H, k = Math.floor((x - e.x0) / (e.x1 - e.x0) * (e.nh + ex.h)) - e.nh; if (k < 0 || k >= ex.h) return; mudar(k, Math.round(Math.min(topo, Math.max(base, e.inv(y))))); };
+    svg.addEventListener('pointerdown', ev => { const e = f.escala, b = svg.getBoundingClientRect(); if ((ev.clientX - b.left) / b.width * e.W < e.x0 + (e.x1 - e.x0) * e.nh / (e.nh + ex.h)) return; ev.preventDefault(); por(ev); });
   }
   const mudar = (k, x) => { v[k] = x; const i = regua.querySelectorAll('input')[k]; i.value = x; i.nextElementSibling.textContent = fmt(x); pintar(); };
   function montar() {
@@ -57,11 +57,11 @@ export function desenhar(ex) {
 export const placar = ex => { const { sr, m, os } = contas(ex); return os.map(o => { const real = sr.y.slice(o, o + ex.h); return { o, real, es: ex.metodos.map(k => { const prev = prever(k.metodo, sr.y.slice(0, o), ex.h, { m, ...k }); return { prev, mae: medir(real, prev).mae }; }) }; }); };
 export function cortina(ex) {
   const { sr } = contas(ex), P = placar(ex), id = ++n0, palco = h('div', { class: 'dz-palco' }), cad = h('div'), escolha = h('fieldset', { class: 'ms-campo um', hidden: true }, h('legend', {}, L('Depois de todas as datas, qual método você levaria?', 'After all the dates, which method would you take?')));
-  let vez = -1, aberta = true, travado = false, sel = null;
+  let vez = -1, aberta = true, abriu = false, travado = false, sel = null;
   ex.metodos.forEach((k, i) => { const q = `ct${id}-${i}`; escolha.append(h('div', { class: 'ms-op' }, h('input', { type: 'radio', name: `ct${id}`, id: q, value: String(i), onchange: () => { sel = i; } }), h('label', { for: q }, tx(k.nome)))); });
   const nomes = { prev: tx(ex.metodos[0].nome), ref: tx(ex.metodos[1].nome) };
   function pintar() {
-    const l = P[Math.max(0, vez)], g = { s: sr, o: l.o, hist: sr.y.slice(Math.max(0, l.o - (ex.hist || 28)), l.o), h: ex.h, prev: l.es[0].prev, ref: l.es[1].prev, real: aberta && vez >= 0 ? l.real : [] };
+    const l = P[Math.max(0, vez)], g = { s: sr, o: l.o, hist: sr.y.slice(Math.max(0, l.o - (ex.hist || 28)), l.o), h: ex.h, prev: l.es[0].prev, ref: l.es[1].prev, real: aberta && vez >= 0 ? l.real : [], fechada: !aberta || vez < 0, abrindo: abriu }; abriu = false;
     limpar(palco).append(linhas(g, { nomes }));
     const ate = aberta ? vez : vez - 1, vis = P.slice(0, ate + 1);
     limpar(cad).append(vis.length ? h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Erro em cada data', 'Error at each date') }, h('table', { class: 'tab-papel ct-tab' }, h('caption', {}, L('Erro médio em cada data de corte', 'Average error at each cut date')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, L('Cortina em', 'Curtain at')), ex.metodos.map(k => h('th', { scope: 'col', class: 'num' }, tx(k.nome))))),
@@ -73,7 +73,7 @@ export function cortina(ex) {
   const media = i => P.reduce((a, l) => a + l.es[i].mae, 0) / P.length;
   const bt = h('button', { type: 'button', class: 'btn tinta ct-abrir', onclick: () => {
     if (travado) return; if (vez < 0) { vez = 0; aberta = true; } else if (aberta) { vez++; aberta = false; } else aberta = true;
-    pintar(); if (aberta) anunciar(`${dataDe(sr, P[vez].o)}. ${ex.metodos.map((k, i) => `${tx(k.nome)}: ${err(P[vez].es[i].mae)}`).join('; ')}`);
+    abriu = aberta; pintar(); if (aberta) anunciar(`${dataDe(sr, P[vez].o)}. ${ex.metodos.map((k, i) => `${tx(k.nome)}: ${err(P[vez].es[i].mae)}`).join('; ')}`);
   } });
   pintar();
   return {
@@ -88,13 +88,15 @@ export function cortina(ex) {
 }
 
 export const ajuste = (ex, m) => forca(serie(ex.serie).y, m);
+// os setores do disco, pintados um sim e um não, com o número na borda
+const setores = m => Array.from({ length: m }, (_, i) => { const a = k => (i + k - .5) / m * 2 * Math.PI - Math.PI / 2, P = (k, r) => `${(110 + r * Math.cos(a(k))).toFixed(1)} ${(110 + r * Math.sin(a(k))).toFixed(1)}`, [x, y] = P(.5, 95).split(' ').map(Number); return s('g', {}, s('path', { d: `M110 110L${P(0, 102)}A102 102 0 ${m < 2 ? 1 : 0} 1 ${P(1, 102)}Z`, class: `ds-setor s${m % 2 && i === m - 1 ? 2 : i % 2}` }), s('text', { x, y: y + 3.4, 'text-anchor': 'middle', class: 'ds-num' }, String(i + 1))); });
 export function disco(ex) {
   const sr = serie(ex.serie), y = sr.y.slice(-(ex.pontos || 84)), id = `ds${++n0}`; let m = ex.ini, mexeu = false;
   const roda = h('div', { class: 'ds-roda' }), saida = h('output', { for: id, class: 'ds-n' }), entrada = h('input', { type: 'range', id, 'aria-labelledby': `${id}-r`, min: ex.min, max: ex.max, step: 1, value: m, oninput: () => { m = Number(entrada.value); mexeu = true; pintar(); } });
   function pintar() {
-    const lo = Math.min(...y), hi = Math.max(...y), voltas = Math.ceil(y.length / m), P = (i, v) => { const a = (i % m) / m * 2 * Math.PI - Math.PI / 2, r = 26 + (v - lo) / (hi - lo || 1) * 66; return [110 + r * Math.cos(a), 110 + r * Math.sin(a)]; }, f = Math.round(ajuste(ex, m) * 100);
-    limpar(roda).append(s('svg', { viewBox: '0 0 220 220', role: 'img', 'aria-label': L(`Disco com ${m} partes. Encaixe de ${f}%.`, `Disc with ${m} parts. ${f}% fit.`) }, s('circle', { cx: 110, cy: 110, r: 104, class: 'ds-papel' }), Array.from({ length: m }, (_, i) => { const a = (i - .5) / m * 2 * Math.PI - Math.PI / 2; return s('line', { x1: 110 + 18 * Math.cos(a), y1: 110 + 18 * Math.sin(a), x2: 110 + 104 * Math.cos(a), y2: 110 + 104 * Math.sin(a), class: 'ds-risco' }); }),
-      Array.from({ length: voltas }, (_, k) => s('path', { d: y.slice(k * m, (k + 1) * m + 1).map((v, i) => `${i ? 'L' : 'M'}${P(i, v).map(c => c.toFixed(1)).join(' ')}`).join(''), class: 'ds-volta' })), s('circle', { cx: 110, cy: 110, r: 7, class: 'ds-ilhos' })));
+    const lo = Math.min(...y), hi = Math.max(...y), voltas = Math.ceil(y.length / m), P = (i, v) => { const a = (i % m) / m * 2 * Math.PI - Math.PI / 2, r = 26 + (v - lo) / (hi - lo || 1) * 58; return [110 + r * Math.cos(a), 110 + r * Math.sin(a)]; }, f = Math.round(ajuste(ex, m) * 100);
+    limpar(roda).append(s('svg', { viewBox: '0 0 220 220', role: 'img', 'aria-label': L(`Disco com ${m} partes. Encaixe de ${f}%.`, `Disc with ${m} parts. ${f}% fit.`) }, s('path', { d: 'M110 0A110 110 0 0 1 148 6.800L151 1.500Q166 -2 176 9L171 18A110 110 0 1 1 110 0Z', class: 'ds-cartao' }), s('circle', { cx: 110, cy: 110, r: 106.500, class: 'ds-onda' }), s('circle', { cx: 110, cy: 110, r: 102, class: 'ds-papel' }), setores(m),
+      Array.from({ length: voltas }, (_, k) => s('path', { d: y.slice(k * m, (k + 1) * m + 1).map((v, i) => `${i ? 'L' : 'M'}${P(i, v).map(c => c.toFixed(1)).join(' ')}`).join(''), class: 'ds-volta' })), s('circle', { cx: 110, cy: 110, r: 11, class: 'ds-ilhos' }), s('circle', { cx: 110, cy: 110, r: 7.500, class: 'ds-ilhos-b' }), s('path', { d: 'M105.500 107.500Q110 103 114.500 107.500', class: 'ds-brilho' })));
     saida.textContent = String(m); medidor.textContent = L(`Encaixe dos ciclos: ${f}%`, `Cycle fit: ${f}%`); barra.setAttribute('width', String(Math.max(1, f)));
   }
   const medidor = h('p', { class: 'ds-med', role: 'status' }), barra = s('rect', { x: 0, y: 0, width: 1, height: 8, class: 'ds-barra' });

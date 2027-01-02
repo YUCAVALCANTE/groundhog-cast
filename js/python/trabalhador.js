@@ -1,6 +1,7 @@
 // Groundhog.cast: roda o Python (Pyodide) fora da página. Um laço infinito não trava a tela: o jogo encerra este worker e abre outro.
 // O Pyodide vem do jsDelivr, só quando a pessoa abre o primeiro exercício de código, com o NumPy. O statsmodels (com SciPy e pandas) só vem nos exercícios que pedem.
 // O código da pessoa não alcança a rede nem a página: o módulo "js" do Python recebe um objeto quase vazio.
+for (const x of ['WebSocket', 'EventSource', 'WebTransport']) delete self[x]; // o código da pessoa não abre conexão
 const BASE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
 let pronto = null, rodar = null, py = null;
 const tem = new Set();

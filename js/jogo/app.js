@@ -19,12 +19,15 @@ import { fecharFoco } from './foco.js';
 import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio } from './progresso.js';
 import { iniciarMetricas } from './metricas.js';
 import { receber } from './series.js';
+import { largar } from './python.js';
 import { iniciarConta, botaoConta, usuario, telaDeConsulta } from './conta.js';
 
 const raiz = document.getElementById('app');
 const topo = document.getElementById('topo');
-let C = null;
+let C = null, telaSemConteudo = null;
 
+// "Pular para o conteúdo" leva o foco para o título sem mudar o endereço, que é quem diz a tela
+document.querySelector('.pular')?.addEventListener('click', e => { e.preventDefault(); const a = raiz.querySelector('h1') || raiz; a.setAttribute('tabindex', '-1'); a.focus(); a.scrollIntoView({ block: 'center' }); });
 // clicar no bicho, em qualquer tela: ele dá um pulinho e fala
 document.addEventListener('click', e => {
   const b = e.target.closest?.('.groundhog-vivo');
@@ -171,8 +174,8 @@ function telaConquistas() {
 
 // ---------- roteador ----------
 function rota() {
-  if (!C) return;
-  document.querySelectorAll('dialog[open]').forEach(d => { if (!d.classList.contains('ajustes')) return; });
+  if (!C) { montarTopo(); telaSemConteudo?.(); return; }
+  largar();
   const [, tela, arg] = (location.hash || '#/').replace(/^#/, '').split('/');
   fecharFoco();
   montarTopo();
@@ -180,7 +183,7 @@ function rota() {
   if (tela === 'missao') telaMissao(C, raiz, arg);
   else if (tela === 'mundo') telaMundo(+arg);
   else if (tela === 'revisao') telaRevisao(C, raiz);
-  else if (tela === 'diagnostico') telaDiagnostico(C, raiz, arg ? +arg : null);
+  else if (tela === 'diagnostico') telaDiagnostico(C, raiz, /^[1-4]$/.test(arg || '') ? +arg : null);
   else if (tela === 'projeto') telaProjeto(C, raiz);
   else if (tela === 'diario') telaDiario();
   else if (tela === 'conquistas') telaConquistas();
@@ -200,10 +203,11 @@ async function baixar() {
       receber(series); C = jogo;
     } catch {
       montarTopo();
-      await new Promise(ok => {
+      await new Promise(ok => { telaSemConteudo = () => {
         limpar(raiz).append(h('div', { class: 'pagina' }, h('section', { class: 'papel erro-carga', role: 'alert' }, h('img', { src: 'img/retrato-groundhog-preocupa.webp', alt: '', width: 200, height: 200 }), h('h1', { tabindex: '-1' }, t('erroCarregar')), h('p', {}, L('Seu progresso está guardado neste aparelho. Confira a conexão e tente de novo.', 'Your progress is saved on this device. Check your connection and try again.')),
           h('p', { class: 'acoes' }, h('button', { type: 'button', class: 'btn tinta', onclick: e => { e.currentTarget.disabled = true; ok(); } }, t('tentarDeNovo'))))));
-        raiz.querySelector('button').focus();
+        raiz.querySelector('button').focus(); };
+        telaSemConteudo();
       });
     }
   }
@@ -215,10 +219,12 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   await baixar();
-  addEventListener('hashchange', rota);
+  addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); rota(); });
   iniciarMetricas();
   rota();
-  if (!E.armazenamentoOk()) anunciar(t('semArmazenamento'));
+  // sem lugar para guardar (navegação privada, disco cheio): a faixa aparece na hora em que uma gravação falha, e some se voltar
+  const faixa = ok => { const f = document.getElementById('sem-guardar'); if (ok) f?.remove(); else if (!f) topo.before(h('p', { id: 'sem-guardar', class: 'sem-guardar', role: 'alert' }, t('semArmazenamento'))); };
+  E.quandoGuardar(faixa); E.salvar();
   const aoMudarConta = () => { if (!document.body.classList.contains('em-foco')) rota(); else montarTopo(); };
   // Chegou progresso da conta ou de outra aba: a tela não é refeita por baixo de quem está respondendo, escrevendo ou navegando nela.
   let quem = usuario()?.id;

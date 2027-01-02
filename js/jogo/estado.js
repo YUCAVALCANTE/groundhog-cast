@@ -8,7 +8,8 @@ const novo = () => ({
   missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0,
 });
 
-let E = novo(), disponivel = true, aoSalvar = () => {};
+let E = novo(), disponivel = true, aoSalvar = () => {}, aoGuardar = () => {};
+export function quandoGuardar(fn) { aoGuardar = fn; }
 export function quandoSalvar(fn) { aoSalvar = fn; }
 
 // ---------- o progresso não se perde por causa de outra aba, de outro aparelho ou de outra pessoa ----------
@@ -24,7 +25,7 @@ function arrumar(j) {
     else if (typeof p === 'number') r[k] = Number(r[k]) || 0;
   }
   for (const g of [...GAVETAS, 'revisao']) r[g] = fichas(r[g]);
-  for (const m of Object.values(r.missoes)) { m.etapas = objeto(m.etapas); m.previsoes = objeto(m.previsoes); m.erros = Array.isArray(m.erros) ? m.erros : []; }
+  for (const m of Object.values(r.missoes)) { m.etapas = objeto(m.etapas); m.previsoes = objeto(m.previsoes); m.erros = Array.isArray(m.erros) ? m.erros : []; m.passo = Math.max(0, Math.trunc(Number(m.passo)) || 0); }
   r.dias = r.dias.filter(Number.isFinite);
   return r;
 }
@@ -58,6 +59,7 @@ export function carregar() {
 
 function gravar() {
   try { juntarAparelho(); const x = JSON.stringify(E); localStorage.setItem(CHAVE, x); gravado = x; disponivel = true; } catch { disponivel = false; }
+  aoGuardar(disponivel);
 }
 export function salvar() { gravar(); aoSalvar(); }
 export const armazenamentoOk = () => disponivel;
@@ -143,7 +145,7 @@ function feitasDepois(t, de = E) {
 // O passo em que a pessoa parou: vale o mais recente, para uma missão terminada não voltar ao meio.
 function juntarPasso(l, m) {
   const tl = l.passoEm || 0, tm = m.passoEm || 0;
-  if (tm > tl) { l.passo = m.passo || 0; l.passoEm = tm; return true; }
+  if (tm > tl) { l.passo = m.passo || 0; l.passoEm = tm; if ('rascunho' in m) l.rascunho = m.rascunho; return true; }
   if (tm === tl && (m.passo || 0) > (l.passo || 0)) { l.passo = m.passo; return true; }
   return false;
 }
@@ -183,6 +185,8 @@ export function registrarErro(id, texto) {
   salvar();
 }
 export function salvarPasso(id, passo) { const f = missao(id); f.passo = passo; f.passoEm = Date.now(); E.ultima = id; salvar(); }
+// projeto final: o que já foi registrado, para continuar de onde parou (também em outro aparelho)
+export function salvarRascunho(id, r, passo) { const f = missao(id); f.rascunho = r; f.passo = passo; f.passoEm = Date.now(); registrarAtividade(); salvar(); }
 export function concluirMissao(id) {
   const m = missao(id);
   if (!m.concluida) { m.concluida = true; m.concluidaEm = Date.now(); }

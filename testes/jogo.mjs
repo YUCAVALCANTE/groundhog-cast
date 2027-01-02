@@ -90,8 +90,8 @@ ok((await baixa('Levar para o Python')).suggestedFilename() === 'previsao.py', '
 const prever = async txt => { await p.locator('#of-csv').fill(txt); await p.locator('.oficina .btn', { hasText: /^Prever$/ }).click(); };
 await prever('1\n2\n3'); ok(/12 valores/.test(await p.locator('.of-res .retorno.aviso').textContent()), 'série curta demais avisa');
 await prever('10\n11\nabc\n' + '5\n'.repeat(12)); ok(/linha 3/.test(await p.locator('.of-res .retorno.aviso').textContent()), 'texto no meio: diz qual linha');
-await prever(Array.from({ length: 40 }, (_, i) => `2026-01-${i + 1};${i === 9 ? '' : [10, 20, 30, 40][i % 4] + ',5'}`).join('\n'));
-ok(/1 vazio/.test(await p.locator('.of-res').first().textContent()) && await p.locator('#of-m').inputValue() === '4', 'vírgula decimal, valor vazio e ciclo de 4 reconhecidos');
+await prever(Array.from({ length: 40 }, (_, i) => `${new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)};${i === 9 ? '' : [10, 20, 30, 40][i % 4] + ',5'}`).join('\n'));
+ok(/1 valor vazio/.test(await p.locator('.of-res').first().textContent()) && await p.locator('#of-m').inputValue() === '4', 'vírgula decimal, valor vazio e ciclo de 4 reconhecidos');
 await p.locator('.oficina .ms-soltar').click(); await p.locator('.oficina .bc-tab').waitFor({ timeout: 60000 });
 ok(/^groundhog-prever\.csv$/.test((await baixa('Baixar o caderno')).suggestedFilename()), 'baixa o caderno em CSV');
 await p.locator('.oficina .dz-abrir').click(); ok(/[1]/.test(await p.locator('.of-placar').textContent()), 'o placar contra o palpite conta a rodada');

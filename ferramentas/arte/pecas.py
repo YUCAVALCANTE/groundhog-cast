@@ -117,6 +117,14 @@ def molduras(_):
     # o mesmo papel de fundo em toda a página, sem emenda
     t = 512; f = sum(nd.gaussian_filter(np.random.default_rng(s_).random((t, t)), sg, mode='wrap')*k for s_, sg, k in ((1, .8, 1.), (2, 2.4, 2.2), (3, 14, 9))); f = (f-f.mean())/f.std(); luz = 1+np.clip(nd.sobel(f, 0, mode='wrap')+nd.sobel(f, 1, mode='wrap'), -6, 6)*.0022+f*.004
     grava(hexa('#eef1ec')*luz[..., None], str(IMG/'papel.webp'), None, 80)
+    # a fibra da folha: grão e fios curtos, só em sombra, para pousar sobre qualquer cor de papel
+    r = random.Random(12); m = ''
+    for i in range(190):
+        x, y, a, L = r.uniform(0, t), r.uniform(0, t), r.uniform(0, 360), r.uniform(8, 30); p = [(0, 0), (L*.5, r.uniform(-4, 4)), (L, r.uniform(-3, 3))]
+        for dx in (-t, 0, t):
+            for dy in (-t, 0, t): m += g(Lx(p, '#000', r.choice((.7, .9, 1.2)), f'opacity="{(.35, .6, .85)[i % 3]}"'), x+dx, y+dy, 1, a)
+    fio = raster(t, t, m, 1)[..., 3]; grao = np.clip(-nd.sobel(f, 0, mode='wrap')-nd.sobel(f, 1, mode='wrap'), 0, 6)
+    grava(np.ones((t, t, 3))*hexa('#5a4a30'), str(IMG/'fibra.webp'), np.clip(grao*.0065+fio*.13, 0, .2), 70)
 def faixas(a):
     """O rodapé de cada parte: o chão da estação, de ponta a ponta do livro."""
     R = solta(1200, 170, 1, seed=20+a); ceu, chao = (('#c3d7e0', NEVE), ('#b4d48c', '#9cc272'), ('#f0cb6c', '#e2b956'), ('#dc9360', '#c8743f'))[a]; r = random.Random(a)

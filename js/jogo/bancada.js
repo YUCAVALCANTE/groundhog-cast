@@ -16,6 +16,7 @@ export const MEDIDAS = {
   forca: [() => L('Força da estação', 'Season strength'), pct], resto: [() => L('Tamanho do resto', 'Size of the remainder'), num], cresce: [() => L('Resto no fim ÷ no meio', 'Remainder, end ÷ middle'), d2],
   custo: [() => L('Custo por dia (R$)', 'Cost per day (R$)'), num], faltam: [() => L('Faltam por dia', 'Short per day'), num], sobram: [() => L('Sobram por dia', 'Left over per day'), num], dias: [() => L('Dias com falta', 'Days running out'), pct],
   cobertura: [() => L('Acertos da faixa', 'Range hits'), pct], largura: [() => L('Largura da faixa', 'Range width'), num],
+  customes: [() => L('Custo por mês (R$ milhões)', 'Cost per month (R$ million)'), d2], ganhou: [() => L('Venceu, de 24 datas', 'Won, out of 24 dates'), int],
   falsos: [() => L('Alarmes falsos', 'False alarms'), int], demora: [() => L('Dias até avisar', 'Days until the alert'), int],
   ljung: [() => L('Resíduo sem padrão (p)', 'Patternless residual (p)'), d2], aic: [() => 'AIC', int],
 };
@@ -50,11 +51,14 @@ export function bancada(ex) {
     const u = sujo ? null : rodadas[rodadas.length - 1], li = (ok, x) => h('li', { class: ok ? 'passou' : '' }, h('span', { 'aria-hidden': 'true' }, ok ? '✓ ' : '○ '), h('span', { class: 'visualmente-oculto' }, ok ? L('Cumprido: ', 'Met: ') : L('Falta: ', 'To do: ')), rico(x, 'span'));
     limpar(metas).append((ex.metas || []).map(m => li(u && cumpre(u.r, m), m.t)), ex.cobrir ? li(!cobre().length, ex.cobrirTx) : null);
   }
+  // caderno mais largo que a coluna: em vez de cortar, cada rodada vira um bloco
+  const olhoCad = new ResizeObserver(() => { const cx = volta.querySelector('.tab-rolagem'), tb = cx?.firstElementChild; if (!tb) return; tb.classList.remove('em-blocos'); tb.classList.toggle('em-blocos', cx.scrollWidth > cx.clientWidth + 1); });
   function mostrar() {
     limpar(volta).append(h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Caderno de rodadas', 'Notebook of runs') }, h('table', { class: 'tab-papel bc-tab' + (ex.campos.length === 1 ? ' um-campo' : '') + (ex.campos.length + ex.colunas.length > 4 ? ' apertada' : '') }, h('caption', {}, L('Caderno', 'Notebook')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '#'), ex.campos.map(c => h('th', { scope: 'col' }, tx(c.curto || c.rot))), ex.colunas.map(k => h('th', { scope: 'col', class: 'num' }, MEDIDAS[k][0]())))),
       h('tbody', {}, rodadas.map((r, i) => h('tr', { class: i === rodadas.length - 1 ? 'ultima' : null }, h('th', { scope: 'row' }, String(i + 1)), ex.campos.map(c => h('td', { 'data-rot': tx(c.curto || c.rot), class: rot(c.id, r.v[c.id]).length > 7 ? 'larga' : null }, rot(c.id, r.v[c.id]))), ex.colunas.map(k => h('td', { class: 'num', 'data-rot': MEDIDAS[k][0]() }, MEDIDAS[k][1](r.r[k])))))))),
       ex.graf ? desenho(ex.graf, rodadas) : null, origem(ex),
       ex.prever && previu != null ? h('p', { class: 'bc-previu' }, h('b', {}, previu === ex.prever.certa ? L('Sua previsão bateu. ', 'Your prediction held. ') : L('Não foi o que você previu. ', 'Not what you predicted. ')), rico(ex.prever.fim, 'span')) : null);
+    olhoCad.disconnect(); olhoCad.observe(volta.querySelector('.tab-rolagem'));
   }
   async function executa() {
     if (rodando || travado) return;
@@ -75,13 +79,13 @@ export function bancada(ex) {
     el: h('div', { class: 'mesa' }, h('div', { class: 'ms-bilhete' }, ex.livre ? null : h('div', { class: 'ms-pedido' }, h('p', { class: 'q-tit' }, L('O que se pede', 'The goal')), metas), prever, campos, bt, estado), h('div', { class: 'ms-lado' }, aviso, volta)),
     focar: () => bt, valores: () => ({ ...v }),
     // o caderno como planilha: uma linha por rodada, com as medidas sem arredondar
-    csv() { const q = x => `"${String(x).replaceAll('"', '""')}"`; return [[...ex.campos.map(c => tx(c.curto || c.rot)), ...ex.colunas.map(k => MEDIDAS[k][0]())].map(q).join(','), ...rodadas.map(r => [...ex.campos.map(c => q(rot(c.id, r.v[c.id]))), ...ex.colunas.map(k => r.r[k].toFixed(4))].join(','))].join('\r\n'); },
+    csv() { const q = x => `"${String(x).replaceAll('"', '""')}"`; const sep = L(';', ','); return [[...ex.campos.map(c => tx(c.curto || c.rot)), ...ex.colunas.map(k => MEDIDAS[k][0]())].map(q).join(sep), ...rodadas.map(r => [...ex.campos.map(c => q(rot(c.id, r.v[c.id]))), ...ex.colunas.map(k => String(+Number(r.r[k]).toPrecision(8)).replace('.', L(',', '.')))].join(sep))].join('\r\n'); },
     recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => { if (travado) return; por(Object.fromEntries(ex.campos.map(c => [c.id, c.ini ?? null]))); rodadas.length = 0; sujo = true; aviso.hidden = true; vazia(); pintarMetas(); } }, L('Limpar o caderno', 'Clear the notebook')),
     conferir() {
       if (!rodadas.length || sujo) return { vazio: L('Rode a configuração escolhida antes de verificar.', 'Run the chosen setup before checking.') };
       const u = rodadas[rodadas.length - 1], fm = (ex.metas || []).filter(m => !cumpre(u.r, m)), fc = cobre();
-      if (!fm.length && !fc.length) return { ok: true, detalhe: `rodadas ${rodadas.length}` };
-      return { ok: false, quase: fm.length + fc.length === 1 && rodadas.length > 1, detalhe: `metas ${fm.length}`, porque: fm[0]?.porque,
+      if (!fm.length && !fc.length) return { ok: true, v: { ...v }, detalhe: `rodadas ${rodadas.length}` };
+      return { ok: false, v: { ...v }, quase: fm.length + fc.length === 1 && rodadas.length > 1, detalhe: `metas ${fm.length}`, porque: fm[0]?.porque,
         msg: fm.length ? L('A última rodada ainda não cumpre tudo o que se pede. Veja a lista com ○.', 'The last run doesn\'t meet everything yet. See the list with ○.') : L(`Falta rodar também: ${fc.flatMap(([id, vs]) => vs.map(x => rot(id, x))).join(', ')}.`, `Still to run: ${fc.flatMap(([id, vs]) => vs.map(x => rot(id, x))).join(', ')}.`) };
     },
     travar() { travado = true; bt.disabled = true; entradas.forEach(([, f]) => f.querySelectorAll('input').forEach(i => { i.disabled = true; })); },

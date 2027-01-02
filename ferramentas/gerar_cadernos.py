@@ -93,11 +93,11 @@ CHRONOS = caderno(
 md('''# Um modelo pronto: Chronos · A ready-made model: Chronos
 Complemento da missão **Quando o céu esvaziou**, do [Groundhog.cast](https://yucavalcante.com/groundhog-cast/).
 
-O Chronos é um modelo aberto da Amazon, já treinado com muitas séries. Ele prevê uma série nova sem ajuste. Aqui ele corre contra o palpite simples e o AutoARIMA nos passageiros domésticos do Brasil (dados da ANAC), nas mesmas datas.
+O Chronos é um modelo aberto da Amazon, já treinado com muitas séries. Ele prevê uma série nova sem ajuste. Este caderno usa o **Chronos-Bolt pequeno** (`chronos-bolt-small`), mais antigo e mais leve que o Chronos-2 citado na missão, para rodar sem placa de vídeo. Aqui ele corre contra o palpite simples e o AutoARIMA nos passageiros domésticos do Brasil (dados da ANAC), nas mesmas datas.
 
 A primeira execução baixa a biblioteca e os pesos do modelo, e leva alguns minutos. Não precisa de placa de vídeo.
 
-*Extra for the mission **When the sky emptied**. Chronos is an open model by Amazon, already trained on many series. It forecasts a new one without fitting. Here it races the simple guess and AutoARIMA on Brazil's domestic passengers (ANAC data), on the same dates. The first run downloads the library and the model weights and takes a few minutes. No graphics card needed.*'''),
+*Extra for the mission **When the sky emptied**. Chronos is an open model by Amazon, already trained on many series. It forecasts a new one without fitting. This notebook uses the **small Chronos-Bolt** (`chronos-bolt-small`), older and lighter than the Chronos-2 mentioned in the mission, so it runs with no graphics card. Here it races the simple guess and AutoARIMA on Brazil's domestic passengers (ANAC data), on the same dates. The first run downloads the library and the model weights and takes a few minutes. No graphics card needed.*'''),
 py("%pip install -q chronos-forecasting==3.0.0 statsforecast==2.1.1"),
 md("## 1. Os dados · The data"),
 py(DADOS + '''

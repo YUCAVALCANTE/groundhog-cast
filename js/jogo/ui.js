@@ -71,7 +71,7 @@ export function fala(quem, ...conteudo) {
   const q = QUEM[quem] ? quem : 'groundhog';
   return h('div', { class: `fala fala-${q}` }, h('img', { class: 'fala-ret', src: `img/retrato-${q}.webp`, alt: '', width: 200, height: 200 }), h('div', { class: 'fala-papel' }, h('p', { class: 'fala-quem' }, nomeQuem(q)), ...conteudo));
 }
-export const numeroBR = n => String(n).replace('.', L(',', '.'));
+export const numeroBR = n => String(n).replace('.', L(',', '.')).replace(/^-/, '−');
 export const cena = (n, estado = 'pronto', classe = '') => h('img', { class: `cena ${classe}`, src: `img/cena-${String(n).padStart(2, '0')}-${estado}.webp`, alt: '', width: 620, height: 446, decoding: 'sync' });
 
 export const rodape = () => h('footer', { class: 'rodape' }, h('p', {}, t('rodape')),

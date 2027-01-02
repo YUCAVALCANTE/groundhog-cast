@@ -57,7 +57,7 @@ def c2(R):
         corta(R, ''.join(el(x-28+i*19, CHAO-56, 9) for i in range(4)), LAR if a == VM else VERDE, 3, 1)
     marmota(R, 300, CHAO+56, .34)
 def c3(R):
-    corta(R, ret(112, CHAO-232, 396, 240, 6), AZ, 5, 2.4); R.camada(ret(126, CHAO-186, 368, 214), '#14233a', 2, borda=.4)
+    corta(R, ret(112, CHAO-232, 396, 240, 6), AZ, 5, 2.4); R.camada(ret(126, CHAO-186, 368, 186), '#14233a', 2, borda=.4)
     V = [150, 118, 132, 74, 140, 110, 126, 66, 132, 100]; P_ = [(146+i*36, CHAO-184+v) for i, v in enumerate(V)]
     R.tinta(Lx([p+(1,) for p in P_[:7]], AMA, 6, n=2)+''.join(el(a, b, 6, c=BR) for a, b in P_[:7])+f'<path d="M{P_[6][0]} {P_[6][1]}L'+'L'.join(f'{a} {b}' for a, b in P_[7:])+f'" fill="none" stroke="{CEU}" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round"/>')
     for sg, x0, x1, n in ((-1, 104, 176, 4), (1, 372, 516, 7)):
@@ -66,14 +66,14 @@ def c3(R):
     corta(R, ''.join(F([(a,CHAO-236,1),(a+58,CHAO-236,1),(a+56,CHAO-204),(a+29,CHAO-186),(a+2,CHAO-204)], '#000') for a in range(104, 500, 59)), VM, 5, 2); corta(R, ret(98, CHAO-250, 424, 20, 8), AMA, 5, 1.8); corta(R, estrela(310, CHAO-242, 22, 10), AMA, 4, 1.6)
     corta(R, ret(88, CHAO+2, 444, 18, 4), '#a5744c', 5, 1.8); marmota(R, 150, CHAO+54, .44)
 def c4(R):
-    folhagem(R, 76, CHAO+6, 1.15, VERDE, VERDE2); folhagem(R, 556, CHAO+4, 1.05, '#9cc272', VERDE2)
+    folhagem(R, 104, CHAO+6, .66, VERDE, VERDE2); folhagem(R, 196, CHAO+2, .5, '#9cc272', VERDE2); [florzinha(R, a, CHAO+b, 1.1, k, 30) for a, b, k in ((148,18,VM),(232,22,AMA),(76,22,AMA))]
     corta(R, Z([(246,CHAO+14),(374,CHAO+14),(346,CHAO-10),(274,CHAO-10)]), AZ, 5, 2); corta(R, Z([(301,CHAO-4),(319,CHAO-4),(315,70),(305,70)]), AZ2, 5, 2)
     corta(R, g(Z([(-176,-7),(0,-14),(176,-7),(176,5),(0,12),(-176,5)]), 310, 96, 1, -7), AMA, 6, 2); corta(R, el(310, 92, 19), VM, 4, 2); corta(R, estrela(310, 54, 20, 9), AMA, 3, 1.5)
     for x, y, co in ((136, 118, LAR), (484, 75, VERDE2)):
         R.camada(''.join(tr([(x, y, 1), (x+a, y+112, 1)], 3, n=2) for a in (-54, 54)), TI, 2, borda=.3); corta(R, F([(x-66,y+110,1),(x+66,y+110,1),(x+46,y+140),(x,y+150),(x-46,y+140)], '#000'), co, 5, 2)
     for i, (a, b) in enumerate(((106,212),(136,208),(166,212),(120,192),(152,190))): corta(R, F([(a-22,b+6),(a-16,b-9),(a+16,b-9),(a+22,b+6),(a,b+13)], '#000'), '#c98a4a', 3, 1.2); R.tinta(tr([(a-7,b-5),(a-3,b+5)], 2.4, c='#8a5526')+tr([(a+4,b-5),(a+8,b+5)], 2.4, c='#8a5526'))
     corta(R, ret(456, 146, 56, 36, 3), '#f4e3c2', 4, 1.4); R.tinta(tx_('?', 484, 176, 32, VM))
-    alce(R, 176, CHAO+44, .44); corta(R, ret(96, CHAO+42, 160, 20, 3), '#a5744c', 4, 1.6)
+    alce(R, 462, CHAO+46, .44); corta(R, ret(382, CHAO+44, 160, 20, 3), '#a5744c', 4, 1.6)
 def c5(R):
     serra(R, [(60,CHAO+10),(60,120),(120,84),(210,150),(330,222),(450,290),(560,CHAO-6),(560,CHAO+10)], NEVE2, 5); corta(R, F([(60,CHAO+12,1),(60,186),(190,210),(330,272),(470,318),(566,CHAO+2),(566,CHAO+12,1)], '#000'), NEVE, 5, 2.4)
     for q in ((110,142,.62),(172,176,.5),(516,CHAO+12,.8)): pinheiro(R, *q)
@@ -136,10 +136,10 @@ def c11(R):
         c = lambda m, co, a=4, b=1.6: corta(R, f'<g transform="translate({x} {CHAO+8}) scale({s_} 1)">{m}</g>', co, a, b)
         c(tr([(20,6),(26,-110),(52,-184),(96,-290)], 17)+tr([(30,-120),(80,-168),(120,-176)], 11)+tr([(44,-196),(20,-246),(26,-280)], 9)+tr([(66,-244),(118,-250),(150,-232)], 9), '#6f4a26'); c(tr([(34,-128),(80,-173),(118,-181)], 5)+tr([(70,-250),(116,-256),(146,-239)], 4.5)+tr([(38,-180),(58,-226),(92,-287)], 5), NEVE, 2, 0)
         for a, b, q in ((120,-178,20),(146,-234,160),(28,-282,-10),(98,-292,30)): folha_o(R, x+s_*a, CHAO+8+b, .85, s_*q, (LAR, AMA, VM)[abs(q) % 3])
-    for a, b, q, co in ((206,92,34,CEU),(404,70,26,AZ2),(300,48,20,CEU),(452,150,18,CEU)): corta(R, g(floco(0, 0, q, 6), a, b, 1, 10), co, 4, 1.3)
+    for a, b, q, co in ((232,66,27,CEU),(392,60,22,AZ2),(314,34,18,CEU)): corta(R, g(floco(0, 0, q, 6), a, b, 1, 10), co, 4, 1.3)
     corta(R, ret(238, 130, 12, CHAO-122)+ret(370, 130, 12, CHAO-122), MA3, 4, 1.6); corta(R, Z([(218,138),(310,92),(402,138),(394,148),(226,148)]), VM, 5, 2); corta(R, Z([(252,120),(310,92),(368,120),(344,118),(322,128),(300,116),(280,126)]), NEVE, 2, 0)
-    corta(R, F([(310,154,1),(330,162),(338,196),(356,232,1),(264,232,1),(282,196),(290,162)], '#000'), AMA, 6, 2); corta(R, el(310, 236, 11), MA3, 3, 1.2); corta(R, ret(258, 226, 104, 10, 4), '#d99a2a', 3, 1); R.tinta(arc(310, 200, 70, -28, 28, 4, c=VM)+arc(310, 200, 70, 152, 208, 4, c=VM)+arc(310, 200, 84, -24, 24, 3.4, c=VM)+arc(310, 200, 84, 156, 204, 3.4, c=VM))
-    marmota(R, 310, CHAO+52, .40, False)
+    corta(R, F([(310,154,1),(330,162),(338,196),(356,232,1),(264,232,1),(282,196),(290,162)], '#000'), AMA, 6, 2); corta(R, ret(306, 226, 8, 24, 3), MA3, 3, .8); corta(R, el(310, 252, 9), MA3, 3, 1.2); corta(R, ret(258, 226, 104, 10, 4), '#d99a2a', 3, 1); R.tinta(arc(310, 200, 70, -28, 28, 4, c=VM)+arc(310, 200, 70, 152, 208, 4, c=VM)+arc(310, 200, 84, -24, 24, 3.4, c=VM)+arc(310, 200, 84, 156, 204, 3.4, c=VM))
+    marmota(R, 310, CHAO+54, .325, False)
 def c12(R):
     serra(R, [(64,CHAO+8),(64,214),(140,128),(214,202),(310,86),(420,206),(492,142),(560,220),(560,CHAO+8)], '#a8512a', 5); corta(R, el(226, 74, 36), AMA, 4, 2.2); 
     for a, b, w in ((140,128,.7),(492,142,.7)): corta(R, g(Z([(-44,62),(0,0),(46,60),(24,48),(6,68),(-16,50)]), a, b+2, w), NEVE, 2, 0)
@@ -185,7 +185,7 @@ def fazer(n, esc=1.5, q=82):
     # de pé
     R = novo(n); livro(R, a); sombra(R); abas(R); toca(R); r, al = R.fim(); grava(r, str(IMG/f'cena-{nn}-pronto.webp'), al, q)
     # meio erguida: as mesmas peças, inclinadas para trás, com a luz mais fraca perto da dobra
-    R = novo(n); livro(R, a); sombra(R, 1.5); abas(R); f = lambda m: f'<g transform="translate(0 {CHAO+14}) matrix(1 0 -.16 .46 0 0) translate(0 {-CHAO-14})">{m}</g>'; toca(R, f); R.tom(f(ret(60, CHAO-130, 520, 150)), .84, 16); r, al = R.fim(); grava(r, str(IMG/f'cena-{nn}-aberto.webp'), al, q)
+    R = novo(n); livro(R, a); sombra(R, 1.5); abas(R); f = lambda m: f'<g transform="translate(0 {CHAO+14}) matrix(1 0 -.13 .62 0 0) translate(0 {-CHAO-14})">{m}</g>'; toca(R, f); R.tom(f(ret(60, CHAO-130, 520, 150)), .84, 16); r, al = R.fim(); grava(r, str(IMG/f'cena-{nn}-aberto.webp'), al, q)
     # dobrada: a página em branco com o molde tracejado do que vai subir
     M = Relevo(W, H, '#fff', .5, None, n, True); toca(M); ma = nd.gaussian_filter(M.A, 1.6)[:int((CHAO+20)*.5)]; tra = ''
     for l in contourpy.contour_generator(z=ma).lines(.5):

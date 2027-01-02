@@ -20,6 +20,11 @@ try:
 except ModuleNotFoundError:
     PROJETO = None
 
+from fundo import FUNDO
+for id, (f, pergunta) in FUNDO.items():  # aprofundamento depois da regra, com uma pergunta de revisão a mais
+    m = next((m for m in missoes if m["id"] == id), None)
+    if m: m["fundo"] = f; m["revisao"] = m["revisao"] + [pergunta]
+
 if FALTAM: sys.exit("palavras do código sem tradução no glossário (ferramentas/conteudo.py): " + " ".join(sorted(FALTAM)))
 ids = [m["id"] for m in missoes]
 assert len(ids) == len(set(ids)), "ids repetidos"

@@ -1,12 +1,13 @@
 // Groundhog.cast: a oficina livre, sem nota. Mesa 1: a série da pessoa, com os métodos disputando nas mesmas datas.
 // Mesa 2: as bancadas das missões, soltas. Mesa 3: desenhar contra o palpite simples, com placar.
 // O arquivo da pessoa é lido e calculado aqui no aparelho. Nada dele é guardado nem enviado.
-import { t, tx, L } from './i18n.js';
+import { t, tx, L, getLang } from './i18n.js';
 import { h, limpar, rico, rodape, anunciar } from './ui.js';
 import { bancada } from './bancada.js';
 import { desenhar } from './cortina.js';
-import { serie, prever, medir, cortes, acf, diferenca, forca, quantil } from './series.js';
-import { linhas, pegadas, fmt } from './grafico.js';
+import { serie, prever, cortes, acf, diferenca, forca } from './series.js';
+import { lerSerie, preencher } from './leitura.js';
+import { linhas, pegadas, fmt, dataDe } from './grafico.js';
 import * as E from './estado.js';
 
 const op = (v, pt, en) => ({ v, t: { pt, en: en ?? pt } }), c = (id, pt, en, ops, ini, curto) => ({ id, rot: { pt, en }, ops, ini, curto }), nums = (v, f = String) => v.map(x => op(x, f(x).replace('.', ','), f(x)));
@@ -14,22 +15,6 @@ const botao = (rot, cls, fn) => h('button', { type: 'button', class: `btn ${cls}
 function baixar(nome, blob) { const a = h('a', { href: URL.createObjectURL(blob), download: nome }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); E.ajustar('oficina', 1); }
 const media = a => a.reduce((x, y) => x + y, 0) / a.length;
 
-// ---------- ler o que a pessoa colou: uma coluna de valores, ou data e valor ----------
-export function lerSerie(txt) {
-  const ls = txt.replace(/^\ufeff/, '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-  const sep = ls.some(l => l.includes(';')) ? ';' : ls.some(l => l.includes('\t')) ? '\t' : ls.filter(l => l.includes(',')).length > ls.length / 2 && !ls.every(l => /^"?-?[\d.]+,\d+"?$/.test(l)) ? ',' : null;
-  const num = x => { let v = x.replace(/^"|"$/g, '').replace(/\s|R\$|%/g, ''); if (v === '') return NaN; if (sep !== ',' && v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); return Number(v); };
-  let linhas_ = ls.map(l => (sep ? l.split(sep) : [l]).map(x => x.trim()));
-  const val = l => l.length > 1 ? l[l.length - 1] : l[0];
-  let nome = null; if (linhas_.length && Number.isNaN(num(val(linhas_[0]))) && val(linhas_[0])) { nome = val(linhas_[0]).replace(/^"|"$/g, ''); linhas_ = linhas_.slice(1); }
-  const y = linhas_.map(l => num(val(l))), rot = linhas_.map((l, i) => l.length > 1 ? l[0].replace(/^"|"$/g, '') : String(i + 1));
-  const ruim = linhas_.findIndex((l, i) => Number.isNaN(y[i]) && val(l) !== ''); if (ruim >= 0) return { erro: 'texto', linha: ruim + 1 + (nome ? 1 : 0), valor: val(linhas_[ruim]) };
-  if (y.filter(Number.isFinite).length < 12) return { erro: 'curta' }; if (y.length > 5000) return { erro: 'longa' };
-  if (Number.isNaN(y[0]) || Number.isNaN(y[y.length - 1])) return { erro: 'ponta' };
-  // dia vazio não é zero: entra a linha reta entre os vizinhos, e a tela avisa quantos foram
-  let buracos = 0; for (let i = 0; i < y.length; i++) if (Number.isNaN(y[i])) { let f = i; while (Number.isNaN(y[f])) f++; const a = y[i - 1]; for (let k = i; k < f; k++) { y[k] = a + (y[f] - a) * (k - i + 1) / (f - i + 1); buracos++; } }
-  return { y, rot, nome, buracos };
-}
 // o ciclo mais provável: o menor atraso cuja pegada chega perto da maior, depois de tirar a tendência
 export function cicloDe(y) {
   const mx = Math.min(60, Math.floor(y.length / 3)); if (mx < 2) return 1;
@@ -42,76 +27,109 @@ const METODOS = [
   ['ses', ['Suavização simples', 'Simple smoothing'], () => 4], ['holt', ['Holt amortecido', 'Damped Holt'], () => 6], ['hw', ['Holt-Winters', 'Holt-Winters'], m => m > 1 ? 2 * m + 2 : 1e9],
 ];
 const params = (k, m) => ({ m, k: m > 1 ? m : 5, auto: k === 'holt' || k === 'hw', amort: k === 'holt' ? .9 : 1, alfa: k === 'ses' ? .3 : undefined });
+// Cada corte preenche os próprios buracos só com o que já tinha acontecido; e dia que não foi medido não entra na nota.
+const errosEm = (id, y, o, hz, m) => { const prev = prever(id, preencher(y.slice(0, o)), hz, params(id, m)); return y.slice(o, o + hz).map((v, i) => v == null ? null : v - prev[i]); };
+const minimoDe = m => Math.max(8, ...METODOS.map(([, , f]) => f(m)).filter(v => v < 1e8));
 export function disputar(y, m, hz, quantos) {
-  const ref = m > 1 ? 'sazonal' : 'ultimo', cabe = METODOS.filter(([, , min]) => Number.isFinite(min(m)) && min(m) < 1e8), minimo = Math.max(...cabe.map(([, , f]) => f(m)), 8);
-  const passo = Math.max(1, Math.min(hz, Math.floor((y.length - hz - minimo) / Math.max(1, quantos - 1)))), os = cortes(y.length, hz, quantos, passo).filter(o => o >= minimo); if (!os.length) return null;
-  const tab = cabe.map(([id, nome]) => { const por = os.map(o => { const real = y.slice(o, o + hz), prev = prever(id, y.slice(0, o), hz, params(id, m)); return { mae: medir(real, prev).mae, erros: real.map((v, i) => v - prev[i]) }; }); return { id, nome, mae: media(por.map(x => x.mae)), por }; });
-  const base = tab.find(x => x.id === ref); tab.forEach(x => { x.razao = x.mae / (base.mae || 1e-9); x.ganhou = x.por.filter((p, i) => p.mae < base.por[i].mae).length; }); tab.sort((a, b) => a.mae - b.mae);
+  const ref = m > 1 ? 'sazonal' : 'ultimo', cabe = METODOS.filter(([, , min]) => min(m) < 1e8), minimo = minimoDe(m);
+  const passo = Math.max(1, Math.min(hz, Math.floor((y.length - hz - minimo) / Math.max(1, quantos - 1)))), os = cortes(y.length, hz, quantos, passo).filter(o => o >= minimo && y.slice(o, o + hz).some(v => v != null)); if (!os.length) return null;
+  const tab = cabe.map(([id, nome]) => { const por = os.map(o => media(errosEm(id, y, o, hz, m).filter(v => v != null).map(Math.abs))); return { id, nome, mae: media(por), por }; });
+  const base = tab.find(x => x.id === ref); tab.forEach(x => { x.razao = base.mae ? x.mae / base.mae : x.mae ? Infinity : 1; x.ganhou = x.por.filter((p, i) => p < base.por[i]).length; }); tab.sort((a, b) => a.mae - b.mae || (b.id === ref) - (a.id === ref));
   return { os, tab, base, ref };
+}
+// Margem de 80% para cada distância, com a regra conformal do mundo 10: até 60 datas de corte, e sem promessa com menos de 20 erros medidos.
+export function margens(id, y, m, hz, nivel = .8) {
+  const o0 = minimoDe(m), fim = y.length - hz, q = Math.min(y.length > 1500 ? 30 : 60, fim - o0 + 1); if (q < 20) return null;
+  const E_ = Array.from({ length: q }, (_, i) => errosEm(id, y, fim - i, hz, m)); let pior = 0; const r = [];
+  for (let k = 0; k < hz; k++) { const t = E_.map(e => e[k]).filter(v => v != null).map(Math.abs).sort((a, b) => a - b); if (t.length < 20) return null; pior = Math.max(pior, t[Math.min(t.length, Math.ceil((t.length + 1) * nivel)) - 1]); r.push(pior); }
+  return { r, q };
 }
 
 // ---------- mesa 1 ----------
 const EXEMPLOS = ['voos', 'pao', 'feira', 'co2'];
+const dec = v => String(+v.toPrecision(8)).replace('.', L(',', '.'));
+const AVISO = {
+  virgula: () => L('A vírgula separava as colunas e também os decimais. Juntei as duas últimas partes: confira abaixo.', 'Commas split the columns and the decimals too. I joined the last two parts: check below.'),
+  milhar: a => L(`Li “${a.v}” como ${dec(a.lido)}, com separador de milhar.`, `I read “${a.v}” as ${dec(a.lido)}, with a thousands separator.`),
+  decimal: a => L(`Li “${a.v}” como ${dec(a.lido)}, com casa decimal. Se for milhar, tire o separador.`, `I read “${a.v}” as ${dec(a.lido)}, with decimals. If it's thousands, remove the separator.`),
+  ordem: () => L('As datas estavam fora de ordem. Pus da mais antiga para a mais nova.', 'The dates were out of order. I sorted them, oldest first.'),
+  saltos: a => L(a.n > 1 ? `Faltavam ${a.n} datas no meio. Deixei essas datas vazias.` : 'Faltava 1 data no meio. Deixei essa data vazia.', a.n > 1 ? `${a.n} dates were missing in between. I left them empty.` : '1 date was missing in between. I left it empty.'),
+  pontas: a => L(a.n > 1 ? `Tirei ${a.n} linhas vazias do começo ou do fim.` : 'Tirei 1 linha vazia do começo ou do fim.', a.n > 1 ? `I removed ${a.n} empty rows from the start or the end.` : 'I removed 1 empty row from the start or the end.'),
+  uteis: () => L('Só há dias úteis, e tratei a semana como de cinco dias.', 'There are only working days, so I treated the week as five days long.'),
+  irregular: () => L('As datas não andam de tanto em tanto. Tratei os valores como uma fila, um depois do outro.', 'The dates don\'t move at a steady pace. I treated the values as a queue, one after another.'),
+};
+const ERRO = {
+  texto: x => L(`A linha ${x.linha} tem “${x.valor}” no lugar do valor. Escreva um número ali, ou deixe vazio se ninguém mediu.`, `Row ${x.linha} has “${x.valor}” where the value should be. Write a number there, or leave it empty if nobody measured it.`),
+  data: x => L(`Não entendi a data “${x.valor}”, na linha ${x.linha}. Use dia/mês/ano ou ano-mês-dia.`, `I couldn't read the date “${x.valor}”, on row ${x.linha}. Use month/day/year or year-month-day.`),
+  repetida: x => L(`A data “${x.valor}” aparece duas vezes, nas linhas ${x.linhas[0]} e ${x.linhas[1]}. Some as duas ou fique com uma: só você sabe qual é o certo.`, `The date “${x.valor}” appears twice, on rows ${x.linhas[0]} and ${x.linhas[1]}. Add them up or keep one: only you know which is right.`),
+  colunas: x => L(`A linha ${x.linha} tem ${x.tem} partes, e as outras têm ${x.espera}. Se a vírgula é decimal, separe as colunas com ponto e vírgula.`, `Row ${x.linha} has ${x.tem} parts, and the others have ${x.espera}. If the comma is a decimal, separate the columns with semicolons.`),
+  mistura: x => L(`A linha ${x.linhas[0]} usa ponto (“${x.valores[0]}”) e a linha ${x.linhas[1]} usa vírgula (“${x.valores[1]}”). Use um só jeito de escrever o decimal.`, `Row ${x.linhas[0]} uses a point (“${x.valores[0]}”) and row ${x.linhas[1]} uses a comma (“${x.valores[1]}”). Use just one way to write decimals.`),
+  vazia: x => L(`Há ${x.n} valores vazios em ${x.de}. Com mais da metade faltando, qualquer previsão seria inventada.`, `${x.n} of ${x.de} values are empty. With more than half missing, any forecast would be made up.`),
+  curta: () => L('Preciso de pelo menos 12 valores, um por linha, do mais antigo para o mais novo.', 'I need at least 12 values, one per line, oldest first.'), longa: () => L('É muita coisa para esta mesa: até 5.000 linhas.', 'That\'s too much for this table: up to 5,000 rows.'),
+};
 function mesaSerie() {
   const area = h('textarea', { id: 'of-csv', rows: '8', spellcheck: 'false', 'aria-describedby': 'of-aj' }), arq = h('input', { type: 'file', id: 'of-arq', accept: '.csv,.txt,.tsv,text/csv', class: 'visualmente-oculto' }), saida = h('div', { class: 'of-res' });
-  const ERRO = { texto: x => L(`A linha ${x.linha} tem “${x.valor}” no lugar do valor. Deixe só números na última coluna.`, `Row ${x.linha} has “${x.valor}” where the value should be. Keep only numbers in the last column.`), curta: () => L('Preciso de pelo menos 12 valores, um por linha, do mais antigo para o mais novo.', 'I need at least 12 values, one per line, oldest first.'), longa: () => L('É muita coisa para esta mesa: até 5.000 linhas.', 'That\'s too much for this table: up to 5,000 rows.'), ponta: () => L('A série não pode começar nem terminar com valor vazio.', 'The series can\'t start or end with an empty value.') };
   const falha = D => { limpar(saida).append(h('p', { class: 'retorno aviso', role: 'alert' }, ERRO[D.erro](D))); };
-  const por = id => { const s = serie(id); area.value = ['data;valor', ...s.y.map((v, i) => `${rotulo(s, i)};${String(v).replace('.', L(',', '.'))}`)].join('\n'); ler(); };
+  const por = id => { const s = serie(id); area.value = [L('data;valor', 'date;value'), ...s.y.map((v, i) => `${rotulo(s, i)};${String(v).replace('.', L(',', '.'))}`)].join('\n'); ler(null, tx(s.un)); };
   const rotulo = (s, i) => { const [a, m, d] = s.ini.split('-').map(Number); return s.freq === 'M' ? new Date(Date.UTC(a, m - 1 + i, 1)).toISOString().slice(0, 7) : new Date(Date.UTC(a, m - 1, d + i)).toISOString().slice(0, 10); };
   arq.addEventListener('change', async () => { const f = arq.files[0]; arq.value = ''; if (!f) return; if (f.size > 2e6) { falha({ erro: 'longa' }); return; } area.value = await f.text(); ler(); });
-  function ler() {
-    const D = lerSerie(area.value); if (D.erro) { falha(D); return; }
-    const sr = { nome: { pt: D.nome && !/^(valor|value|y)$/i.test(D.nome) ? D.nome : 'A sua série', en: D.nome && !/^(valor|value|y)$/i.test(D.nome) ? D.nome : 'Your series' }, un: '', y: D.y, rot: D.rot }, n = D.y.length, achado = cicloDe(D.y);
+  function ler(coluna = null, un = '') {
+    const D = lerSerie(area.value, { en: getLang() === 'en', coluna }); if (D.erro) { falha(D); return; }
+    const sr = { ...D.serie, nome: { pt: D.nome || 'A sua série', en: D.nome || 'Your series' }, un }, n = D.y.length, cheia = preencher(D.y), achado = cicloDe(cheia);
     let m = achado, hz = Math.max(1, Math.min(m > 1 ? m : 6, Math.floor(n / 5))), q = 6, sel = null;
     const campo = (id, rot, v, min, max, mudou) => h('p', {}, h('label', { for: id }, rot), h('input', { type: 'number', id, min, max, step: 1, value: v, inputmode: 'numeric', onchange: e => { const x = Math.round(Math.max(min, Math.min(max, Number(e.target.value) || min))); e.target.value = x; mudou(x); sel = null; pintar(); } }));
-    const res = h('div', { role: 'status' });
-    const mostra = h('p', {}, L(`${n} valores lidos, de ${D.rot[0]} a ${D.rot[n - 1]}. `, `${n} values read, from ${D.rot[0]} to ${D.rot[n - 1]}. `), D.buracos ? L(`${D.buracos} ${D.buracos > 1 ? 'vazios preenchidos' : 'vazio preenchido'} com a linha reta entre os vizinhos. `, `${D.buracos} ${D.buracos > 1 ? 'blanks' : 'blank'} filled with a straight line between neighbours. `) : '', achado > 1 ? L(`Ela parece se repetir a cada ${achado}.`, `It seems to repeat every ${achado}.`) : L('Não achei um ciclo claro. Se você sabe que existe, escreva abaixo.', 'I found no clear cycle. If you know there is one, write it below.'));
-    limpar(saida).append(mostra, linhas({ s: sr, hist: D.y.slice(-Math.min(n, 240)), o: n }, { titulo: L('O que aconteceu', 'What happened'), semTabela: true }),
-      n > 24 ? h('details', {}, h('summary', {}, L('Ver as pegadas da série', 'See the footprints')), pegadas(acf(D.y, Math.min(36, Math.floor(n / 3))).slice(1), 1.96 / Math.sqrt(n), m)) : null,
+    const res = h('div', { role: 'status' }), qual = D.colunas.length > 1 ? h('p', { class: 'of-col' }, h('label', { for: 'of-col' }, L('Coluna a prever', 'Column to forecast')), h('select', { id: 'of-col', onchange: e => { ler(Number(e.target.value)); saida.querySelector('#of-col')?.focus(); } }, D.colunas.map(c => h('option', { value: String(c.i), selected: c.i === D.coluna || null }, /^\d+$/.test(c.nome) ? L(`${c.nome}ª coluna`, `Column ${c.nome}`) : c.nome)))) : null;
+    const avisos = [...D.avisos.map(a => AVISO[a.t](a)), D.vazios ? L(D.vazios > 1 ? `${D.vazios} valores vazios. Para calcular, uso a linha reta entre os vizinhos; na nota dos métodos, eles não contam.` : '1 valor vazio. Para calcular, uso a linha reta entre os vizinhos; na nota dos métodos, ele não conta.', D.vazios > 1 ? `${D.vazios} empty values. For the sums I use a straight line between neighbours; they don't count in the methods' scores.` : '1 empty value. For the sums I use a straight line between neighbours; it doesn\'t count in the methods\' scores.') : null].filter(Boolean);
+    const comData = D.amostra.some(a => a.rot != null), lido = h('div', { class: 'of-lido' }, h('table', { class: 'tab-papel' }, h('caption', {}, L('Foi assim que eu li as primeiras linhas', 'This is how I read the first rows')), h('thead', {}, h('tr', {}, comData ? h('th', { scope: 'col' }, L('Data', 'Date')) : null, h('th', { scope: 'col' }, L('Você escreveu', 'You wrote')), h('th', { scope: 'col', class: 'num' }, L('Eu li', 'I read')))),
+      h('tbody', {}, D.amostra.map(a => h('tr', {}, comData ? h('td', {}, a.rot) : null, h('td', {}, h('code', {}, a.txt || L('(vazio)', '(empty)'))), h('td', { class: 'num' }, a.v == null ? L('vazio', 'empty') : dec(a.v)))))), avisos.length ? h('ul', { class: 'of-avisos' }, avisos.map(a => h('li', {}, a))) : null);
+    limpar(saida).append(h('p', {}, L(`${n} períodos lidos, de ${dataDe(sr, 0)} a ${dataDe(sr, n - 1)}. `, `${n} periods read, from ${dataDe(sr, 0)} to ${dataDe(sr, n - 1)}. `), achado > 1 ? L(`A série parece se repetir a cada ${achado}.`, `The series seems to repeat every ${achado}.`) : L('Não achei um ciclo claro. Se você sabe que existe, escreva abaixo.', 'I found no clear cycle. If you know there is one, write it below.')), lido, qual || '', linhas({ s: sr, hist: D.y.slice(-Math.min(n, 240)), o: n }, { titulo: L('O que aconteceu', 'What happened'), semTabela: true }),
+      n > 24 ? h('details', {}, h('summary', {}, L('Ver as pegadas da série', 'See the footprints')), pegadas(acf(cheia, Math.min(36, Math.floor(n / 3))).slice(1), 1.96 / Math.sqrt(n), m)) : '',
       h('div', { class: 'of-campos' }, campo('of-m', L('Repete a cada (1 = não repete)', 'Repeats every (1 = doesn\'t)'), m, 1, Math.max(1, Math.floor(n / 3)), x => { m = x; }), campo('of-h', L('Quantos períodos prever', 'How many periods to forecast'), hz, 1, Math.max(1, Math.floor(n / 4)), x => { hz = x; }), campo('of-q', L('Em quantas datas testar', 'How many test dates'), q, 1, 20, x => { q = x; })), res);
     function pintar() {
       const R = disputar(D.y, m, hz, q); if (!R) { limpar(res).append(h('p', { class: 'retorno aviso' }, L('A série é curta para este teste. Diminua o ciclo, o horizonte ou o número de datas.', 'The series is too short for this test. Lower the cycle, the horizon or the number of dates.'))); return; }
-      const melhor = R.tab[0], esc = R.tab.find(x => x.id === sel) || melhor, prev = prever(esc.id, D.y, hz, params(esc.id, m)), todos = esc.por.flatMap(p => p.erros), dá = todos.length >= 20;
-      const ab = todos.map(Math.abs), faixa = dá ? prev.map(v => [v - quantil(ab, .8), v + quantil(ab, .8)]) : null, ganho = 1 - melhor.razao, N = x => fmt(x, Math.abs(x) >= 100 ? 0 : 2);
-      const par = !dá || R.os.length < 3;
+      const melhor = R.tab[0], esc = R.tab.find(x => x.id === sel) || melhor, prev = prever(esc.id, cheia, hz, params(esc.id, m)), mg = margens(esc.id, D.y, m, hz), faixa = mg ? prev.map((v, i) => [v - mg.r[i], v + mg.r[i]]) : null, ganho = 1 - melhor.razao;
       const f = linhas({ s: sr, hist: D.y.slice(-Math.min(n, Math.max(3 * m, 30, hz * 3))), o: n, prev, ...(faixa ? { faixa } : {}) }, { titulo: L(`Os próximos ${hz}, com “${esc.nome[0]}”`, `The next ${hz}, with “${esc.nome[1]}”`) });
       limpar(res).append(h('h3', {}, L('Quem errou menos', 'Who missed by less')),
-        h('p', {}, melhor.id === R.ref ? L('Nenhum método ganhou do palpite simples nestas datas. Fique com ele: é barato e honesto.', 'No method beat the simple guess on these dates. Keep it: it\'s cheap and honest.') : ganho < .05 ? L('O primeiro da lista ganhou do palpite simples por menos de 5%. É pouco para trocar: pode ter sido sorte.', 'The top one beat the simple guess by less than 5%. That\'s too little to switch: it may be luck.') : L(`“${melhor.nome[0]}” errou ${Math.round(ganho * 100)}% menos que o palpite simples e ganhou dele em ${melhor.ganhou} de ${R.os.length} datas.`, `“${melhor.nome[1]}” missed by ${Math.round(ganho * 100)}% less than the simple guess and beat it on ${melhor.ganhou} of ${R.os.length} dates.`), par ? ` ${L('São poucas datas: desconfie.', 'There are few dates: be wary.')}` : ''),
-        h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Erro de cada método', 'Error of each method') }, h('table', { class: 'tab-papel' }, h('caption', {}, L(`Testado em ${R.os.length} ${R.os.length > 1 ? 'datas' : 'data'}, sempre só com o passado`, `Tested on ${R.os.length} ${R.os.length > 1 ? 'dates' : 'date'}, always with only the past`)), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, L('Método', 'Method')), h('th', { scope: 'col', class: 'num' }, L('Erro médio', 'Average error')), h('th', { scope: 'col', class: 'num' }, L('Erro ÷ erro do palpite', 'Error ÷ guess error')))),
-          h('tbody', {}, R.tab.map(x => h('tr', { class: x.id === esc.id ? 'ultima' : null }, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'of-met', 'aria-pressed': String(x.id === esc.id), onclick: () => { sel = x.id; pintar(); res.querySelector(`[data-m=${x.id}]`)?.focus(); }, 'data-m': x.id }, L(...x.nome)), x.id === R.ref ? h('small', {}, L(' palpite simples', ' simple guess')) : null), h('td', { class: 'num' }, N(x.mae)), h('td', { class: 'num' }, `${Math.round(x.razao * 100)}%`)))))),
-        f, h('p', { class: 'small' }, faixa ? L('A faixa cobre 80% dos erros que este método cometeu nas datas testadas. O futuro pode errar mais.', 'The band covers 80% of this method\'s errors on the tested dates. The future may miss by more.') : L('Sem faixa: foram menos de 20 erros medidos, pouco para prometer uma chance.', 'No band: fewer than 20 errors were measured, too few to promise a chance.')),
-        h('p', { class: 'acoes' }, botao(L('Baixar a previsão (CSV)', 'Download the forecast (CSV)'), 'tinta', () => { baixar('previsao-groundhog.csv', new Blob(['\ufeff', ['passo;previsto;de;ate', ...prev.map((v, i) => [i + 1, v, ...(faixa?.[i] || ['', ''])].map(x => typeof x === 'number' ? String(+x.toFixed(4)).replace('.', L(',', '.')) : x).join(';'))].join('\r\n')], { type: 'text/csv;charset=utf-8' })); anunciar(L('Previsão baixada.', 'Forecast downloaded.')); }),
+        h('p', {}, melhor.id === R.ref || ganho <= 0 ? L('Nenhum método ganhou do palpite simples nestas datas. Fique com ele: é barato e honesto.', 'No method beat the simple guess on these dates. Keep it: it\'s cheap and honest.') : ganho < .05 ? L('O primeiro da lista ganhou do palpite simples por menos de 5%. É pouco para trocar: pode ter sido sorte.', 'The top one beat the simple guess by less than 5%. That\'s too little to switch: it may be luck.') : L(`“${melhor.nome[0]}” errou ${Math.round(ganho * 100)}% menos que o palpite simples e ganhou dele em ${melhor.ganhou} de ${R.os.length} datas.`, `“${melhor.nome[1]}” missed by ${Math.round(ganho * 100)}% less than the simple guess and beat it on ${melhor.ganhou} of ${R.os.length} dates.`), R.os.length < 3 ? ` ${L('São poucas datas: desconfie.', 'There are few dates: be wary.')}` : ''),
+        h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Erro de cada método', 'Error of each method') }, h('table', { class: 'tab-papel' }, h('caption', {}, L(`Testado em ${R.os.length} ${R.os.length > 1 ? 'datas' : 'data'}, sempre só com o passado`, `Tested on ${R.os.length} ${R.os.length > 1 ? 'dates' : 'date'}, always with only the past`)), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, L('Método', 'Method')), h('th', { scope: 'col', class: 'num' }, L('Erro médio', 'Average error')), h('th', { scope: 'col', class: 'num' }, L('Contra o palpite', 'Against the guess')))),
+          h('tbody', {}, R.tab.map(x => h('tr', { class: x.id === esc.id ? 'ultima' : null }, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'of-met', 'aria-pressed': String(x.id === esc.id), onclick: () => { sel = x.id; pintar(); res.querySelector(`[data-m=${x.id}]`)?.focus(); }, 'data-m': x.id }, L(...x.nome)), x.id === R.ref ? h('small', {}, L(' palpite simples', ' simple guess')) : null), h('td', { class: 'num' }, fmt(x.mae)), h('td', { class: 'num' }, Number.isFinite(x.razao) ? `${Math.round(x.razao * 100)}%` : '—')))))),
+        f, h('p', { class: 'small' }, faixa ? L(`A faixa de 80% tem uma margem para cada distância, medida em ${mg.q} datas de corte desta série. O futuro pode errar mais.`, `The 80% band has one margin per distance, measured at ${mg.q} cut dates of this series. The future may miss by more.`) : L('Sem faixa: a série não deu 20 erros medidos em cada distância, e menos que isso é pouco para prometer uma chance.', 'No band: the series didn\'t give 20 measured errors at each distance, and fewer than that is too few to promise a chance.')),
+        h('p', { class: 'acoes' }, botao(L('Baixar a previsão (CSV)', 'Download the forecast (CSV)'), 'tinta', () => { baixar('previsao-groundhog.csv', new Blob(['\ufeff', [L('data;previsto;de;ate', 'date,forecast,from,to'), ...prev.map((v, i) => [dataDe(sr, n + i), dec(v), ...(faixa?.[i].map(dec) || ['', ''])].join(L(';', ',')))].join('\r\n')], { type: 'text/csv;charset=utf-8' })); anunciar(L('Previsão baixada.', 'Forecast downloaded.')); }),
           botao(L('Levar para o Python', 'Take it to Python'), 'vazado', () => baixar('previsao.py', new Blob([codigo(D.y, m, hz)], { type: 'text/x-python;charset=utf-8' })))));
     }
     pintar();
   }
-  const codigo = (y, m, hz) => `# ${L('Previsão com statsmodels. Instale antes: pip install statsmodels', 'Forecasting with statsmodels. Install first: pip install statsmodels')}
+  const codigo = (y, m, hz) => { const furo = y.some(v => v == null), q = Math.max(1, Math.min(6, Math.floor((y.length - 2 * m - 2) / hz))); return `# ${L('Previsão com statsmodels. Instale antes: pip install statsmodels', 'Forecasting with statsmodels. Install first: pip install statsmodels')}
 import numpy as np
+import pandas as pd
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-y = np.array(${JSON.stringify(y.map(v => +v.toFixed(4)))})
+nan = np.nan
+y = np.array([${y.map(v => v == null ? 'nan' : +v.toPrecision(10)).join(', ')}], dtype=float)
 m, h = ${m}, ${hz}
 
 def holt_winters(passado):
-    ajuste = ExponentialSmoothing(passado, trend="add", damped_trend=True${m > 1 ? ', seasonal="add", seasonal_periods=m' : ''}).fit()
+${furo ? `    # ${L('preenche os vazios só com o que já tinha acontecido', 'fill the gaps using only what had already happened')}
+    passado = pd.Series(passado).interpolate().ffill().bfill().to_numpy()
+` : ''}    ajuste = ExponentialSmoothing(passado, trend="add", damped_trend=True${m > 1 ? ', seasonal="add", seasonal_periods=m' : ''}).fit()
     return ajuste.forecast(h)
 
 def palpite(passado):
-    return np.array([passado[-m + i % m] for i in range(h)])
+${furo ? '    passado = pd.Series(passado).interpolate().ffill().bfill().to_numpy()\n' : ''}    return np.array([passado[-m + i % m] for i in range(h)])
 
 # ${L('o mesmo teste para os dois, em datas que o método não viu', 'the same test for both, on dates the method has not seen')}
 erros = {"holt_winters": [], "palpite": []}
-for corte in range(len(y) - ${Math.min(6, Math.max(1, Math.floor((y.length - 2 * m - 2) / hz) - 1))} * h, len(y) - h + 1, h):
+for corte in range(len(y) - ${q} * h, len(y) - h + 1, h):
     for nome, metodo in [("holt_winters", holt_winters), ("palpite", palpite)]:
-        erros[nome].append(np.abs(metodo(y[:corte]) - y[corte:corte + h]).mean())
+        erros[nome].append(np.nanmean(np.abs(metodo(y[:corte]) - y[corte:corte + h])))
 print({nome: round(float(np.mean(e)), 3) for nome, e in erros.items()})
 print(holt_winters(y).round(2))
-`;
+`; };
   por('voos');
   return h('section', { class: 'of-mesa', 'aria-labelledby': 'of-1' }, h('h2', { id: 'of-1' }, L('A sua série', 'Your series')),
-    h('p', { id: 'of-aj' }, L('Cole um valor por linha, do mais antigo para o mais novo, ou data e valor separados por ponto e vírgula. Os métodos disputam nas mesmas datas. Nada sai do seu aparelho.', 'Paste one value per line, oldest first, or date and value separated by a semicolon. The methods compete on the same dates. Nothing leaves your device.')),
+    h('p', { id: 'of-aj' }, L('Cole um valor por linha, do mais antigo para o mais novo, ou uma tabela com data e valor. Deixe vazio o que ninguém mediu. Os métodos disputam nas mesmas datas, e nada sai do seu aparelho.', 'Paste one value per line, oldest first, or a table with date and value. Leave empty whatever nobody measured. The methods compete on the same dates, and nothing leaves your device.')),
     h('div', { class: 'seg of-ex', role: 'group', 'aria-label': L('Séries de exemplo', 'Example series') }, EXEMPLOS.map((id, i) => h('button', { type: 'button', 'aria-pressed': String(!i), onclick: e => { e.currentTarget.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); por(id); } }, L(...{ voos: ['Voos no Brasil', 'Flights in Brazil'], pao: ['Pães', 'Bread'], feira: ['Feira', 'Fair'], co2: ['CO₂', 'CO₂'] }[id])))),
-    h('p', { class: 'of-area' }, h('label', { for: 'of-csv' }, L('Os seus números', 'Your numbers')), area), h('p', { class: 'acoes' }, botao(L('Prever', 'Forecast'), 'tinta', ler), h('span', { class: 'of-arq' }, arq, h('label', { for: 'of-arq', class: 'btn vazado' }, L('Abrir um arquivo CSV', 'Open a CSV file')))), saida);
+    h('p', { class: 'of-area' }, h('label', { for: 'of-csv' }, L('Os seus números', 'Your numbers')), area), h('p', { class: 'acoes' }, botao(L('Prever', 'Forecast'), 'tinta', () => ler()), h('span', { class: 'of-arq' }, arq, h('label', { for: 'of-arq', class: 'btn vazado' }, L('Abrir um arquivo CSV', 'Open a CSV file')))), saida);
 }
 
 // ---------- mesa 2 ----------

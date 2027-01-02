@@ -76,7 +76,7 @@ function fecha(linhas) {
 }
 
 // ---------- autocorrelação e separação ----------
-export function acf(y, k) { const m = media(y), v = soma(y.map(x => (x - m) ** 2)); return ate(k + 1).map(j => soma(y.slice(j).map((x, i) => (x - m) * (y[i] - m))) / v); }
+export function acf(y, k) { const m = media(y), v = soma(y.map(x => (x - m) ** 2)); if (!v) return ate(k + 1).map(j => j ? 0 : 1); return ate(k + 1).map(j => soma(y.slice(j).map((x, i) => (x - m) * (y[i] - m))) / v); }
 export const diferenca = (y, k = 1) => y.slice(k).map((v, i) => v - y[i]);
 export function separar(y, m, vezes = false) {
   const meia = Math.floor(m / 2), t = y.map((_, i) => { if (i < meia || i >= y.length - meia) return null; if (m % 2) return media(y.slice(i - meia, i + meia + 1)); return (soma(y.slice(i - meia + 1, i + meia)) + (y[i - meia] + y[i + meia]) / 2) / m; });
@@ -87,7 +87,7 @@ export function separar(y, m, vezes = false) {
 // força da estação, de 0 a 1 (Hyndman e Athanasopoulos): quanto sobra de variação depois de tirar a estação
 export function forca(y, m) {
   const { est, resto } = separar(y, m), r = resto.filter(v => v != null), sr = resto.map((v, i) => v == null ? null : v + est[i % m]).filter(v => v != null);
-  return Math.max(0, 1 - variancia(r) / variancia(sr));
+  const v = variancia(sr); return v ? Math.max(0, 1 - variancia(r) / v) : 0;
 }
 
 // ---------- experimentos da bancada ----------
@@ -100,7 +100,7 @@ const LAB = {
   validacao(p) {
     const y = serie(p.serie).y, h = 14, r = sorteio(7), viz = (t, pode) => { const a = ate(y.length).filter(i => i !== t && pode(i)).sort((a, b) => Math.abs(a - t) - Math.abs(b - t)).slice(0, 2); return media(a.map(i => y[i])); };
     const fim = y.length - h, tr = ate(fim), sorteados = new Set(tr.filter(() => r() < .2)), errosS = [...sorteados].map(t => Math.abs(viz(t, i => i < fim && !sorteados.has(i)) - y[t]));
-    const ct = cortes(fim, h, 6), errosT = ct.flatMap(o => ate(h).map(i => Math.abs(viz(o + i, j => j < o) - y[o + i]))), vida = media(cortes(y.length, h, 1).flatMap(o => ate(h).map(i => Math.abs(viz(o + i, j => j < o) - y[o + i]))));
+    const ct = cortes(fim, h, 6), errosT = ct.flatMap(o => ate(h).map(i => Math.abs(viz(o + i, j => j < o) - y[o + i]))), vida = media(cortes(y.length, h, 12).flatMap(o => ate(h).map(i => Math.abs(viz(o + i, j => j < o) - y[o + i]))));
     return { prometido: media(p.corte === 'sorteio' ? errosS : errosT), vida };
   },
   pegadas(p) {
@@ -121,16 +121,25 @@ const LAB = {
   },
   // faixas: “dentro” usa o erro de um passo dentro do treino e a curva normal; “teste” usa os erros de cortes passados, no mesmo horizonte
   faixa(p) {
-    const s = serie(p.serie), y = s.y, h = p.h, m = s.m, q = p.nivel, z = { .5: .674, .8: 1.282, .95: 1.96 }[q], alvo = cortes(y.length, h, 50, 3), f = o => METODOS.sazderiva(y.slice(0, o), h, { m });
+    const s = serie(p.serie), y = s.y, h = p.h, m = s.m, q = p.nivel, z = { .5: .674, .8: 1.282, .95: 1.96 }[q], alvo = cortes(y.length - (p.pula || 0), h, p.alvos ?? 50, p.passo ?? 3), K = METODOS[p.metodo || 'sazderiva'], guardado = {}, f = o => guardado[o] ??= K(y.slice(0, o), h, { ...p, m });
     let dentro = 0, larg = 0, n = 0, graf; const H = h - 1;
     for (const o of alvo) {
       const pr = f(o); let margem;
-      if (p.jeito === 'dentro') { const e = ate(60).map(i => y[o - 1 - i] - METODOS.sazderiva(y.slice(0, o - 1 - i), 1, { m })[0]); const sd = Math.sqrt(media(e.map(x => x * x))); margem = pr.map(() => z * sd); }
+      if (p.jeito === 'dentro') { const e = ate(60).map(i => o - 1 - i).filter(c => c > 2 * m).map(c => y[c] - K(y.slice(0, c), 1, { ...p, m })[0]); const sd = Math.sqrt(media(e.map(x => x * x))); margem = pr.map(() => z * sd); }
       else { const es = ate(p.calibra ?? 40).map(i => o - h - i).filter(c => c > 2 * m); const por = es.map(c => f(c).map((v, i) => Math.abs(v - y[c + i]))); margem = pr.map((_, i) => { const a = por.map(l => l[i]).sort((x, w) => x - w); return a[Math.min(a.length - 1, Math.ceil((a.length + 1) * q) - 1)]; }); }
       const v = y[o + H]; n++; if (Math.abs(v - pr[H]) <= margem[H]) dentro++; larg += 2 * margem[H];
-      graf = { s, o, hist: y.slice(o - 28, o), real: y.slice(o, o + h), prev: pr, faixa: pr.map((v2, i) => [v2 - margem[i], v2 + margem[i]]) };
+      graf = { s, o, hist: y.slice(Math.max(0, o - Math.max(28, 3 * m)), o), real: y.slice(o, o + h), prev: pr, faixa: pr.map((v2, i) => [v2 - margem[i], v2 + margem[i]]) };
     }
     return { cobertura: dentro / n, largura: larg / n, graf };
+  },
+  // quanta equipe montar: a previsão mais o quantil dos erros passados, no mesmo horizonte. O custo é medido em datas que a conta não viu
+  equipe(p) {
+    const s = serie(p.serie), y = s.y, h = p.h, m = s.m, K = METODOS[p.metodo], guardado = {}, f = o => guardado[o] ??= K(y.slice(0, o), h, { ...p, m }), f_ = [], s_ = [];
+    for (const o of cortes(y.length - (p.pula || 0), h, p.alvos, 1)) {
+      const por = ate(p.calibra).map(i => o - h - i).filter(c => c > 2 * m).map(c => f(c).map((v, i) => y[c + i] - v));
+      f(o).forEach((v, i) => { const pede = v + (p.nivel == null ? 0 : quantil(por.map(l => l[i]), p.nivel)); f_.push(Math.max(0, y[o + i] - pede)); s_.push(Math.max(0, pede - y[o + i])); });
+    }
+    return { customes: media(f_) * p.cf + media(s_) * p.cs, faltam: media(f_), sobram: media(s_), dias: f_.filter(x => x > 1e-9).length / f_.length };
   },
   alerta(p) {
     const s = serie(p.serie), muda = s.muda, sd = Math.sqrt(variancia(s.y.slice(0, 60))); let seg = 0, falsos = 0, aviso = null, solto = true;

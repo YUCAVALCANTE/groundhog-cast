@@ -84,7 +84,7 @@ def um_arima(a):
         er.append(mae(f.forecast(h, exog=fu), pista[o:o + h]))
     o = O[-1]; ex = None if X is None else neve[:o, None]
     f = SARIMAX(pista[:o], exog=ex, order=(p, d, q), seasonal_order=so, trend="c" if d == 0 else None, enforce_stationarity=False, enforce_invertibility=False).fit(disp=False, maxiter=200)
-    lb = float(acorr_ljungbox(f.resid[14:], lags=[14]).lb_pvalue.iloc[0])
+    lb = float(acorr_ljungbox(f.resid[14:], lags=[14], model_df=p + q + (2 if saz else 0)).lb_pvalue.iloc[0])
     return f"{p}{d}{q}|{'sim' if saz else 'nao'}|{x}", [round(float(np.mean(er)), 1), round(lb, 3), round(float(f.aic), 0)]
 
 def um_prophet(a):
@@ -127,21 +127,45 @@ def farmacia():
             s = np.ones(300, bool) if gr == "todos" else G == gr; res[f"{k}|{gr}"] = [round(float((np.abs(e[:, s]).mean(0) / u[s]).mean()), 2), round(float((np.sqrt((e[:, s] ** 2).mean(0)) / uq[s]).mean()), 2), round(float(e[:, s].mean() / real[:, s].mean()), 3)]
     return res, [int(v) for v in Y[225][:104]]
 
+# ---------- voos: a corrida do projeto final, com três famílias e a média delas ----------
+VOOS, HV = np.array(S["voos"]["y"]), 6
+def um_voo(a):
+    k, o = a; from statsmodels.tsa.holtwinters import ExponentialSmoothing as HW; from statsmodels.tsa.statespace.sarimax import SARIMAX; from statsmodels.stats.diagnostic import acorr_ljungbox
+    p = VOOS[:o]
+    if k == "ref": return p[-12:][:HV], None
+    f = HW(p, trend="add", damped_trend=True, seasonal="mul", seasonal_periods=12).fit() if k == "hw" else SARIMAX(p, order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=False)
+    return np.asarray(f.forecast(HV)), float(acorr_ljungbox(f.resid[14:], lags=[24], model_df=2 if k == "sarima" else 0).lb_pvalue.iloc[0])
+def voos(ex):
+    """voospre: 24 cortes que terminam em dez/2019. voosrec: 24 cortes que terminam seis meses antes do fim. voosfim: os seis meses guardados e os seis seguintes."""
+    n = len(VOOS); ks = ["ref", "hw", "sarima"]; fins = {"voospre": 120, "voosrec": n - HV}; O = {t: [f - HV - i for i in range(24)][::-1] for t, f in fins.items()}
+    J = [(k, o) for k in ks for o in sorted({*O["voospre"], *O["voosrec"], 120, n - HV, n})]; R = dict(zip(J, ex.map(um_voo, J))); prev = lambda k, o: np.mean([R[q, o][0] for q in ks], axis=0) if k == "media" else R[k, o][0]
+    for t, f in fins.items():
+        real = np.array([VOOS[o:o + HV] for o in O[t]]); er = {k: np.array([prev(k, o) for o in O[t]]) - real for k in [*ks, "media"]}; m = {k: np.abs(e).mean(1) for k, e in er.items()}; rf = m["ref"].mean()
+        T[t] = {"campos": ["metodo"], "medidas": ["mae", "maeref", "ganho", "vies", "ganhou", "ljung"], "feito": f"statsmodels {statsmodels.__version__}", "linhas": {k: [round(float(m[k].mean()), 3), round(float(rf), 3), round(float(1 - m[k].mean() / rf), 3), round(float(e.mean()), 3), int((m[k] < m["ref"]).sum()), None if k in ("ref", "media") else round(R[k, f][1], 3)] for k, e in er.items()}}
+        mg = {k: np.sort(np.abs(e), axis=0)[int(np.ceil(25 * .8)) - 1] for k, e in er.items()}  # margem conformal de 80% por passo
+    T["voosfim"] = {k: {"guardado": [round(float(v), 2) for v in prev(k, n - HV)], "adiante": [round(float(v), 2) for v in prev(k, n)], "margem": [round(float(v), 2) for v in mg[k]]} for k in [*ks, "media"]}
+
+ARIMAS = [(o, s, x) for o in [(1, 0, 0), (0, 1, 1), (1, 1, 1), (2, 0, 1)] for s in (False, True) for x in ("nao", "informada", "medida")]
+def guarda_pista(ar):
+    refp = round(float(np.mean([mae([pista[o - 7 + i] for i in range(7)], pista[o:o + 7]) for o in origens(150, 7, 8, 7)])), 1)
+    T["pista"] = {"campos": ["ordem", "saz", "neve"], "medidas": ["mae", "ljung", "aic", "maeref", "ganho"], "linhas": {k: v + [refp, round(1 - v[0] / refp, 3)] for k, v in ar.items()}, "feito": f"statsmodels {statsmodels.__version__}, SARIMAX"}
+
 if __name__ == "__main__":
+    if "--arima" in sys.argv:  # só as tabelas do statsmodels: a pista e a corrida do projeto final
+        with ProcessPoolExecutor() as ex: guarda_pista(dict(ex.map(um_arima, ARIMAS))); voos(ex)
+        A = R / "conteudo/series.json"; d = json.loads(A.read_text(encoding="utf-8")); assert d["series"]["voos"]["y"] == S["voos"]["y"]; d["tabelas"].update(T); A.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); print(json.dumps(T, ensure_ascii=False)); sys.exit()
     import prophet, lightgbm
     with ProcessPoolExecutor() as ex:
         ff = ex.submit(farmacia)
-        ar = dict(ex.map(um_arima, [(o, s, x) for o in [(1, 0, 0), (0, 1, 1), (1, 1, 1), (2, 0, 1)] for s in (False, True) for x in ("nao", "informada", "medida")]))
+        ar = dict(ex.map(um_arima, ARIMAS))
         pr = dict(ex.map(um_prophet, [(f, c, m) for f in ("nao", "sim") for c in (.001, .05, .5) for m in ("additive", "multiplicative")]))
-        fa, raro = ff.result()
-    O = origens(150, 7, 8, 7); ar["ref"] = round(float(np.mean([mae([pista[o - 7 + i] for i in range(7)], pista[o:o + 7]) for o in O])), 1)
+        fa, raro = ff.result(); voos(ex)
     OM = origens(n_m, 30, 12, 30); esp = np.array([any(abs((d - k).days) <= 3 for k in carnaval | pasc) or d in promo for d in dias]); refs = {}
     from statsmodels.tsa.holtwinters import ExponentialSmoothing as HW
     for nome, f in {"ref": lambda o: np.array([merc[o - 7 + i % 7] for i in range(30)]), "ano": lambda o: merc[o - 364:o - 334], "hw": lambda o: HW(merc[:o], trend="add", damped_trend=True, seasonal="add", seasonal_periods=7).fit().forecast(30)}.items():
         e = [np.abs(f(o) - merc[o:o + 30]) for o in OM]; refs[nome] = [round(float(np.concatenate(e).mean()), 1), round(float(np.concatenate([a[esp[o:o + 30]] for a, o in zip(e, OM)]).mean()), 1)]
     S["raro"] = {"y": raro, "m": 52, "freq": "S", "ini": "2024-01-01", "nome": L("Um colírio raro, por semana", "A rare eye drop, per week"), "un": L("caixas", "boxes")}
-    refp = ar.pop("ref")
-    T["pista"] = {"campos": ["ordem", "saz", "neve"], "medidas": ["mae", "ljung", "aic", "maeref", "ganho"], "linhas": {k: v + [refp, round(1 - v[0] / refp, 3)] for k, v in ar.items()}, "feito": f"statsmodels {statsmodels.__version__}, SARIMAX"}
+    guarda_pista(ar)
     T["mercado"] = {"campos": ["modelo", "fer", "cps"], "medidas": ["mae", "maeesp", "maeref", "ganho"], "linhas": {}, "feito": f"Prophet {prophet.__version__}; Holt-Winters: statsmodels {statsmodels.__version__}"}
     lin = T["mercado"]["linhas"]; w = lambda v: v + [refs["ref"][0], round(1 - v[0] / refs["ref"][0], 3)]
     for k, v in pr.items():

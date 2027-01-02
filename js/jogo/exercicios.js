@@ -7,7 +7,7 @@
 //   desenhar, cortina, disco, bancada, cacar e codigo têm arquivo próprio
 // Contextos (antes das opções): código, saída, tabela e nota.
 import { t, tx, L } from './i18n.js';
-import { h, rico, numeroBR } from './ui.js';
+import { h, rico, numeroBR, anunciar } from './ui.js';
 import { cacar, codigo, quadroSaida, quadroCodigo } from './quadros.js';
 import { desenhar, cortina, disco } from './cortina.js';
 import { linhas } from './grafico.js';
@@ -160,8 +160,7 @@ const TIPOS = {
       const novo = pos + d;
       [ordem[pos], ordem[novo]] = [ordem[novo], ordem[pos]];
       pintar([novo, d]);
-      const vivo = document.getElementById('anuncio');
-      if (vivo) vivo.textContent = `${tx(ex.itens[ordem[novo]])}: ${t('posicao', { a: novo + 1, b: n })}`;
+      anunciar(`${tx(ex.itens[ordem[novo]])}: ${t('posicao', { a: novo + 1, b: n })}`);
     };
     pintar();
     return {
@@ -178,15 +177,15 @@ const TIPOS = {
   cacar, codigo, bancada, desenhar, cortina, disco,
   numero(ex) {
     const id = novoId('num');
-    const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
+    const inp = h('input', { id, type: 'text', inputmode: ex.resposta < 0 ? 'text' : 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
     return {
       el: h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
       focar: () => inp,
       conferir() {
-        let bruto = inp.value.replace(/\s/g, '').replace('%', '');
+        let bruto = inp.value.replace(/\s|R\$/g, '').replace('%', '').replace(/^[−–—]/, '-');
         if (/^-?\d{1,3}([.,]\d{3})+$/.test(bruto) && Math.abs(ex.resposta) >= 1000) bruto = bruto.replace(/[.,]/g, ''); // 25.088 ou 25,088 = vinte e cinco mil
-        const v = parseFloat(bruto.replace(',', '.'));
-        if (!isFinite(v)) return { vazio: t('digiteNumero') };
+        const v = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(bruto) ? Number(bruto.replace(',', '.')) : NaN;
+        if (!Number.isFinite(v)) return { vazio: t('digiteNumero') };
         const ok = Math.abs(v - ex.resposta) <= (ex.tolerancia ?? 0.05) + 1e-9;
         if (ok) return { ok: true };
         return { ok: false, porque: ex.dicaErro, detalhe: 'numero' };

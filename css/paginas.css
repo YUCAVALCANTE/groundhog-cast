@@ -21,7 +21,7 @@
 @media print { body { background: #fff; color: #000; } .topo, .rodape, .aula-nav, .btn, .voltar { display: none !important; } .papel { border: 1px solid #999; border-image: none; background: #fff; filter: none; } h1, h2, h3, p, li, dt, dd, summary, b, a, code { color: #000 !important; background: none !important; } }
 /* capa da ementa: a mesma vila da abertura do jogo */
 .capa { position: relative; min-height: min(600px, 80vh); } .capa-vila { position: absolute; z-index: 0; right: -2%; top: 0; width: 106%; max-width: none; } .capa-tx { position: relative; z-index: 1; } .capa-bicho { position: relative; align-self: end; margin-bottom: 0; translate: 2rem 1.5rem; }
-.parte { position: relative; background: linear-gradient(90deg, #1b253600 calc(50% - 46px), #1b253616 50%, #1b253600 calc(50% + 40px)) var(--folha); border-radius: 8px; padding: 2.2rem clamp(.8rem, 3vw, 2.4rem) 2.4rem; margin: 0 0 4.6rem; box-shadow: var(--pilha); } .parte + .parte { border-top: 0; margin-top: 0; padding-top: 2.2rem; }
+.parte { position: relative; background: linear-gradient(90deg, #1b25361c, #1b253600 26px), url(../img/fibra.webp) 0 0 / 512px, var(--folha); border-radius: 3px 9px 7px 3px; padding: 2.2rem clamp(.8rem, 3vw, 2.4rem) 2.4rem; margin: 0 0 4.6rem; box-shadow: var(--pilha); } .parte + .parte { border-top: 0; margin-top: 0; padding-top: 2.2rem; }
  .parte::before { top: -15px; } .parte::after { bottom: -15px; }
 .livro { padding: 0 1rem; } .turma ul { grid-template-columns: repeat(3, 1fr); } 
 @media (max-width: 860px) { .capa-vila { width: 900px; left: calc(30% - 543px); right: auto; top: auto; bottom: 10px; } .capa-bicho { width: min(60%, 250px); margin: 170px 0 0 auto; translate: none; } .turma ul { grid-template-columns: 1fr; } .parte::before, .parte::after { left: -10px; right: -10px; } }
@@ -29,5 +29,5 @@ summary { padding-left: 1.4rem; text-indent: -1.4rem; } summary > * { text-inden
 .papel + .papel { margin-top: 4.6rem; } .prova, .projeto-em, .perguntas { margin-block: 3.4rem 4.6rem; }
 @media (max-width: 860px) { .prova, .projeto-em, .perguntas { width: calc(100% - 3rem); margin-inline: auto; } .papel + .papel { margin-top: 3.8rem; } .parte { margin-bottom: 3.8rem; } }
 
-.capa-vila { width: min(80%, 960px); right: -2%; top: 1%; } .capa-bicho { width: 66%; translate: -7rem 1rem; justify-self: start; }
-@media (max-width: 860px) { .capa { min-height: 0; } .capa-vila { width: 700px; left: -210px; right: auto; top: auto; bottom: 0; } .capa-bicho { width: 150px; margin: 210px 0 0 auto; translate: none; justify-self: end; } }
+.capa { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } .capa-logo { margin-left: -2.4%; } .capa-vila { width: 72%; right: 0; top: auto; bottom: 1.6rem; } .capa-bicho { position: absolute; width: 22%; right: 40.5%; bottom: 1rem; translate: none; }
+@media (max-width: 860px) { .capa { min-height: 0; grid-template-columns: 1fr; padding-bottom: calc(min(142vw, 1000px) * .6 + 1rem); } .capa-vila { width: min(142vw, 1000px); left: auto; right: -1vw; top: auto; bottom: 0; } .capa-bicho { width: min(33vw, 232px); right: auto; left: 36vw; bottom: 4px; margin: 0; } }

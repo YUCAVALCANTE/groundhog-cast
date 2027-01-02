@@ -54,7 +54,7 @@ def _explica(e, fontes):
 
 def _caso(c, aluno):
     fontes = {SISTEMA: c.get("antes") or "", SEU: aluno, PROVA: c.get("depois") or ""}
-    ns = {"__name__": "bando"}
+    ns = {"__name__": "exercicio"}
     try:
         for arq in (SISTEMA, SEU, PROVA):
             if fontes[arq].strip():

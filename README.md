@@ -37,7 +37,7 @@ Site estático, sem etapa de build. Para abrir: `python3 -m http.server 8765` na
 | `ferramentas/gerar_series.py` | refaz as séries e as tabelas dos modelos pesados |
 | `ferramentas/arte/` | desenha cenas, personagens e molduras de papel cortado |
 | `js/jogo/series.js` | métodos de previsão, medidas, autocorrelação, decomposição e as bancadas |
-| `js/jogo/cortina.js`, `bancada.js`, `grafico.js`, `oficina.js` | os exercícios, os gráficos e a oficina livre |
+| `js/jogo/cortina.js`, `bancada.js`, `grafico.js`, `oficina.js`, `leitura.js` | os exercícios, os gráficos, a oficina livre e a leitura dos números colados |
 
 ## Testes
 
@@ -46,7 +46,7 @@ python3 ferramentas/gerar_conteudo.py --conferir && python3 ferramentas/gerar_pa
 python3 ferramentas/conferir_respostas.py && python3 ferramentas/conferir_codigo.py && node ferramentas/conferir_bancadas.mjs
 mkdir -p code-fauna/js && echo "// vazio" > code-fauna/js/medicao.js
 npm install --no-save playwright axe-core && python3 -m http.server 8765 &
-node testes/jogo.mjs && node testes/conta.mjs && node testes/acessibilidade.mjs
+node testes/leitura.mjs && node testes/jogo.mjs && node testes/conta.mjs && node testes/acessibilidade.mjs
 ```
 
 `PARTE=2/4 node testes/jogo.mjs` joga só um quarto das missões, para rodar em paralelo.

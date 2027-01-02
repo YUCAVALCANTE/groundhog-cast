@@ -23,7 +23,7 @@ resultado=result resultados=results lista=items posicao=position quantos=how_man
 um=one dois=two tres=three uma=one duas=two zero=zero vazio=empty reta=line marca=marks guarda=keeps conta=counts usa=uses aprende=learns repete=repeats volta=returns cresce=grows cai=falls sobe=rises some=vanishes ignora=ignores espera=expects nao=not so=only mais=more menos=less dobro=double metade=half curto=short longo=long
 texto=text caderno=notebook padaria=bakery feira=fair pao=bread lenha=firewood cafe=coffee farmacia=pharmacy mercado=market usina=plant ajuste=fit ajustes=fits simples=simple dupla=double_one sombra=shadow hoje=today amanha=tomorrow sabado=saturday domingo=sunday segunda=monday
 vence=beats ganho=gain semente=seed sorteio=rng amostra=sample conjunto=set_of chave=key nome=name inteiro=integer perto=near longe=far aprovado=approved curvas=curves primeira=first bom=good doze=twelve mao=hand meio=middle rampa=ramp reguas=rulers ruido=noise calendario=calendar camadas=layers etapas=stages tudo=everything curta=short cortina=curtain chegada=arrival aviso=notice regiao=region produto=product produtos=products parecido=similar parecidos=similar
-escolher=choose fechar=close_sum geada=frost conformal=conformal leque=fan perda=quantile_loss reconciliar=reconcile sino=bell tamanhos=sizes comparar=compare registros=records metodo=method metodos=methods
+botao=button janelas=windows juntar=combine ponto=point rastreio=tracking testes=tests escolher=choose fechar=close_sum geada=frost conformal=conformal leque=fan perda=quantile_loss reconciliar=reconcile sino=bell tamanhos=sizes comparar=compare registros=records metodo=method metodos=methods
 """.split())
 # palavras que já valem nos dois idiomas
 IGUAIS = set(keyword.kwlist) | set(dir(builtins)) | set("""
@@ -32,7 +32,7 @@ stack vstack column_stack concatenate cumsum diff std var median quantile sort u
 q x y z i j k n m d r s v p b c w u t g h f a o l X W C A B Q R P Z e math import from as def return for in if else elif while assert print DataFrame Series date_range to_datetime read_csv asfreq resample groupby reindex freq D W M MS H periods index loc iloc ffill interpolate dt dayofweek month year drop_duplicates
 statsmodels api sm tsa holtwinters ExponentialSmoothing SimpleExpSmoothing Holt statespace sarimax SARIMAX STL seasonal seasonal_periods trend damped_trend add mul fit forecast resid aic bic exog order seasonal_order period robust stats diagnostic acorr_ljungbox lags lb_pvalue disp maxiter stattools adfuller acf pacf nlags
 prophet Prophet ds yhat yhat_lower yhat_upper holidays holiday lower_window upper_window changepoint_prior_scale seasonality_mode interval_width predict make_future_dataframe multiplicative additive lightgbm lgb LGBMRegressor HIST PISTA croston days maximum holt parse_dates center test_size dates dtype sklearn linear_model LinearRegression ensemble HistGradientBoostingRegressor train_test_split shuffle TimeSeriesSplit n_splits split model_selection cross_val_score
-params objective train Dataset n_estimators learning_rate num_leaves verbose iso timedelta datetime date isoformat fromisoformat strip split join lower upper replace startswith endswith format int float str list dict set tuple bool inf ddof method linear left right inner merge on how level sigma alpha beta gamma phi damped smoothing_level smoothing_trend smoothing_seasonal optimized
+params objective train Dataset statsforecast AutoARIMA season_length stepwise CrostonSBA TSB alpha_d alpha_p MSTL max_train_size kpss arima auto models wape n_estimators learning_rate num_leaves verbose iso timedelta datetime date isoformat fromisoformat strip split join lower upper replace startswith endswith format int float str list dict set tuple bool inf ddof method linear left right inner merge on how level sigma alpha beta gamma phi damped smoothing_level smoothing_trend smoothing_seasonal optimized
 chronos Chronos BaseChronosPipeline from_pretrained predict_quantiles quantile_levels prediction_length context torch tensor amazon bolt timesfm shift rolling dropna fillna reset_index rename head tail describe isna any all voos ceil hw ses key pinball UTC tz_convert tz_localize America Sao_Paulo hour h_ sd mae rmse mape mase ok total base normal item data valor_ ignore warnings filterwarnings MAE MASE
 """.split())
 _ID = re.compile(r"[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9]*")
@@ -73,6 +73,14 @@ def L(pt, en):
     """Texto nos dois idiomas. Dentro de `crases`, o código pode ficar em português nos dois: o inglês é traduzido pelo glossário."""
     return {"pt": pt, "en": re.sub(r"`([^`]+)`", lambda m: "`" + traduz(m.group(1), False) + "`", en)}
 
+def dois(s):
+    """Conta ou código solto, sem frase: o inglês sai do glossário e a vírgula decimal vira ponto. Com palavra fora das `crases`, pede L()."""
+    if not isinstance(s, str): return s
+    fora = re.sub(r"`[^`]*`", "", s)
+    if re.search(r"[A-Za-zÀ-ÿ]{2,}", fora): raise ValueError(f"texto num idioma só: {s!r}. Use L(pt, en)")
+    troca = lambda m: m.group(0).translate(str.maketrans(",.", ".,"))
+    return L(s, "".join(p if p.startswith("`") else re.sub(r"\d+(?:[.,]\d+)+", troca, p) for p in re.split(r"(`[^`]*`)", s)))
+
 # ---------- contextos ----------
 def codigo(arquivo, src): return {"tipo": "codigo", "arquivo": cod(arquivo), "codigo": cod(src)}
 def saida(pt, en=None, titulo=None): return {"tipo": "saida", "texto": L(pt, en) if en else cod(pt), **({"titulo": titulo} if titulo else {})}
@@ -82,7 +90,7 @@ def nota(texto, titulo=None): return {"tipo": "nota", "texto": texto, **({"titul
 # ---------- exercícios ----------
 def _base(tipo, enunciado, explica, pistas, contexto=None, **extra):
     assert len(pistas) == 2, enunciado
-    d = {"tipo": tipo, "enunciado": enunciado, "explica": explica, "pistas": pistas}
+    d = {"tipo": tipo, "enunciado": enunciado, "explica": dois(explica), "pistas": [dois(p) for p in pistas]}
     if contexto: d["contexto"] = contexto if isinstance(contexto, list) else [contexto]
     d.update({k: v for k, v in extra.items() if v is not None})
     return d
@@ -103,7 +111,7 @@ def escolha(enunciado, opcoes, explica, pistas, contexto=None, apoio=None):
     assert sum(1 for o in opcoes if o[1]) == 1, enunciado
     opcoes = _girar(opcoes)
     return _base("escolha", enunciado, explica, pistas, contexto, apoio=apoio,
-                 opcoes=[{"texto": t, "certa": c, "porque": p} for t, c, p in opcoes])
+                 opcoes=[{"texto": t, "certa": c, "porque": dois(p)} for t, c, p in opcoes])
 
 def multipla(enunciado, opcoes, explica, pistas, contexto=None, apoio=None):
     """opcoes = [(texto, certa)]"""

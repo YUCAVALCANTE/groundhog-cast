@@ -12,8 +12,11 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const trilho = h('span', { class: 'fb-trilho' }, barra);
   const caixa = h('div', { class: 'foco-barra vazia', role: 'progressbar', 'aria-label': L('Progresso da missão', 'Mission progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, rotulo, trilho);
   const corpo = h('div', { class: 'foco-corpo' });
-  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('O Groundhog e as palavras novas', 'Groundhog and the new words') });
+  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('A Groundhog e as palavras novas', 'Groundhog and the new words') });
   const botoes = h('div', { class: 'piso-botoes' });
+  // clique duplo: o botão que acabou de chegar não responde por um instante, para o segundo clique não pular a tela seguinte
+  let solta; new MutationObserver(() => { botoes.classList.add('trocou'); clearTimeout(solta); solta = setTimeout(() => botoes.classList.remove('trocou'), 450); }).observe(botoes, { childList: true });
+  botoes.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
   const piso = h('div', { class: 'piso-dentro' }, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
   const sair = h('button', { type: 'button', class: 'btn vazado' }, '');

@@ -1,4 +1,4 @@
-"""Projeto final do Groundhog.cast: "O almanaque de Seis Semanas". Dez passos, 100 pontos, sem dica."""
+"""Projeto final do Groundhog.cast: "O almanaque de Seis Semanas". Treze passos, 100 pontos, sem dica."""
 from conteudo import *
 
 def dec(tema, dim, lab, pontos, ok, nao, essencial=False, contexto=None):
@@ -16,73 +16,20 @@ V = L("—", "—"); PV = [V, V]
 
 PEDIDO = nota(L("Raposa, a Prefeita: “Um aeroporto quer saber quantos passageiros o país terá nos próximos **seis meses**, para montar as equipes. Avisem com faixa, com data e com o nome de quem responde. Desta vez eu li o capítulo inteiro.”", "Fox, the Mayor: “An airport wants to know how many passengers the country will have over the next **six months**, to plan its crews. Give us a range, a date and the name of whoever answers for it. This time I read the whole chapter.”"), L("O pedido", "The request"))
 
+METODOS = [op("ref", "Repetir o ano passado", "Repeat last year"), op("hw", "Holt-Winters amortecido", "Damped Holt-Winters"), op("sarima", "SARIMA (0,1,1)(0,1,1)₁₂"), op("media", "Média dos três", "Average of the three")]
+
 PROJETO = {
  "id": "projeto-final", "minimo": 75,
  "titulo": L("O almanaque de Seis Semanas", "The Six Weeks almanac"),
  "cenario": L("Hoje quem escreve a página do almanaque é você. A série é de verdade: os passageiros dos voos domésticos do Brasil, mês a mês, publicados pela ANAC. Da limpeza até a regra de revisão. E no meio do caminho tem um abril de 2020.",
    "Today you write the almanac's page. The series is real: passengers on Brazil's domestic flights, month by month, published by ANAC, the aviation agency. From cleaning to the review rule. And halfway through there's an April 2020."),
- "como": L("São dez passos, sem dica. Vale 100 pontos e passa com **75**.\n- Quatro passos são **essenciais**: arrumar a série, achar o vazamento, comparar de forma justa e a mudança brusca. Neles, só o acerto completo vale.\n- Dá para refazer quantas vezes quiser. Vale a melhor nota.\n- No fim, você leva o parecer por dimensão e a página do almanaque.",
-   "There are ten steps, with no hints. It's worth 100 points and the pass mark is **75**.\n- Four steps are **essential**: tidying the series, finding the leak, comparing fairly and the sudden change. On those, only a fully right answer counts.\n- You can redo it as often as you like. Your best score counts.\n- At the end you take away the verdict by dimension and the almanac page."),
- "entrega": L("""TÍTULO
-Passageiros de voos domésticos no Brasil, próximos seis meses
-
-PARA QUAL DECISÃO
-Montar as equipes do aeroporto. Vale por seis meses.
-
-DADOS
-ANAC, passageiros pagos por mês, desde janeiro de 2010.
-Anote aqui a data de corte: o último mês que a previsão conhecia.
-
-COMO FOI ESCOLHIDO
-Referência: repetir o mesmo mês do ano anterior.
-Holt-Winters venceu a referência por mais de 20% em seis datas de corte, antes de 2020.
-Depois da quebra, a escolha foi refeita. Nos anos recentes, com 12 meses de horizonte, a referência é que venceu.
-
-FAIXA
-80%, feita com os erros a seis meses em datas não vistas. Confira a cobertura todo mês.
-
-O QUE A PREVISÃO NÃO SABE
-Crise, greve, falência de empresa aérea e mudança de regra.
-Março de 2020 em diante está marcado: aqueles meses não servem de estação.
-
-REVISÃO
-Todo mês, quando a ANAC publica. Dois meses seguidos fora da faixa: suspender, avisar e refazer.
-Quem responde: escreva seu nome.
-
-REGISTRO
-Cada versão fica guardada como foi entregue.""", """TITLE
-Passengers on domestic flights in Brazil, next six months
-
-FOR WHICH DECISION
-Planning the airport's crews. Valid for six months.
-
-DATA
-ANAC, paid passengers per month, since January 2010.
-Write the cut date here: the last month the forecast knew about.
-
-HOW IT WAS CHOSEN
-Baseline: repeat the same month of the previous year.
-Holt-Winters beat the baseline by more than 20% over six cut dates, before 2020.
-After the break, the choice was made again. In recent years, at a 12-month horizon, it's the baseline that won.
-
-RANGE
-80%, built from six-month errors on unseen dates. Check coverage every month.
-
-WHAT THE FORECAST DOESN'T KNOW
-Crises, strikes, airline bankruptcies and changes in the rules.
-March 2020 onwards is marked: those months don't count as season.
-
-REVIEW
-Every month, when ANAC publishes. Two months in a row outside the range: suspend, tell people and rebuild.
-Who answers for it: write your name.
-
-LOG
-Every version is kept as delivered."""),
+ "como": L("São treze passos, sem dica. Vale 100 pontos e passa com **75**. O que você registrou fica salvo: dá para parar e voltar.\n- Quatro passos são **essenciais**: arrumar a série, achar o vazamento, comparar de forma justa e a mudança brusca. Neles, só o acerto completo vale.\n- Dá para refazer quantas vezes quiser. Vale a melhor nota.\n- No fim, a cortina se abre uma última vez: os seis meses que ninguém usou, contra o método que você escolheu. E você leva a página do almanaque.",
+   "There are thirteen steps, with no hints. It's worth 100 points and the pass mark is **75**. Whatever you record is saved, so you can stop and come back.\n- Four steps are **essential**: tidying the series, finding the leak, comparing fairly and the sudden change. On those, only a fully right answer counts.\n- You can redo it as often as you like. Your best score counts.\n- At the end, the curtain opens one last time: the six months nobody used, against the method you chose. And you take the almanac page with you."),
  "decisoes": [
   esc(L("Ler a série", "Reading the series"), "serie", L("Antes de qualquer conta, o que o gráfico de 2010 a 2019 mostra?", "Before any sums, what does the 2010 to 2019 chart show?"),
-    [(L("Um crescimento constante, que segue no mesmo ritmo até o fim", "Steady growth that keeps the same pace right to the end"), 0, L("De 2015 em diante o crescimento para.", "From 2015 on, growth stops.")),
-     (L("Uma estação de 12 meses e uma subida que perdeu força perto de 2015", "A 12-month season and a rise that lost strength around 2015"), 5, L("Picos em janeiro e julho, todo ano, sobre uma linha que se acalma.", "Peaks in January and July every year, over a line that calms down.")),
-     (L("Um passeio sem padrão, em que só o último mês ajuda a prever", "A walk with no pattern, where only the last month helps forecasting"), 0, L("Janeiro é alto todo ano. Isso é padrão.", "January is high every year. That's a pattern."))],
+    [(L("Um crescimento constante, que segue no mesmo ritmo até o fim de 2019", "Steady growth that keeps the same pace right to the end of 2019"), 0, L("Em 2016 o total do ano caiu 8%: de 96,1 para 88,6 milhões. Em 2019 ainda não tinha voltado ao de 2015.", "In 2016 the yearly total fell 8%: from 96.1 to 88.6 million. By 2019 it still hadn't returned to the 2015 level.")),
+     (L("Uma estação de 12 meses e uma subida que para em 2015 e cai em 2016", "A 12-month season and a rise that stops in 2015 and falls in 2016"), 5, L("Picos em janeiro e julho, todo ano, sobre uma linha que mudou de rumo: 96,1 milhões em 2015 e 88,6 em 2016.", "Peaks in January and July every year, over a line that changed course: 96.1 million in 2015 and 88.6 in 2016.")),
+     (L("Um passeio sem padrão, em que só o último mês ajuda a prever o seguinte", "A walk with no pattern, where only the last month helps forecast the next"), 0, L("Janeiro é alto todo ano. Isso é padrão.", "January is high every year. That's a pattern."))],
     contexto=[PEDIDO, grafico("voos", L("Passageiros por mês, 2010 a 2019 (ANAC)", "Passengers per month, 2010 to 2019 (ANAC)"), ate=120)]),
   dec(L("Arrumar a série", "Tidying the series"), "serie", python(L("O arquivo chegou com meses repetidos e meses faltando. Devolva a lista de `inicio` até `fim`, com `None` onde não há dado. Se um mês repete, vale o **último** registro", "The file arrived with duplicate months and missing months. Return the list from `start` to `end`, with `None` where there's no data. If a month repeats, the **last** record counts"), "arrumar.py", """
 def arrumar(registros, inicio, fim):
@@ -97,8 +44,8 @@ def arrumar(registros, inicio, fim):
 """, V, PV), 10, L("Buraco fica visível, repetido não conta duas vezes, e zero continua sendo zero.", "Gaps stay visible, duplicates don't count twice, and zero is still zero."), L("Um dos testes não passou. Confira o mês que falta, o repetido e o zero verdadeiro.", "One of the tests failed. Check the missing month, the duplicate and the true zero."), True),
   esc(L("A referência", "The baseline"), "validacao", L("Qual palpite simples todo modelo vai ter de vencer, para **seis meses** à frente?", "Which simple guess will every model have to beat, **six months** ahead?"),
     [(L("A média de todos os meses desde 2010", "The average of every month since 2010"), 0, L("Ela ignora a subida e a estação. Fácil demais de vencer.", "It ignores the rise and the season. Far too easy to beat.")),
-     (L("Repetir o último mês conhecido seis vezes", "Repeat the last known month six times"), 3, L("Serve para série sem estação. Aqui levaria janeiro até junho.", "Fine for a series with no season. Here it would carry January all the way to June.")),
-     (L("Repetir o mesmo mês do ano anterior", "Repeat the same month of the previous year"), 10, L("Com estação de 12 meses, é o adversário honesto.", "With a 12-month season, it's the honest opponent."))]),
+     (L("Repetir o último mês conhecido seis vezes", "Repeat the last known month six times"), 2, L("Serve para série sem estação. Aqui levaria janeiro até junho.", "Fine for a series with no season. Here it would carry January all the way to June.")),
+     (L("Repetir o mesmo mês do ano anterior", "Repeat the same month of the previous year"), 5, L("Com estação de 12 meses, é o adversário honesto.", "With a 12-month season, it's the honest opponent."))]),
   dec(L("Achar o vazamento", "Finding the leak"), "validacao", cacar(L("Um colega mandou este código, com erro quase zero. Marque as **duas** linhas que deixam o futuro entrar", "A colleague sent this code, with nearly zero error. Mark the **two** lines that let the future in"), "previsao.py", """
 import pandas as pd
 from lightgbm import LGBMRegressor
@@ -135,37 +82,39 @@ def comparar(serie, metodos, cortes, h):
             erros.extend(np.abs(np.array(serie[corte:corte + h]) - previsto))
         resultado[nome] = float(np.mean(erros))
     return resultado
-""", V, PV), 10, L("Mesmas datas, mesmo horizonte, só passado. Agora a comparação quer dizer alguma coisa.", "Same dates, same horizon, past only. Now the comparison means something."), L("Um dos testes não passou. Cada método recebe `serie[:corte]` e é medido em `serie[corte:corte + h]`.", "One of the tests failed. Each method receives `series[:cut]` and is measured on `series[cut:cut + h]`."), True),
-  dec(L("A cortina de 2017 a 2019", "The 2017 to 2019 curtain"), "modelo", cortina(L("Dois palpites simples, seis meses por vez, antes da crise. **Repetir o ano passado** ou **repetir e somar o crescimento**?", "Two simple guesses, six months at a time, before the crisis. **Repeat last year** or **repeat and add the growth**?"), "voos", 6, [("sazonal", L("Repetir o ano passado", "Repeat last year")), ("sazderiva", L("Repetir e somar o crescimento", "Repeat and add the growth"))], 0, V, PV, cortes=6, pula=83, hist=36, porque=L("O crescimento já tinha parado, e somar o do ano anterior só atrapalhou.", "Growth had already stopped, and adding the previous year's only got in the way.")), 10,
-    L("Erro médio de 0,27 milhão contra 0,31. Com o crescimento parado, somá-lo atrapalha.", "Average error of 0.27 million against 0.31. With growth stalled, adding it gets in the way."), L("Somando as seis datas, repetir o ano passado errou menos: 0,27 milhão contra 0,31.", "Over the six dates, repeating last year was off by less: 0.27 million against 0.31.")),
-  dec(L("Vencer a referência", "Beating the baseline"), "modelo", bancada(L("Ajuste um Holt-Winters que vença a referência por **20% ou mais**, nas mesmas seis datas antes da crise", "Tune a Holt-Winters that beats the baseline by **20% or more**, on the same six dates before the crisis"), "prever",
-    [param("alfa", L("Alfa: pressa do nível", "Alpha: how fast the level reacts"), [op(.05, "0,05", "0.05"), op(.2, "0,2", "0.2"), op(.7, "0,7", "0.7")], ini=.7, curto=L("Alfa", "Alpha")), param("gama", L("Gama: pressa da estação", "Gamma: how fast the season reacts"), [op(.05, "0,05", "0.05"), op(.3, "0,3", "0.3")], curto=L("Gama", "Gamma")), param("vezes", L("A estação", "The season"), [op(False, "soma", "adds"), op(True, "multiplica", "multiplies")], curto=L("Estação", "Season"))], ["mae", "maeref", "ganho"],
-    [{"alfa": .2, "gama": .3, "vezes": True}], V, PV, metas=[meta(L("Ganho de 20% ou mais sobre a referência", "A gain of 20% or more over the baseline"), "ganho", ">=", .2)], graf="linha", fixos={"serie": "voos", "metodo": "hw", "beta": 0, "h": 6, "cortes": 6, "pula": 83}), 15,
-    L("Nível paciente, estação que se atualiza. Em seis datas, e não em uma só.", "A patient level, a season that updates. Over six dates, not just one."), L("A última rodada não chegou a 20%. Um nível calmo e uma estação mais viva resolvem.", "The last run didn't reach 20%. A calm level and a livelier season do it.")),
-  dec(L("O leque", "The fan"), "decisao", python(L("Monte a faixa a partir dos erros em datas não vistas: a margem é o erro na posição `⌈(n + 1) × nível⌉`. O limite de baixo nunca fica abaixo de **zero**", "Build the range from errors on unseen dates: the margin is the error at position `⌈(n + 1) × level⌉`. The lower limit never goes below **zero**"), "faixa.py", """
-import math
-
-def faixa(previsto, erros, nivel):
-    «# devolva (baixo, alto)|# return (low, high)»
-    return previsto, previsto
-""", [caso(L("Nove erros, nível 80%", "Nine errors, 80% level"), "def test_nivel():\n    assert faixa(100, [1, -2, 3, -4, 5, -6, 7, -8, 9], 0.8) == (92, 108)"),
-      caso(L("Passageiro negativo não existe", "Negative passengers don't exist"), "def test_zero():\n    assert faixa(3, [1, -2, 3, -4, 5, -6, 7, -8, 9], 0.8) == (0, 11)")], """
-import math
-
-def faixa(previsto, erros, nivel):
-    tamanhos = sorted(abs(e) for e in erros)
-    posicao = math.ceil((len(tamanhos) + 1) * nivel)
-    margem = tamanhos[posicao - 1] if posicao <= len(tamanhos) else math.inf
-    return max(0, previsto - margem), previsto + margem
-""", V, PV), 10, L("Uma faixa com promessa que dá para conferir todo mês.", "A range with a promise you can check every month."), L("Um dos testes não passou. Confira a posição do erro na lista ordenada e o limite em zero.", "One of the tests failed. Check the error's position in the sorted list and the limit at zero.")),
+""", V, PV), 10, L("Mesmas datas, mesmo horizonte, só passado. Agora a comparação quer dizer alguma coisa.", "Same dates, same horizon, past only. Now the comparison means something."), L("Um dos testes não passou. Cada método recebe `serie[:corte]` e é medido em `serie[corte:corte + h]`.", "One of the tests failed. Each method receives `serie[:cut]` and is measured on `series[cut:cut + h]`."), True),
+  dec(L("A cortina de 2017 a 2019", "The 2017 to 2019 curtain"), "validacao", cortina(L("Dois palpites simples, seis meses por vez, antes da crise. **Repetir o ano passado** ou **repetir e somar o crescimento**?", "Two simple guesses, six months at a time, before the crisis. **Repeat last year** or **repeat and add the growth**?"), "voos", 6, [("sazonal", L("Repetir o ano passado", "Repeat last year")), ("sazderiva", L("Repetir e somar o crescimento", "Repeat and add the growth"))], 0, V, PV, cortes=6, pula=83, hist=36, porque=L("O crescimento venceu em quatro datas, mas perdeu feio em 2017, quando carregou a queda de 2016 para a frente.", "Growth won on four dates, but lost badly in 2017, when it carried the 2016 fall forward.")), 5,
+    L("Somar o crescimento ganhou em quatro das seis datas e mesmo assim perdeu na média: 0,31 milhão contra 0,27. Em 2017, ele carregou para a frente a queda de 2016. Contar vitórias não basta, olhe também o tamanho das derrotas.", "Adding the growth won on four of the six dates and still lost on average: 0.31 million against 0.27. In 2017 it carried the 2016 fall forward. Counting wins isn't enough; look at the size of the losses too."), L("Ele ganhou em mais datas, mas errou mais na média: 0,31 milhão contra 0,27. Em 2017, somou a queda de 2016 a um ano que já se recuperava.", "It won on more dates but was off by more on average: 0.31 million against 0.27. In 2017, it added the 2016 fall to a year that was already recovering.")),
+  dec(L("A corrida das famílias", "The race of the families"), "modelo", bancada(L("Agora famílias diferentes, em **24 datas de corte** de 2017 a 2019, seis meses à frente. Ache um candidato que erre pelo menos **25% menos** que a referência", "Now different families, over **24 cut dates** from 2017 to 2019, six months ahead. Find a candidate that is off by at least **25% less** than the baseline"), "tabela",
+    [param("metodo", L("Método", "Method"), METODOS)], ["mae", "maeref", "ganho", "ganhou"],
+    [{"metodo": "hw"}, {"metodo": "sarima"}], V, PV, metas=[meta(L("Ganho de 25% ou mais sobre a referência", "A gain of 25% or more over the baseline"), "ganho", ">=", .25)], graf="barras:mae", fixos={"tab": "voospre"}), 10,
+    L("O SARIMA errou 0,18 milhão, 31% a menos, e a média dos três ficou logo atrás, com 27%. Os dois têm vantagem de verdade: venceram em 19 e em 20 das 24 datas.", "SARIMA was off by 0.18 million, 31% less, and the average of the three came right behind, at 27%. Both have a real edge: they won on 19 and 20 of the 24 dates."), L("A última rodada não chegou a 25%. O Holt-Winters ficou em 16%. O SARIMA e a média dos três passam.", "The last run didn't reach 25%. Holt-Winters stopped at 16%. SARIMA and the average of the three get there.")),
+  esc(L("O que sobrou no resíduo", "What's left in the residual"), "modelo", L("Antes de confiar, você abre o diagnóstico dos candidatos. O que esta tabela deixa dizer?", "Before trusting them, you open the candidates' diagnostics. What does this table let you say?"),
+    [(L("O p de 0,88 prova que o SARIMA é o modelo certo para esta série", "The p of 0.88 proves SARIMA is the right model for this series"), 0, L("p alto não prova nada. Ele só diz que o teste não achou padrão no que sobrou.", "A high p proves nothing. It only says the test found no pattern in what was left.")),
+     (L("A referência prevê baixo quase sempre, e o resíduo dos dois não tem padrão visível", "The baseline almost always forecasts low, and neither residual shows a visible pattern"), 5, L("Viés de −0,20 num erro de 0,26: quase todo o erro da referência é para o mesmo lado. E p acima de 0,05 quer dizer que o teste não achou pegada esquecida.", "A bias of −0.20 within an error of 0.26: almost all of the baseline's error is on the same side. And a p above 0.05 means the test found no forgotten footprint.")),
+     (L("O Holt-Winters tem viés negativo e por isso precisa ser descartado agora", "Holt-Winters has a negative bias and so must be thrown out right now"), 0, L("−0,06 milhão num mês de 8 é pouco. Viés se acompanha; aqui ele não decide.", "−0.06 million in a month of 8 is small. Bias is something to watch; here it doesn't decide.")),],
+    contexto=[tabela([L("Método", "Method"), L("Erro médio (milhões)", "Average error (million)"), L("Viés (previsto menos real)", "Bias (forecast minus actual)"), L("Ljung-Box, p", "Ljung-Box, p")],
+      [[L("Repetir o ano passado", "Repeat last year"), L("0,26", "0.26"), L("−0,20", "−0.20"), ""], ["Holt-Winters", L("0,22", "0.22"), L("−0,06", "−0.06"), L("0,78", "0.78")], ["SARIMA (0,1,1)(0,1,1)₁₂", L("0,18", "0.18"), L("−0,02", "−0.02"), L("0,88", "0.88")]], L("Erro e viés em 24 datas de corte; Ljung-Box com 24 atrasos, no resíduo de um passo", "Error and bias over 24 cut dates; Ljung-Box with 24 lags, on the one-step residual"))]),
+  dec(L("O leque conferido", "The checked fan"), "modelo", bancada(L("O aeroporto quer uma faixa que acerte **oito em cada dez vezes**, a seis meses. Ache uma que cumpra a promessa sem ficar larga demais. A conferência usa 54 datas que a faixa não viu", "The airport wants a range that's right **eight times out of ten**, six months ahead. Find one that keeps the promise without getting too wide. The check uses 54 dates the range never saw"), "faixa",
+    [param("jeito", L("De onde vem a margem", "Where the margin comes from"), [op("dentro", "Erro de um passo, dentro do treino", "One-step error, inside training"), op("teste", "Erros a seis meses, em datas não vistas", "Six-month errors, on unseen dates")], curto=L("Margem", "Margin")), param("nivel", L("Chance prometida", "Promised chance"), [op(.5, "50%"), op(.8, "80%"), op(.95, "95%")], curto=L("Promessa", "Promise"))], ["cobertura", "largura"],
+    [{"jeito": "dentro", "nivel": .8}, {"jeito": "teste", "nivel": .8}], V, PV, metas=[meta(L("A faixa acerta de 78% para cima", "The range is right 78% of the time or more"), "cobertura", ">=", .78), meta(L("Largura de até 1 milhão", "A width of up to 1 million"), "largura", "<=", 1)], graf="linha", fixos={"serie": "voos", "h": 6, "pula": 83, "alvos": 54, "passo": 1, "calibra": 12, "metodo": "hw", "alfa": .2, "beta": 0, "gama": .3, "vezes": True}), 10,
+    L("Com os erros a seis meses, a faixa de 80% acertou 80% das vezes. A que usava o erro de um passo prometia os mesmos 80% e entregou 74%.", "Using six-month errors, the 80% range was right 80% of the time. The one built on one-step errors promised the same 80% and delivered 74%."), L("A faixa precisa dos erros medidos no **mesmo horizonte**, seis meses, em datas que o método não viu, e da promessa de 80%. A de 95% acerta mais porque é larga demais.", "The range needs errors measured at the **same horizon**, six months, on dates the method never saw, and the 80% promise. The 95% one is right more often because it's too wide.")),
+  dec(L("O tamanho da equipe", "The size of the crew"), "decisao", bancada(L("Cada passageiro **sem equipe** custa R$ 4 em atraso e hora extra. Cada passageiro de **folga**, R$ 1. Que parte dos casos a equipe deve cobrir para o custo ser o menor?", "Each passenger **without crew** costs R$4 in delays and overtime. Each passenger of **slack**, R$1. What share of cases should the crew cover for the lowest cost?"), "equipe",
+    [param("nivel", L("Equipe suficiente em", "Enough crew on"), [op(.2, "20% dos casos", "20% of cases"), op(.5, "50% dos casos", "50% of cases"), op(.8, "80% dos casos", "80% of cases"), op(.95, "95% dos casos", "95% of cases")], curto=L("Cobre", "Covers"))], ["customes", "faltam", "sobram"],
+    [{"nivel": .5}, {"nivel": .8}], V, PV, metas=[meta(L("Custo de até R$ 0,45 milhão por mês", "A cost of up to R$0.45 million a month"), "customes", "<=", .45)], graf="barras:customes", fixos={"serie": "voos", "h": 6, "pula": 83, "alvos": 54, "calibra": 24, "metodo": "hw", "alfa": .2, "beta": 0, "gama": .3, "vezes": True, "cf": 4, "cs": 1}), 10,
+    L("4 ÷ (4 + 1) = 80%. A conta do custo bateu com a medida: R$ 0,44 milhão por mês, contra 0,76 de quem cobre só metade dos casos.", "4 ÷ (4 + 1) = 80%. The cost formula matched the measurement: R$0.44 million a month, against 0.76 for covering only half the cases."), L("O nível sai do custo: 4 ÷ (4 + 1) = **80%**. Cobrir menos deixa passageiro sem equipe; cobrir 95% paga folga demais.", "The level comes from the costs: 4 ÷ (4 + 1) = **80%**. Covering less leaves passengers without crew; covering 95% pays for too much slack.")),
   esc(L("Abril de 2020", "April 2020"), "serie", L("É maio de 2020. Sua previsão para abril era 7,3 milhões. Vieram 0,4. O aeroporto pergunta pelos próximos meses. O que você faz?", "It's May 2020. Your forecast for April was 7.3 million. It came to 0.4. The airport asks about the coming months. What do you do?"),
-    [(L("Mantenho o modelo: um mês ruim é um susto, e a média volta", "Keep the model: one bad month is a scare, and the average returns"), 0, L("Uma queda de 95% não é susto. O mundo mudou de regime.", "A 95% fall isn't a scare. The world has changed regime.")),
+    [(L("Mantenho o modelo: um mês ruim é um susto, e a média volta", "Keep the model: one bad month is a scare, and the average returns"), 0, L("Pode até voltar, mas ninguém sabe quando. Uma queda de 95% pede que você pare e avise, e não que finja que não viu.", "It may return, but nobody knows when. A 95% fall calls for stopping and saying so, not for pretending you didn't see it.")),
      (L("Retreino hoje com abril dentro e publico o número novo", "Retrain today with April included and publish the new number"), 0, L("Com um mês do mundo novo, o modelo não aprende nada, e em 2021 vai repetir abril de 2020.", "With one month of the new world, the model learns nothing, and in 2021 it will repeat April 2020.")),
-     (L("Suspendo, aviso, marco o período e uso cenários", "Suspend it, say so, mark the period, use scenarios"), 10, L("Honesto e útil. Os cenários ajudam a decidir até haver passado novo para aprender.", "Honest and useful. Scenarios help people decide until there's a new past to learn from."))], True,
+     (L("Suspendo, aviso, marco o período e uso cenários", "Suspend it, say so, mark the period, use scenarios"), 10, L("Em maio de 2020 ainda não dá para saber se é um evento que passa ou uma mudança de regime. Cenários ajudam a decidir enquanto isso, e dizem isso com clareza.", "In May 2020 you can't yet tell whether it's a passing event or a change of regime. Scenarios help people decide meanwhile, and say so clearly."))], True,
     contexto=[grafico("voos", L("Passageiros por mês até abril de 2020", "Passengers per month up to April 2020"), ate=124, ultimos=60)]),
-  esc(L("A regra de revisão", "The review rule"), "decisao", L("A aviação voltou, e a página do almanaque vai ao ar. Qual regra você cola nela?", "Flying is back, and the almanac page goes live. Which rule do you stick on it?"),
+  dec(L("Correr de novo", "Run the race again"), "decisao", bancada(L("A aviação voltou. Refaça a corrida em **24 datas recentes**, com a mesma régua. Escolha o método que você vai assinar: pelo menos **20%** melhor que a referência", "Flying is back. Run the race again over **24 recent dates**, with the same ruler. Choose the method you'll sign: at least **20%** better than the baseline"), "tabela",
+    [param("metodo", L("Método", "Method"), METODOS)], ["mae", "maeref", "ganho", "ganhou"],
+    [{"metodo": "sarima"}, {"metodo": "media"}], V, PV, metas=[meta(L("Ganho de 20% ou mais sobre a referência", "A gain of 20% or more over the baseline"), "ganho", ">=", .2)], graf="barras:mae", fixos={"tab": "voosrec"}), 5,
+    L("O campeão de 2019 perdeu para o palpite simples: o SARIMA ficou 3% pior. A média dos três errou 33% menos. Quando cada método erra para um lado, a média se protege. Ela foi a mais constante antes e depois da crise.", "The 2019 champion lost to the simple guess: SARIMA came out 3% worse. The average of the three was off by 33% less. When each method errs in its own direction, the average protects you. It was the steadiest before and after the crisis."), L("O método da última rodada não chegou a 20%. O SARIMA, campeão antes da crise, agora perde da referência. A **média dos três** ganha por 33%.", "The method in the last run didn't reach 20%. SARIMA, the champion before the crisis, now loses to the baseline. The **average of the three** wins by 33%.")),
+  esc(L("A regra de revisão", "The review rule"), "decisao", L("A página do almanaque vai ao ar. Qual regra você cola nela?", "The almanac page goes live. Which rule do you stick on it?"),
     [(L("“Revisamos quando a previsão parecer estranha”", "“We review it when the forecast looks odd”"), 0, L("Estranha para quem? Regra sem número vira discussão depois do problema.", "Odd to whom? A rule with no number becomes an argument after the trouble.")),
-     (L("“Retreinamos toda noite, para nunca ficar velha”", "“We retrain every night, so it never gets old”"), 3, L("O dado é mensal: retreinar toda noite não muda nada, e ninguém está olhando o erro.", "The data is monthly: nightly retraining changes nothing, and nobody is watching the error.")),
-     (L("“Dois meses seguidos fora da faixa: Ana suspende e refaz”", "“Two months in a row out of range: Ana rebuilds”"), 10, L("Tem número, prazo, dono e ação, escritos antes.", "It has a number, a deadline, an owner and an action, written beforehand."))]),
+     (L("“Retreinamos toda noite, para nunca ficar velha”", "“We retrain every night, so it never gets old”"), 1, L("O dado é mensal: retreinar toda noite não muda nada, e ninguém está olhando o erro.", "The data is monthly: nightly retraining changes nothing, and nobody is watching the error.")),
+     (L("“Dois meses seguidos fora da faixa: Ana suspende e refaz”", "“Two months in a row out of range: Ana rebuilds”"), 5, L("Tem número, prazo, dono e ação, escritos antes.", "It has a number, a deadline, an owner and an action, written beforehand."))]),
  ],
 }

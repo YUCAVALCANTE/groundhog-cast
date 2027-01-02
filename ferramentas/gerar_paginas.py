@@ -6,13 +6,13 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo/jogo.json").read_text(encoding="utf-8"))
 S = json.loads((RAIZ / "conteudo/site.json").read_text(encoding="utf-8"))["mundos"]
-V = 2  # versão do CSS: suba ao mudar css/
+V = 3  # versão do CSS: suba ao mudar css/
 URL = "https://yucavalcante.com/groundhog-cast/"
 HORAS = 16
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; "
        "connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
 e = lambda s: html.escape(str(s), quote=False)
-def neg(s): return re.sub(r"`(.+?)`", r"<code>\1</code>", re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e(s))).replace("R$ ", "R$\u00a0")
+def neg(s): return re.sub(r"`(.+?)`", r"<code>\1</code>", re.sub(r"(?<![\w*])\*([^*\s][^*]*)\*(?![\w*])", r"<em>\1</em>", re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e(s)))).replace("R$ ", "R$\u00a0")
 def rico(s):
     sai, lista = [], []
     for l in s.split("\n") + [""]:
@@ -102,11 +102,12 @@ saida = {}
 lista = "\n".join(f'      <li><a href="aulas/{m["numero"]:02d}/">{e(S[m["numero"] - 1]["nome_pt"])}: {e(m["tema"]["pt"])}</a> ' + "; ".join(e(C["missoes"][i]["titulo"]["pt"]) for i in m["missoes"]) + "</li>" for m in C["mundos"])
 saida["index.html"] = cabeca("", "", "Curso grátis de séries temporais em Python · Groundhog.cast", "Aprenda a prever vendas e demanda com Python: Holt-Winters, ARIMA, Prophet e LightGBM, medindo o erro. Jogo gratuito, em português e inglês.", curso(URL), jogo=True) + f'''<body>
 <a class="pular" href="#app">Pular para o conteúdo / Skip to content</a>
+<div id="anuncio" class="visualmente-oculto" aria-live="polite"></div>
 <header id="topo" class="topo"></header>
 <main id="app" tabindex="-1">
   <div class="carregando">
     <h1>Groundhog.cast: curso gratuito de previsão de séries temporais</h1>
-    <p>Uma série temporal é uma medida repetida no tempo: vendas por dia, passageiros por mês, energia por hora. Com o Groundhog, uma marmota de papel, você aprende a prever o que vem, a comparar com o palpite mais simples e a dizer a chance de estar errado. São {NM} mundos, {NQ} missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada.</p>
+    <p>Uma série temporal é uma medida repetida no tempo: vendas por dia, passageiros por mês, energia por hora. Com a Groundhog, uma marmota de papel, você aprende a prever o que vem, a comparar com o palpite mais simples e a dizer a chance de estar errado. São {NM} mundos, {NQ} missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada.</p>
     <p>Abrindo o livro…</p>
     <ol>
 {lista}
@@ -135,7 +136,7 @@ partes = ""
 for a in range(1, len(ATO) + 1):
     ms = [m for m in C["mundos"] if m["ato"] == a]; x = ATO[a - 1]
     partes += f'<section class="parte" aria-labelledby="parte-{a}"><h2 id="parte-{a}">{vai(f"Parte {a} · {x[0]}", f"Part {a} · {x[1]}")}</h2>{duas("p", x[2], x[3], "parte-frase")}<ol start="{ms[0]["numero"]}">{"".join(trecho(m) for m in ms)}</ol></section>'
-gente = [("groundhog", 440, 480, "Groundhog", "Groundhog", "Marmota e guia. Todo ano adivinhava o fim do inverno, e errava. Cansou, e foi aprender a medir o próprio erro.", "A groundhog and your guide. Every year he guessed the end of winter, and missed. He got tired of it and went to learn to measure his own error."),
+gente = [("groundhog", 440, 480, "Groundhog", "Groundhog", "Marmota e guia. Todo ano adivinhava o fim do inverno, e errava. Cansou, e foi aprender a medir o próprio erro.", "A groundhog and your guide. Every year she guessed the end of winter, and missed. She got tired of it and went to learn to measure his own error."),
  ("raposa", 360, 480, "Prefeita Raposa", "Mayor Fox", "Quer um número só, e para hoje. Com ela você aprende a entregar a faixa e a defender o que não sabe.", "She wants one single number, today. With her you learn to hand over a range and to defend what you don't know."),
  ("alce", 460, 480, "Seu Alce", "Mr Moose", "Dono do armazém. Sobra custa, falta custa mais: ele paga a conta de cada previsão.", "He owns the warehouse. Leftovers cost money, running out costs more: he pays the bill for every forecast.")]
 cast = "".join(f'<li>{img("../", f"{g[0]}.webp", g[1], g[2])}<div><h3>{vai(g[3], g[4])}</h3>{duas("p", g[5], g[6])}</div></li>' for g in gente)
@@ -170,7 +171,7 @@ saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa: previsão de sér
 <div id="livro" class="livro">{partes}</div>
 <section class="papel projeto-em"><div>
   <p class="kicker">{vai("Projeto final", "Final project")}</p><h2>{d("span", C["projeto"]["titulo"])}</h2>
-  {duas("p", "Quatro séries reais ou inspiradas em casos de verdade, uma prefeita com pressa e dez passos sem dica: arrumar as datas, achar o vazamento, comparar os métodos nas mesmas datas, calibrar a faixa e assumir um número. No meio, abril de 2020 derruba qualquer modelo, e você precisa dizer o que fazer.", "Four series, real or inspired by true cases, a mayor in a hurry and ten steps with no hints: fix the dates, find the leak, compare the methods on the same dates, calibrate the range and stand behind a number. Halfway through, April 2020 breaks every model, and you have to say what to do.")}
+  {duas("p", "Os voos domésticos do Brasil, mês a mês, com dados públicos da ANAC, e treze passos sem dica: arrumar as datas, achar o vazamento, comparar os métodos nas mesmas datas, calibrar a faixa e escolher o tamanho da equipe. No meio, abril de 2020 derruba qualquer modelo, e você precisa dizer o que fazer. No fim, a última cortina abre seis meses que ninguém viu.", "Brazil's domestic flights, month by month, from public ANAC data, and thirteen steps with no hints: fix the dates, find the leak, compare the methods on the same dates, calibrate the range and choose the size of the crew. Halfway through, April 2020 breaks every model, and you have to say what to do. At the end, the last curtain opens six months nobody has seen.")}
   {duas("p", "Com **75 pontos** e os quatro passos essenciais certos, o certificado é seu.", "With **75 points** and the four essential steps right, the certificate is yours.")}</div>
   {img("../", "selos/projeto.webp", 240, 240)}
 </section>
@@ -184,6 +185,12 @@ def pergunta(x):
     """A pergunta de revisão da missão, com as três respostas e a explicação fechada."""
     q = x["revisao"][0]
     return f'''<div class="aula-pergunta"><p class="ap-q">{d("span", q["enunciado"])}</p><ol type="A">{"".join(f"<li>{d('span', o['texto'])}</li>" for o in q["opcoes"])}</ol><details><summary>{vai("Pense antes de abrir a resposta", "Think before opening the answer")}</summary>{"".join(f"<p><strong>{'ABC'[k]}.</strong> {d('span', o['texto'])}</p>" for k, o in enumerate(q["opcoes"]) if o.get("certa"))}{d("div", q["explica"], "", rico)}</details></div>'''
+def fundo(x):
+    """O aprofundamento da missão, com o código de exemplo quando há."""
+    f = x.get("fundo")
+    if not f: return ""
+    cod = "".join(f'<figure class="quadro q-codigo" data-l="{l}"{"" if l == "pt" else " hidden"}><figcaption><code>{e(f["codigo"]["arquivo"][l])}</code></figcaption><pre class="trecho" tabindex="0"><code>{e(f["codigo"]["codigo"][l])}</code></pre></figure>' for l in ("pt", "en")) if "codigo" in f else ""
+    return f'<div class="aula-fundo"><h3>{vai("Para ir mais fundo", "Going deeper")}: {d("span", f["titulo"])}</h3>{d("div", f["texto"], "", rico)}{cod}</div>'
 def aula(m):
     n = m["numero"]; w = S[n - 1]; nome = w["nome_pt"]; corpo = ""
     for k, i in enumerate(m["missoes"], 1):
@@ -195,7 +202,7 @@ def aula(m):
   {d("div", x["ideia"], "aula-ideia", rico)}
   {pergunta(x)}
   <div class="aula-termos"><h3>{vai("Palavras novas", "New words")}</h3><dl>{termos}</dl></div>
-  <p class="aula-regra"><b>{vai("Para o caderno", "For the notebook")}</b> {d("span", x["regra"])}</p>
+  {fundo(x)}<p class="aula-regra"><b>{vai("Para o caderno", "For the notebook")}</b> {d("span", x["regra"])}</p>
   <p><a class="btn vazado mini" href="../../#/missao/{i}">{vai("Praticar no jogo", "Practise in the game")}</a></p>
 </section>'''
     ant = f'<a class="btn vazado" href="../{n-1:02d}/">{vai("‹ " + S[n-2]["nome_pt"], "‹ " + S[n-2]["nome"])}</a>' if n > 1 else ""

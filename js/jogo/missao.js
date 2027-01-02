@@ -19,7 +19,7 @@ const FALAS_OK = [
 ];
 
 export function telaMissao(C, raiz, id) {
-  const mi = C.missoes[id];
+  const mi = Object.hasOwn(C.missoes, id || '') ? C.missoes[id] : null;
   if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
   const mundo = C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
@@ -125,7 +125,8 @@ export function telaMissao(C, raiz, id) {
   }
 
   function regra() {
-    limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')), h('div', { class: 'regra-cartao' }, h('p', { class: 'rc-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'rc-regra' })));
+    limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')), h('div', { class: 'regra-cartao' }, h('p', { class: 'rc-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'rc-regra' })),
+      mi.fundo ? h('section', { class: 'fundo' }, h('h2', {}, h('small', {}, L('Para ir mais fundo', 'Going deeper')), ' ', tx(mi.fundo.titulo)), ricoBlocos(mi.fundo.texto), mi.fundo.codigo ? contexto(mi.fundo.codigo) : null) : null);
     dizer(L('Esta vai para o caderno. Serve para a sua série também.', 'This one goes in the notebook. It works for your own series too.')); reagir('feliz');
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'tinta', concluir));
     focarTitulo();
