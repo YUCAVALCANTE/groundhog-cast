@@ -14,8 +14,8 @@ import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
 const FALAS_OK = [
   () => L('Isso. E você sabe dizer por quê, que é a parte que conta.', 'That\'s it. And you can say why, which is the part that counts.'),
-  () => L('Boa! Um traço só, no lugar certo.', 'Nice! One stroke, in the right place.'),
-  () => L('Vale para qualquer banco vetorial, não só para este.', 'It holds for any vector database, not just this one.'),
+  () => L('Boa! Essa página ficou de pé.', 'Nice! That page is standing.'),
+  () => L('Vale para qualquer série, não só para esta.', 'It holds for any series, not just this one.'),
 ];
 
 export function telaMissao(C, raiz, id) {
@@ -57,7 +57,7 @@ export function telaMissao(C, raiz, id) {
   }
 
   function exercicio(ex, transf, indice) {
-    const x = montarExercicio(ex), lab = ['bancada', 'ceu', 'codigo'].includes(ex.tipo);
+    const x = montarExercicio(ex), lab = ['bancada', 'desenhar', 'cortina', 'disco', 'codigo'].includes(ex.tipo);
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
     const n = ex.pistas.length;
@@ -70,8 +70,10 @@ export function telaMissao(C, raiz, id) {
     if (certezaEl) ['change', 'input', 'click'].forEach(e => x.el.addEventListener(e, () => { if (!resolvido) certezaEl.hidden = false; }));
     reagir(null);
     dizer(transf ? L('Situação nova, mesma ideia. Você consegue.', 'New situation, same idea. You can do it.') : ex.tipo === 'codigo' ? L('O Python aqui é de verdade. Rode quantas vezes quiser.', 'The Python here is real. Run it as many times as you like.') : ex.tipo === 'bancada' ? L('Preveja, rode e leia o caderno. Pode rodar quantas vezes quiser.', 'Predict, run and read the notebook. Run it as many times as you like.')
-      : ex.tipo === 'ceu' ? L('Cada medida é um traço. Olhe antes de gastar tinta.', 'Every measurement is a stroke. Look before you spend ink.')
-      : ex.tipo === 'numero' ? L('Pode fazer a conta no canto do papel.', 'Feel free to do the sum in a corner of the paper.') : L('Sem pressa. Dá para tentar de novo.', 'No rush. You can try again.'));
+      : ex.tipo === 'desenhar' ? L('Desenhe o que você acha que vem. Depois a gente abre a cortina, sem trapaça.', 'Draw what you think comes next. Then we open the curtain, no cheating.')
+      : ex.tipo === 'cortina' ? L('Uma data pode ser sorte. Abra todas antes de escolher.', 'One date may be luck. Open them all before choosing.')
+      : ex.tipo === 'disco' ? L('Gire devagar e olhe quando as linhas se juntam.', 'Turn it slowly and watch for when the lines meet.')
+      : ex.tipo === 'numero' ? L('Pode fazer a conta no canto do caderno.', 'Feel free to do the sum in a corner of the notebook.') : L('Sem pressa. Dá para tentar de novo.', 'No rush. You can try again.'));
 
     const rotDica = () => (pista < n ? `${t('pedirDica')} ${pista + 1}/${n + 1}` : t('exemplo'));
     const dica = k => h('div', { class: 'retorno-dica' }, h('b', {}, L(`Dica ${k + 1}: `, `Hint ${k + 1}: `)), rico(ex.pistas[k], 'span'));
@@ -116,7 +118,7 @@ export function telaMissao(C, raiz, id) {
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')), certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
           r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, dar ? dica(0) : null);
         if (dar) { pista = 1; bDica.textContent = rotDica(); }
-        dizer(L('Tinta não apaga, mas papel tem de sobra. Leia o motivo e tente outra vez.', 'Ink can\'t be erased, but there\'s plenty of paper. Read the reason and try again.')); reagir('preocupa'); som.erro();
+        dizer(L('Erro anotado é erro que ensina. Leia o motivo e tente outra vez.', 'A mistake written down is one that teaches. Read the reason and try again.')); reagir('preocupa'); som.erro();
       }
       mostrar(retorno); anunciar(retorno.textContent);
     }
@@ -124,7 +126,7 @@ export function telaMissao(C, raiz, id) {
 
   function regra() {
     limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')), h('div', { class: 'regra-cartao' }, h('p', { class: 'rc-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'rc-regra' })));
-    dizer(L('Esta vai para o caderno. Serve para o seu banco também.', 'This one goes in the notebook. It works for your own database too.')); reagir('feliz');
+    dizer(L('Esta vai para o caderno. Serve para a sua série também.', 'This one goes in the notebook. It works for your own series too.')); reagir('feliz');
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'tinta', concluir));
     focarTitulo();
   }
@@ -141,13 +143,13 @@ export function telaMissao(C, raiz, id) {
     const pronto = feitas === mundo.missoes.length, falta = mundo.missoes.length - feitas;
     const quem = mi.quem === 'groundhog' ? ['alce', 'raposa'][mundo.numero % 2] : mi.quem;
     limpar(F.corpo).append(h('div', { class: 'fim' },
-      h('figure', { class: 'fim-cena', 'aria-hidden': 'true' }, cena(mundo.numero, pronto ? 'pronto' : 'traco'), bicho(quem, 'fim-bicho'), h('span', { class: 'pingos' }, Array.from({ length: 14 }, () => h('i')))),
-      kicker(), h('h1', { tabindex: '-1' }, pronto ? L(`${nomeMundo(mundo.numero)} está em tinta cheia!`, `${nomeMundo(mundo.numero)} is in full ink!`) : t('fimTitulo')),
+      h('figure', { class: 'fim-cena', 'aria-hidden': 'true' }, cena(mundo.numero, pronto ? 'pronto' : 'aberto'), bicho(quem, 'fim-bicho'), h('span', { class: 'flocos' }, Array.from({ length: 14 }, () => h('i')))),
+      kicker(), h('h1', { tabindex: '-1' }, pronto ? L(`${nomeMundo(mundo.numero)} está de pé!`, `${nomeMundo(mundo.numero)} is standing!`) : t('fimTitulo')),
       h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')), avisoNovas(novas),
-      h('p', {}, pronto ? L('As três missões estão feitas e esta cena está pintada no rolo.', 'All three missions are done and this scene is painted on the scroll.') : L(`${falta === 1 ? 'Falta uma missão' : `Faltam ${falta} missões`} para pintar esta cena.`, `${falta} more mission${falta > 1 ? 's' : ''} until this scene is painted.`)),
+      h('p', {}, pronto ? L('As três missões estão feitas e esta cena ficou de pé no livro.', 'All three missions are done and this scene now stands in the book.') : L(`${falta === 1 ? 'Falta uma missão' : `Faltam ${falta} missões`} para levantar esta cena.`, `${falta} more mission${falta > 1 ? 's' : ''} until this scene stands up.`)),
       h('div', { class: `marca-missao d${d}` }, h('b', {}, t('fimNivel', { n: t(`nivel${d}`) })), h('p', {}, t(`nivelExp${d}`)))));
     if (palavras) palavras.open = false;
-    dizer(prox ? L(`A próxima: “${tx(C.missoes[prox].titulo)}”`, `Up next: “${tx(C.missoes[prox].titulo)}”`) : L('O rolo inteiro está pintado. Falta o projeto final!', 'The whole scroll is painted. Only the final project is left!')); reagir('feliz');
+    dizer(prox ? L(`A próxima: “${tx(C.missoes[prox].titulo)}”`, `Up next: “${tx(C.missoes[prox].titulo)}”`) : L('O livro inteiro está de pé. Falta o projeto final!', 'The whole book is standing. Only the final project is left!')); reagir('feliz');
     limpar(F.botoes).append(botao(t('paraEstante'), 'vazado', () => { location.hash = '#/'; }),
       prox ? botao(t('proxima'), 'tinta', () => { location.hash = `#/missao/${prox}`; }) : C.projeto ? botao(t('projeto'), 'tinta', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo(); anunciar(`${t('fimTitulo')}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);

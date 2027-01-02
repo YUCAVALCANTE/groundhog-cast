@@ -15,12 +15,12 @@ const doAto = (n, nome) => ({
 export const CONQUISTAS = [
   { id: 'primeira', nome: { pt: 'Primeiro passo', en: 'First step' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
-  doAto(1, { pt: 'Mão firme', en: 'Steady hand' }),
-  doAto(2, { pt: 'Olho na névoa', en: 'Eye in the fog' }),
-  doAto(3, { pt: 'Voo curto', en: 'Short flight' }),
-  doAto(4, { pt: 'Papel assinado', en: 'Signed paper' }),
-  { id: 'cacador', nome: { pt: 'Traço econômico', en: 'Thrifty stroke' }, desc: { pt: 'Achar as vizinhas em 4 céus, sem ver o raciocínio.', en: 'Find the neighbours in 4 skies without seeing the reasoning.' },
-    medir: (C, st) => [Math.min(4, resolvidas(C, st, 'ceu')), 4] },
+  doAto(1, { pt: 'Inverno lido', en: 'Winter read' }),
+  doAto(2, { pt: 'Primavera lida', en: 'Spring read' }),
+  doAto(3, { pt: 'Verão lido', en: 'Summer read' }),
+  doAto(4, { pt: 'Outono lido', en: 'Autumn read' }),
+  { id: 'bancada', nome: { pt: 'Mão na bancada', en: 'Hands on the bench' }, desc: { pt: 'Cumprir o pedido de 8 bancadas, sem ver o raciocínio.', en: 'Meet the goal on 8 benches without seeing the reasoning.' },
+    medir: (C, st) => [Math.min(8, resolvidas(C, st, 'bancada')), 8] },
   { id: 'provas', nome: { pt: 'Conta conferida', en: 'Checked sums' }, desc: { pt: 'Passar em 6 exercícios de Python, sem ver o raciocínio.', en: 'Pass 6 Python exercises without seeing the reasoning.' },
     medir: (C, st) => [Math.min(6, resolvidas(C, st, 'codigo')), 6] },
   { id: 'transferir', nome: { pt: 'Situação nova, sem ajuda', en: 'New situation, no help' }, desc: { pt: 'Resolver 6 situações novas sem pedir dica.', en: 'Solve 6 new situations without a hint.' },
@@ -31,9 +31,9 @@ export const CONQUISTAS = [
     medir: (C, st) => [Math.min(5, (st.revisoes || []).length), 5] },
   { id: 'sequencia', nome: { pt: 'Três dias seguidos', en: 'Three days in a row' }, desc: { pt: 'Jogar em 3 dias seguidos.', en: 'Play on 3 days in a row.' },
     medir: (C, st) => { let m = 0, run = 0, ant = null; for (const d of st.dias) { run = ant === d - 1 ? run + 1 : 1; ant = d; m = Math.max(m, run); } return [Math.min(3, m), 3]; } },
-  { id: 'projeto', nome: { pt: 'Projeto final aprovado', en: 'Final project passed' }, desc: { pt: 'Escolher a busca do bando de textos.', en: 'Choose the search for the flock of texts.' },
+  { id: 'projeto', nome: { pt: 'Projeto final aprovado', en: 'Final project passed' }, desc: { pt: 'Entregar o almanaque de Seis Semanas.', en: 'Deliver the Six Weeks almanac.' },
     medir: (C, st) => [st.missoes['projeto-final']?.concluida ? 1 : 0, 1] },
-  { id: 'oficina', nome: { pt: 'Pincel solto', en: 'Loose brush' }, desc: { pt: 'Baixar um caderno ou um desenho da oficina livre.', en: 'Download a notebook or a drawing from the open workshop.' },
+  { id: 'oficina', nome: { pt: 'Minha própria série', en: 'My own series' }, desc: { pt: 'Baixar uma previsão ou um caderno da oficina livre.', en: 'Download a forecast or a notebook from the open workshop.' },
     medir: (C, st) => [Math.min(1, st.ajustes.oficina || 0), 1] },
 ];
 
@@ -43,7 +43,7 @@ export function calcularConquistas(C, st) {
 export const idsGanhas = (C, st) => new Set(calcularConquistas(C, st).filter(c => c.ganha).map(c => c.id));
 export const novasDesde = (C, st, antes) => calcularConquistas(C, st).filter(c => c.ganha && !antes.has(c.id));
 
-// cada selo é um carimbo de tinta (img/selos, de ferramentas/arte/pecas.py); o que falta aparece apagado
+// cada selo é um recorte de papel (img/selos, de ferramentas/arte/pecas.py); o que falta aparece apagado
 export const selo = (c, ganha = true) => h('img', { class: `selo${ganha ? ' ganho' : ''}`, src: `img/selos/${c.id}.webp`, alt: '', width: 160, height: 160, loading: 'lazy' });
 export function avisoNovas(novas) {
   if (!novas.length) return null;

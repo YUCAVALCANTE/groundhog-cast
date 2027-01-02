@@ -1,8 +1,8 @@
-// Groundhog.cast: os quadros da mesa. Código, saída e o varal de provas, para ler; e os quatro exercícios próprios do jogo:
-//   ceu      medir distâncias no papel, uma ave por vez (js/jogo/ceu.js): cada medida é um traço
+// Groundhog.cast: os quadros de papel. Código, saída e o varal de provas, para ler; e os exercícios próprios do jogo:
+//   desenhar, cortina e disco   a linha do tempo nas mãos da pessoa (js/jogo/cortina.js)
 //   bancada  escolher a configuração de um método, rodar com dados de verdade e ler o caderno (js/jogo/bancada.js)
 //   cacar    marcar no código as linhas que respondem à pergunta
-//   codigo   escrever Python que roda no navegador (Pyodide com NumPy), contra cada caso do exercício
+//   codigo   escrever Python que roda no navegador (Pyodide com NumPy e, quando preciso, statsmodels), contra cada caso do exercício
 // Nada depende só de cor: prova tem ✓ ou ✕ e a palavra.
 import { t, tx, L } from './i18n.js';
 import { h, rico, limpar, anunciar } from './ui.js';
@@ -46,7 +46,8 @@ const ERROS = {
   IndentationError: () => L('O recuo está fora do lugar. Dentro de uma função, tudo começa quatro espaços à direita.', 'The indentation is off. Inside a function, everything starts four spaces to the right.'),
   NameError: () => L('Este nome não existe. Pode ser erro de digitação.', 'This name doesn\'t exist. It may be a typo.'),
   TypeError: () => L('Um valor tem o tipo errado, ou a função recebeu argumentos demais ou de menos.', 'A value has the wrong type, or the function got too many or too few arguments.'),
-  ValueError: () => L('O NumPy recebeu formas que não combinam, ou um valor que não serve. Confira as dimensões e o eixo (axis).', 'NumPy got shapes that don\'t match, or a value it can\'t use. Check the dimensions and the axis.'),
+  ValueError: () => L('Um valor não serve para esta conta. Confira o tamanho das listas e se há buraco (None ou NaN) no meio.', 'A value doesn\'t work for this sum. Check the lists\' lengths and whether there\'s a gap (None or NaN) in them.'),
+  KeyError: () => L('Pediu uma chave que não existe no dicionário.', 'Asked for a key that isn\'t in the dictionary.'),
   IndexError: () => L('Pediu uma posição que não existe na lista.', 'Asked for a position that isn\'t in the list.'),
   ZeroDivisionError: () => L('Alguém dividiu por zero.', 'Something was divided by zero.'),
   MuitaSaida: () => L('O programa escreveu texto demais. Procure um laço que não termina.', 'The program printed too much. Look for a loop that never ends.'),
@@ -67,9 +68,9 @@ export function codigo(ex) {
   async function executa() {
     if (rodando) return null;
     rodando = true; bRodar.textContent = L('Parar', 'Stop');
-    const lento = setTimeout(() => espera(L('Baixando o Python (uns 10 MB, só na primeira vez)…', 'Downloading Python (about 10 MB, first time only)…')), 700);
+    const lento = setTimeout(() => espera(ex.pacotes?.length ? L('Baixando o Python com o statsmodels (uns 45 MB, só na primeira vez). Dá para ler o exercício enquanto isso…', 'Downloading Python with statsmodels (about 45 MB, first time only). You can read the exercise meanwhile…') : L('Baixando o Python (uns 15 MB, só na primeira vez)…', 'Downloading Python (about 15 MB, first time only)…')), 700);
     const texto = ed.valor; // se a pessoa mexer enquanto roda, este resultado já nasce velho
-    const r = await rodar({ codigo: texto, casos: ex.casos.map(c => ({ antes: tx(c.antes), depois: tx(c.depois), espera: c.espera })) }, () => { clearTimeout(lento); espera(L('Rodando…', 'Running…')); });
+    const r = await rodar({ pacotes: ex.pacotes, codigo: texto, casos: ex.casos.map(c => ({ antes: tx(c.antes), depois: tx(c.depois), espera: c.espera })) }, () => { clearTimeout(lento); espera(L('Rodando…', 'Running…')); });
     clearTimeout(lento); rodando = false; bRodar.textContent = L('Rodar', 'Run'); painel.classList.remove('velha');
     if (r.semPython) {
       falhas++; ult = { semPython: true }; limpar(painel);
@@ -77,14 +78,14 @@ export function codigo(ex) {
         h('button', { type: 'button', class: 'btn vazado mini', onclick: executa }, t('tentarDeNovo')));
       anunciar(estado.textContent); return ult;
     }
-    if (r.erro) { ult = { ok: false, tempo: r.erro.tipo }; limpar(painel); espera(r.erro.tipo === 'Parado' ? L('Parado.', 'Stopped.') : L('Passou de 8 segundos sem terminar. Procure um laço que não acaba.', 'It ran for over 8 seconds without finishing. Look for a loop that never ends.')); anunciar(estado.textContent); return ult; }
+    if (r.erro) { ult = { ok: false, tempo: r.erro.tipo }; limpar(painel); espera(r.erro.tipo === 'Parado' ? L('Parado.', 'Stopped.') : L('Passou de 12 segundos sem terminar. Procure um laço que não acaba.', 'It ran for over 12 seconds without finishing. Look for a loop that never ends.')); anunciar(estado.textContent); return ult; }
     espera(''); ult = r;
     limpar(painel).append(varal(r.casos.map((c, i) => [ex.casos[i].nome, c.ok, c.ok ? (ex.casos[i].espera === 'falha' && c.estado === 'falhou' ? detalhe({ ...c, estado: 'falhou' }) : '') : detalhe(c, ex.casos[i].espera)])), r.saida ? quadroSaida(r.saida) : '');
     anunciar(L(`${r.casos.filter(c => c.ok).length} de ${r.casos.length} certos`, `${r.casos.filter(c => c.ok).length} of ${r.casos.length} right`));
     if (ed.valor !== texto) { ult = null; painel.classList.add('velha'); }
     return r;
   }
-  preparar();
+  preparar(ex.pacotes);
   return {
     el: h('div', { class: 'cd' }, ex.fixo ? quadroCodigo({ arquivo: ex.fixo.arquivo, codigo: ex.fixo.codigo }) : null, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), ed.el, h('div', { class: 'cd-pe' }, bRodar, estado)), painel),
     focar: () => ed.area, valores: () => ed.valor,

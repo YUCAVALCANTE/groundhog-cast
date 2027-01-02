@@ -8,6 +8,7 @@ import { serie, prever, medir, cortes, forca } from './series.js';
 import { linhas, fmt, dataDe, ROT } from './grafico.js';
 
 let n0 = 0;
+const err = x => fmt(x, x < 3 ? 2 : 1); // erro pequeno (em milhões) precisa de duas casas
 const contas = ex => { const sr = serie(ex.serie), m = ex.m ?? sr.m; return { sr, m, os: cortes(sr.y.length - (ex.pula || 0), ex.h, ex.cortes || 4, ex.passo) }; };
 export const refDe = ex => o => { const { sr, m } = contas(ex); return prever(ex.ref || 'sazonal', sr.y.slice(0, o), ex.h, { m }); };
 
@@ -37,8 +38,9 @@ export function desenhar(ex) {
     if (aberta) { vez = (vez + 1) % os.length; montar(); return; }
     const o = os[vez], real = sr.y.slice(o, o + ex.h); aberta = true; res = { eu: medir(real, v).mae, ref: medir(real, refDe(ex)(o)).mae };
     regua.querySelectorAll('input').forEach(i => { i.disabled = true; }); pintar(); bt.textContent = L('Tentar em outra data', 'Try another date');
-    limpar(fim).append(h('p', { class: 'dz-placar' }, h('span', {}, ROT.mao(), ' ', h('b', {}, fmt(res.eu, 1))), h('span', {}, ROT.ref(), ' ', h('b', {}, fmt(res.ref, 1)))), h('p', { class: 'small' }, L(`Erro médio, em ${tx(sr.un)}. Quanto menor, melhor.`, `Average error, in ${tx(sr.un)}. Lower is better.`)));
-    anunciar(L(`Cortina aberta. Seu erro médio: ${fmt(res.eu, 1)}. Palpite simples: ${fmt(res.ref, 1)}.`, `Curtain open. Your average error: ${fmt(res.eu, 1)}. Simple guess: ${fmt(res.ref, 1)}.`));
+    limpar(fim).append(h('p', { class: 'dz-placar' }, h('span', {}, ROT.mao(), ' ', h('b', {}, err(res.eu))), h('span', {}, ROT.ref(), ' ', h('b', {}, err(res.ref)))), h('p', { class: 'small' }, L(`Erro médio, em ${tx(sr.un)}. Quanto menor, melhor.`, `Average error, in ${tx(sr.un)}. Lower is better.`)));
+    ex.aoAbrir?.(res);
+    anunciar(L(`Cortina aberta. Seu erro médio: ${err(res.eu)}. Palpite simples: ${err(res.ref)}.`, `Curtain open. Your average error: ${err(res.eu)}. Simple guess: ${err(res.ref)}.`));
   }
   const bt = h('button', { type: 'button', class: 'btn tinta dz-abrir', onclick: () => { if (!travado) abrir(); } });
   montar();
@@ -46,7 +48,7 @@ export function desenhar(ex) {
     el: h('div', { class: 'dz' }, palco, h('p', { class: 'instrucao' }, L('Toque na parte do futuro para puxar a linha, ou use as réguas.', 'Tap the future side to pull the line, or use the sliders.')), regua, bt, fim), focar: () => regua.querySelector('input'),
     conferir() {
       if (!aberta) return { vazio: L('Desenhe a sua previsão e abra a cortina antes de verificar.', 'Draw your forecast and open the curtain before checking.') };
-      const ok = res.eu <= ex.max; return { ok, quase: res.eu <= ex.max * 1.5, detalhe: `erro ${res.eu.toFixed(1)}`, msg: ok ? null : L(`Seu erro médio foi ${fmt(res.eu, 1)}; o pedido é até ${fmt(ex.max)}. Toque em “Tentar em outra data”: esta você já viu.`, `Your average error was ${fmt(res.eu, 1)}; the goal is ${fmt(ex.max)} or less. Tap “Try another date”: you've already seen this one.`) };
+      const ok = res.eu <= ex.max; return { ok, quase: res.eu <= ex.max * 1.5, detalhe: `erro ${res.eu.toFixed(1)}`, msg: ok ? null : L(`Seu erro médio foi ${err(res.eu)}; o pedido é até ${fmt(ex.max)}. Toque em “Tentar em outra data”: esta você já viu.`, `Your average error was ${err(res.eu)}; the goal is ${fmt(ex.max)} or less. Tap “Try another date”: you've already seen this one.`) };
     },
     travar() { travado = true; bt.disabled = true; },
   };
@@ -63,15 +65,15 @@ export function cortina(ex) {
     limpar(palco).append(linhas(g, { nomes }));
     const ate = aberta ? vez : vez - 1, vis = P.slice(0, ate + 1);
     limpar(cad).append(vis.length ? h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Erro em cada data', 'Error at each date') }, h('table', { class: 'tab-papel ct-tab' }, h('caption', {}, L('Erro médio em cada data de corte', 'Average error at each cut date')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, L('Cortina em', 'Curtain at')), ex.metodos.map(k => h('th', { scope: 'col', class: 'num' }, tx(k.nome))))),
-      h('tbody', {}, vis.map(x => { const mn = Math.min(...x.es.map(e => e.mae)); return h('tr', {}, h('th', { scope: 'row' }, dataDe(sr, x.o)), x.es.map(e => h('td', { class: `num${e.mae === mn ? ' menor' : ''}` }, fmt(e.mae, 1), e.mae === mn ? h('span', { class: 'visualmente-oculto' }, L(' (menor)', ' (lowest)')) : null))); }),
-        vis.length === P.length ? h('tr', { class: 'ultima' }, h('th', { scope: 'row' }, L('Média', 'Average')), ex.metodos.map((_, i) => h('td', { class: 'num' }, fmt(media(i), 1)))) : null))) : null);
+      h('tbody', {}, vis.map(x => { const mn = Math.min(...x.es.map(e => e.mae)); return h('tr', {}, h('th', { scope: 'row' }, dataDe(sr, x.o)), x.es.map(e => h('td', { class: `num${e.mae === mn ? ' menor' : ''}` }, err(e.mae), e.mae === mn ? h('span', { class: 'visualmente-oculto' }, L(' (menor)', ' (lowest)')) : null))); }),
+        vis.length === P.length ? h('tr', { class: 'ultima' }, h('th', { scope: 'row' }, L('Média', 'Average')), ex.metodos.map((_, i) => h('td', { class: 'num' }, err(media(i))))) : null))) : null);
     bt.textContent = vez < 0 || !aberta ? L('Abrir a cortina', 'Open the curtain') : vez < P.length - 1 ? L('Ir para a próxima data', 'Go to the next date') : L('Todas as datas abertas', 'All dates opened');
     bt.disabled = travado || vez === P.length - 1 && aberta; if (bt.disabled) escolha.hidden = false;
   }
   const media = i => P.reduce((a, l) => a + l.es[i].mae, 0) / P.length;
   const bt = h('button', { type: 'button', class: 'btn tinta ct-abrir', onclick: () => {
     if (travado) return; if (vez < 0) { vez = 0; aberta = true; } else if (aberta) { vez++; aberta = false; } else aberta = true;
-    pintar(); if (aberta) anunciar(`${dataDe(sr, P[vez].o)}. ${ex.metodos.map((k, i) => `${tx(k.nome)}: ${fmt(P[vez].es[i].mae, 1)}`).join('; ')}`);
+    pintar(); if (aberta) anunciar(`${dataDe(sr, P[vez].o)}. ${ex.metodos.map((k, i) => `${tx(k.nome)}: ${err(P[vez].es[i].mae)}`).join('; ')}`);
   } });
   pintar();
   return {

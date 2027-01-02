@@ -138,7 +138,6 @@ async function entrou(ses) {
   carregadoPara = ses.user.id;
   U = ses.user; situacao = 'dentro';
   limparEndereco();
-  E.separarDoCollie();
   await enviar();
   aoMudar(); irParaPedida();
 }
@@ -149,7 +148,6 @@ async function ler() {
   const { data, error } = await sb.from(TABELA).select('dados').eq('user_id', quem).maybeSingle();
   if (error || U?.id !== quem) return false;
   E.juntarProgresso(data?.dados, quem);
-  E.separarDoCollie();
   return true;
 }
 

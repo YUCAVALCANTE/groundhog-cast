@@ -1,4 +1,4 @@
-// Groundhog.cast: o Groundhog vivo. O mesmo desenho a tinta em quatro expressões (normal, piscando, feliz, preocupado), empilhadas; o CSS troca uma
+// Groundhog.cast: o Groundhog vivo. O mesmo recorte de papel em quatro expressões (normal, piscando, feliz, preocupado), empilhadas; o CSS troca uma
 // pela outra e faz a respiração. Com "reduzir movimento" só troca a expressão. Ao lado (ou embaixo, no celular), o balão com a fala.
 import { h, bicho, nomeQuem, BICHOS } from './ui.js';
 

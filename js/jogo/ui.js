@@ -64,9 +64,9 @@ export function ricoBlocos(o, attrs = {}) {
 
 const QUEM = { groundhog: 'quemGroundhog', raposa: 'quemRaposa', alce: 'quemAlce' };
 export const nomeQuem = q => t(QUEM[q] || 'quemGroundhog');
-export const BICHOS = { groundhog: [480, 460], raposa: [340, 440], alce: [380, 400] };
+export const BICHOS = { groundhog: [440, 480], raposa: [360, 480], alce: [460, 480] };
 export const bicho = (q, classe = '') => h('img', { class: `bicho ${classe}`, src: `img/${q}.webp`, alt: '', width: BICHOS[q][0], height: BICHOS[q][1] });
-// Fala de um personagem: o retrato num círculo de tinta rala e a fala escrita ao lado
+// Fala de um personagem: o retrato recortado e a fala num papel dobrado ao lado
 export function fala(quem, ...conteudo) {
   const q = QUEM[quem] ? quem : 'groundhog';
   return h('div', { class: `fala fala-${q}` }, h('img', { class: 'fala-ret', src: `img/retrato-${q}.webp`, alt: '', width: 200, height: 200 }), h('div', { class: 'fala-papel' }, h('p', { class: 'fala-quem' }, nomeQuem(q)), ...conteudo));

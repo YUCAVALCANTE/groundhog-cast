@@ -7,6 +7,7 @@ const MES = () => L('jan fev mar abr mai jun jul ago set out nov dez', 'Jan Feb 
 const SEM = () => L('dom seg ter qua qui sex sáb', 'Sun Mon Tue Wed Thu Fri Sat').split(' ');
 // a data de cada ponto, a partir do começo da série e da frequência dela
 export function dataDe(sr, i, curta) {
+  if (sr.rot) return sr.rot[i] ?? `+${i - sr.rot.length + 1}`; // série da pessoa: o rótulo que veio no arquivo
   if (!sr.ini) return String(i + 1);
   if (sr.freq === 'A') return String(Number(sr.ini) + i);
   const [a, m, d] = sr.ini.split('-').map(Number);

@@ -31,7 +31,7 @@ export function telaCertificado(C, raiz) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('h1', { tabindex: '-1' }, titulo),
       bloqueado(L('Falta o projeto final', 'Only the final project left')),
-      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, o Groundhog confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Groundhog checks it and signs it.`)),
+      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, a Groundhog confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Groundhog checks it and signs it.`)),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn tinta', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
     return;
   }
@@ -110,9 +110,9 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
       L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Groundhog.cast · Previsão de séries temporais, com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
         `completed all ${total} missions across the ${C.mundos.length} worlds of Groundhog.cast · Time series forecasting, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
-    h('p', { class: 'cert-temas' }, L('Vetores e embeddings · distância euclidiana, produto interno e cosseno · busca exata · distâncias em muitas dimensões · dimensão intrínseca · projeção e PCA · desigualdade triangular e pivôs · índices IVF e HNSW · quantização · filtros e manutenção · pgvector · recall e experimento reproduzível', 'Vectors and embeddings · Euclidean distance, inner product and cosine · exact search · distances in many dimensions · intrinsic dimension · projection and PCA · triangle inequality and pivots · IVF and HNSW indexes · quantisation · filters and upkeep · pgvector · recall and reproducible experiments')),
+    h('p', { class: 'cert-temas' }, L('Séries temporais · decomposição e STL · previsão ingênua sazonal · origem móvel e vazamento · MAE, RMSE, MAPE, MASE e custo · suavização exponencial, Holt e Holt-Winters · ACF e diferenciação · ARIMA, SARIMA e SARIMAX · Prophet · LightGBM com defasagens · Croston · previsão conformal e quantis · anomalia e mudança de regime · hierarquia e entrega', 'Time series · decomposition and STL · seasonal naive forecast · rolling origin and leakage · MAE, RMSE, MAPE, MASE and cost · exponential smoothing, Holt and Holt-Winters · ACF and differencing · ARIMA, SARIMA and SARIMAX · Prophet · LightGBM with lags · Croston · conformal prediction and quantiles · anomalies and regime change · hierarchy and delivery')),
     carga, h('p', { class: 'cert-data' }, dataLonga(quando)), validacao,
-    h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-groundhog-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Groundhog'), h('small', {}, L('marmota e pintor de bandos', 'groundhog and painter of flocks'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
+    h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-groundhog-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Groundhog'), h('small', {}, L('marmota e autora do almanaque', 'groundhog and almanac author'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
 
   pintarNome();
   if (st.certificado?.codigo) mostrarCodigo(st.certificado);

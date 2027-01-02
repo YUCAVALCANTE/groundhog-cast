@@ -18,8 +18,8 @@ import { bancada } from './bancada.js';
 const nomeGrupo = c => tx(c.nome).replace(/^(.+?)\s*\((.+)\)\s*$/, '$1: $2');
 const curtoGrupo = c => tx(c.nome).replace(/\s*[(:].*$/, '');
 
-let serie = 0;
-const novoId = p => `${p}-${++serie}`;
+let contador = 0;
+const novoId = p => `${p}-${++contador}`;
 
 // ---------- contextos ----------
 export function contexto(c) {
@@ -27,8 +27,16 @@ export function contexto(c) {
   if (c.tipo === 'saida') return quadroSaida(c.texto, c.titulo);
   if (c.tipo === 'tabela') return tabela(c.colunas, c.linhas, c.legenda);
   if (c.tipo === 'grafico') { const sr = c.serie ? serie(c.serie) : c.dados, y = c.ate ? sr.y.slice(0, c.ate) : sr.y, k = Math.max(0, y.length - (c.ultimos || y.length)); return linhas({ s: { ...sr, ini: sr.ini }, o: y.length, hist: y.slice(k), ...(c.extra || {}) }, { titulo: c.titulo, nomes: c.nomes && Object.fromEntries(Object.entries(c.nomes).map(([a, b]) => [a, tx(b)])), marcas: (c.marcas || []).map(m => ({ ...m, i: m.i - k })) }); }
+  if (c.tipo === 'caderno') return caderno(c);
   if (c.tipo === 'nota') return h('div', { class: 'nota-papel' }, c.titulo ? h('p', { class: 'nota-tit' }, tx(c.titulo)) : null, rico(c.texto));
   return null;
+}
+
+// caderno do Google Colab: um complemento fora do jogo, com os limites ditos antes do clique
+function caderno(c) {
+  return h('aside', { class: 'nota-papel colab' }, h('p', { class: 'nota-tit' }, tx(c.titulo)), rico(c.texto),
+    h('p', { class: 'small' }, L('Opcional. Abre no Google Colab, um serviço gratuito de outra empresa, que pede conta Google, tem limite de uso e apaga a sessão. Salve uma cópia no seu Drive.', 'Optional. It opens in Google Colab, another company\'s free service, which asks for a Google account, has usage limits and wipes the session. Save a copy to your Drive.')),
+    h('p', { class: 'acoes' }, h('a', { class: 'btn vazado mini', href: `https://colab.research.google.com/github/YUCAVALCANTE/groundhog-cast/blob/main/cadernos/${c.arquivo}`, target: '_blank', rel: 'noopener' }, L('Abrir no Google Colab', 'Open in Google Colab')), h('a', { class: 'btn vazado mini', href: `cadernos/${c.arquivo}`, download: c.arquivo }, L('Baixar o caderno', 'Download the notebook'))));
 }
 
 function tabela(colunas, linhas, legenda, marcar) {

@@ -6,8 +6,8 @@
   "start_url": "/groundhog-cast/",
   "scope": "/groundhog-cast/",
   "display": "standalone",
-  "background_color": "#efe9da",
-  "theme_color": "#efe9da",
+  "background_color": "#eef1ec",
+  "theme_color": "#eef1ec",
   "icons": [
     {
       "src": "img/icone-192.png",

@@ -1,10 +1,6 @@
 // Groundhog.cast: progresso e ajustes no localStorage, com versão. Junta o progresso local com o da conta.
 const CHAVE = 'groundhog-cast:v1';
 const VERSAO = 1;
-// Cópia do progresso como estava antes de separarDoCollie(), só neste aparelho.
-const COPIA = 'groundhog-cast:antes-da-correcao';
-// Publicação do jogo: nada feito antes disto pode ser do Groundhog.
-const ESTREIA = Date.UTC(2026, 11, 29, 16, 50);
 
 const novo = () => ({
   v: VERSAO,
@@ -124,7 +120,6 @@ export function juntarProgresso(nuvem, dono) {
 const lugarDe = dono => `${CHAVE}:guardado:${dono}`;
 function trocarDeDono() {
   try { localStorage.setItem(lugarDe(E.dono), JSON.stringify(progresso())); } catch { /* sem espaço */ }
-  try { localStorage.removeItem(COPIA); } catch { /* sem armazenamento */ }
   E = { ...novo(), ajustes: { ...E.ajustes, nome: '' }, limpo: Math.max(Date.now(), (E.limpo || 0) + 1) };
 }
 function retomarGuardado(dono) {
@@ -153,54 +148,11 @@ function juntarPasso(l, m) {
   return false;
 }
 
-// Correção de 29/12/2026. Nas primeiras horas no ar, quem entrava com conta usava a tabela do Collie.dev, e as missões
-// dos dois jogos têm os mesmos ids: as do Collie apareciam como feitas aqui. Roda uma vez por aparelho, só com conta,
-// e tira o que é anterior à estreia do Groundhog (portanto, do Collie). O que veio depois fica.
-export function separarDoCollie() {
-  if (E.separado) return;
-  E.separado = true;
-  const depois = r => !!r && r.em >= ESTREIA;
-  const antes = JSON.stringify(E);
-  let todas = 0, ficaram = 0, mudou = false;
-  for (const [id, m] of Object.entries(E.missoes)) {
-    const etapas = Object.entries(m.etapas || {}), boas = etapas.filter(([, r]) => depois(r));
-    todas += etapas.length; ficaram += boas.length;
-    const velha = etapas.length > boas.length || (m.transf && !depois(m.transf)) || (m.concluidaEm && m.concluidaEm < ESTREIA);
-    if (!velha) continue;
-    mudou = true;
-    // Jogada aqui e só depois juntada com a do Collie: as etapas são todas daqui, só a data de conclusão veio de lá.
-    const daqui = m.concluida && boas.length > 0 && boas.length === etapas.length;
-    if (!boas.length && !(m.concluidaEm >= ESTREIA)) {
-      if (m.pulada) E.missoes[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [], pulada: true };
-      else delete E.missoes[id];
-      continue;
-    }
-    m.etapas = Object.fromEntries(boas);
-    if (!depois(m.transf)) m.transf = null;
-    if (!(m.concluidaEm >= ESTREIA)) {
-      m.concluida = daqui;
-      if (daqui) m.concluidaEm = Math.max(...boas.map(([, r]) => r.em)); else delete m.concluidaEm;
-    }
-  }
-  // O certificado emitido por aqui naquelas horas saiu com o código do Collie.
-  if (E.certificado?.codigo && !E.certificado.codigo.startsWith('CF-GRH-')) { delete E.certificado; mudou = true; }
-  if (mudou) {
-    const dia = Math.floor(ESTREIA / 86400000) - 1; // folga de um dia por causa do fuso
-    E.dias = E.dias.filter(d => d >= dia);
-    E.revisoes = (E.revisoes || []).filter(d => d >= dia);
-    for (const [k, r] of Object.entries(E.revisao)) if (r.t < dia) delete E.revisao[k];
-    E.xp = todas ? Math.round((E.xp || 0) * ficaram / todas) : 0; // proporcional às etapas que ficaram
-    try { localStorage.setItem(COPIA, antes); } catch { /* sem espaço: segue sem a cópia */ }
-  }
-  salvar();
-}
-
 // Esvazia o aparelho. Com dono (quem está na conta), marca também a conta, e o vazio vale por cima do que está lá.
 export function limparProgresso(dono) {
   const aj = E.ajustes, agora = Math.max(Date.now(), (E.limpo || 0) + 1);
   E = { ...novo(), ajustes: aj, limpo: agora };
   if (dono) { E.zero = agora; E.dono = dono; }
-  try { localStorage.removeItem(COPIA); } catch { /* sem armazenamento */ }
   salvar();
 }
 

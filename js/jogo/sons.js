@@ -1,4 +1,4 @@
-// Groundhog.cast: os sons do jogo, calculados na hora com Web Audio, sem nenhum arquivo. Muitas notas que voam juntas ou se espalham.
+// Groundhog.cast: os sons do jogo, calculados na hora com Web Audio, sem nenhum arquivo. Papel que dobra e levanta, sino de torre e o assobio da marmota.
 // Dois controles nos ajustes: os sons do jogo e a voz do bicho. Nada toca antes do primeiro toque da pessoa.
 let ligado = true, voz = true, a = null, ultimo = 0;
 export const somLigado = () => ligado;
@@ -22,13 +22,18 @@ const mesa = (a, saida) => {
   };
   return { tom, sopro, a, saida };
 };
-const VOLUME = {certo: 0.52, erro: 0.49, pagina: 0.72, fim: 0.27, bicho: 0.37};
+const VOLUME = { certo: .5, erro: .5, pagina: .6, fim: .36, bicho: .34 };
+// a folha levanta (ruído que sobe) e a dobra estala
+const dobra = ({ sopro }, t, v = 1) => { sopro(t, .16, .34 * v, 900, { ate: 3800, q: .8, ataque: .06 }); sopro(t + .15, .025, .9 * v, 2300, { q: 1.4, ataque: .001 }); sopro(t + .185, .05, .3 * v, 700, { q: .7, ataque: .002 }); };
+// sino pequeno: a nota e os parciais desafinados que fazem soar metal
+const sino = ({ tom }, f, t, d, v) => [[1, 1], [2.01, .42], [2.76, .25], [5.4, .09]].forEach(([k, g]) => tom(f * k, t, d / Math.sqrt(k), v * g, 'sine', { ataque: .003 }));
 const SONS = {
-  pagina: ({ sopro }, t) => { vezes(12, i => sopro(t + i * .02, .03, .4 * Math.sin(Math.PI * (i + 1) / 13), 1100 + (i * 331) % 900, { q: 1 })); return .28; },
-  certo: ({ tom }, t) => { vezes(12, i => tom(880 * 2 ** (((i * 7) % 24 - 12) / 12), t + i * .012, .75, .06, 'sine', { meio: 880 * (1 + (i % 3 - 1) * .004), ate: 880, ataque: .02 })); tom(1319, t + .32, .6, .14); return 1; },
-  erro: ({ tom }, t) => { vezes(12, i => tom(587, t + i * .008, .6, .08, 'sine', { ate: 587 * 2 ** (((i * 7) % 24 - 14) / 12), ataque: .015 })); return .65; },
-  fim: ({ tom }, t) => { vezes(28, i => tom(500 + (i * 397) % 1900, t + i * .03, .5, .07, 'sine', { ate: [587, 740, 880, 1175][i % 4], ataque: .02 })); [587, 740, 880, 1175, 1760].forEach(f => tom(f, t + .95, 1.3, .13, 'sine', { ataque: .08 })); return 2.3; },
-  bicho: ({ tom, sopro }, t) => { tom(2600, t, .5, .3, 'sine', { meio: 4200, ate: 1700, ataque: .05 }); vezes(11, i => { sopro(t + .58 + i * .034, .01, .6, 3600, { q: 2, ataque: .001 }); }); vezes(5, i => tom(3300 + (i % 2) * 1200, t + 1.02 + i * .07, .05, .28, 'triangle', { ate: 2400 })); tom(1900, t + 1.42, .22, .28, 'sine', { ate: 3400, ataque: .02 }); return 1.7; } 
+  pagina: (m, t) => { dobra(m, t); return .3; },
+  certo: (m, t) => { dobra(m, t, .7); sino(m, 784, t + .17, .7, .2); sino(m, 1047, t + .3, 1, .22); return 1.3; },
+  erro: (m, t) => { m.sopro(t, .2, .34, 2600, { ate: 500, q: .8, ataque: .02 }); m.tom(294, t + .14, .3, .26, 'triangle', { ate: 262 }); m.tom(220, t + .34, .42, .26, 'triangle', { ate: 196 }); return .8; },
+  fim: (m, t) => { [0, .2, .4, .6].forEach((d, i) => dobra(m, t + d, .5 + i * .14)); [523, 659, 784, 1047, 784, 1047].forEach((f, i) => sino(m, f, t + .8 + [0, .17, .34, .51, .85, 1.02][i], i > 4 ? 1.9 : .8, .2)); return 3.1; },
+  // o assobio agudo de alerta, que lhe dá o apelido de whistle-pig, e os dentes batendo
+  bicho: ({ tom, sopro }, t) => { tom(2500, t, .24, .42, 'sine', { meio: 3500, ate: 3100, ataque: .012 }); tom(5000, t + .01, .18, .07, 'sine', { meio: 7000, ate: 6200, ataque: .012 }); vezes(6, i => tom(2950 - i * 130, t + .32 + i * .075, .055, .26 - i * .025, 'sine', { ate: 2500 - i * 130, ataque: .006 })); vezes(7, i => { sopro(t + .92 + i * .062, .016, .75, 1900 + (i % 2) * 500, { q: 3, ataque: .001 }); tom(430, t + .92 + i * .062, .02, .12, 'square'); }); return 1.5; },
 };
 function tocar(nome) {
   if (document.hidden || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
