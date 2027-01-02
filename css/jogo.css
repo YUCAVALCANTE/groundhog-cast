@@ -211,7 +211,7 @@ input[type=range] { appearance: none; height: 44px; background: none; cursor: po
 /* número da missão: um pedaço de papel recortado, cada um com o seu jeito */
 .cap-n { width: 54px; height: 50px; border: 12px solid #0000; border-image: url(../img/cx-forte.webp) 40 fill / 15px; border-radius: 0; rotate: -3deg; } li:nth-child(even) > .cap-n { rotate: 2.5deg; } .concluida .cap-n { border-image: none; padding: 0; background: url(../img/etiqueta.webp) 0 0 / 100% 100% no-repeat border-box; color: var(--clara); } .travada .cap-n { border-image-source: url(../img/cx-pontos.webp); border-style: solid; }
 .volta-casa b { text-wrap: balance; }
-.mes-curto { display: none; } @media (max-width: 560px) { .mes-curto { display: inline; white-space: nowrap; } .mes-longo { display: none; } }
+.mes-curto { display: none; } @media (max-width: 760px) { .mes-curto { display: inline; white-space: nowrap; } .mes-longo { display: none; } }
 .of-tab.em-blocos tr { grid-template-columns: 1fr 1fr; align-items: end; } .of-tab.em-blocos tr.ultima { background: var(--sombra); padding-inline: .4rem; } .of-tab.em-blocos .ultima > * { background: none; } .of-lido td:first-child { white-space: nowrap; }
 .concluida .cap-n { border-color: #0000; width: 62px; height: 46px; padding-right: 6px; } @media (min-width: 721px) { .sumario .cap-n { margin-inline: 4px; } .sumario li:not(.concluida) > .cap-n { margin-inline: 8px; } }
 @media (max-width: 430px) { .ed-simbolos { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); } .simb { min-width: 0; } .simb:has(.visualmente-oculto) { grid-column: 1 / -1; } } @media (max-width: 350px) { .ed-simbolos { grid-template-columns: repeat(3, 1fr); } }
