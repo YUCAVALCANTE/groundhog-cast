@@ -9,7 +9,7 @@ const resolvidas = (C, st, tipo) => C.ordem.reduce((n, id) => { const m = st.mis
   return n + d.etapas.filter((e, i) => e.tipo === tipo && m.etapas?.[i] && !m.etapas[i].demo).length + (d.transf.tipo === tipo && m.transf && !m.transf.demo ? 1 : 0); }, 0);
 const doAto = (n, nome) => ({
   id: `ato-${n}`, nome,
-  desc: { pt: `Concluir todas as missões da parte ${n}.`, en: `Complete every mission in part ${n}.` },
+  desc: { pt: `Concluir todas as missões da parte\u00a0${n}.`, en: `Complete every mission in part\u00a0${n}.` },
   medir: (C, st) => { const ids = C.mundos.filter(m => m.ato === n).flatMap(m => m.missoes); return [feitas(st, ids), ids.length]; },
 });
 export const CONQUISTAS = [

@@ -99,7 +99,7 @@ function telaInicio() {
   const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
     h('div', { class: 'entrada-tx' },
       h('h1', { id: 'titulo', tabindex: '-1' }, h('img', { src: 'img/logo.webp', alt: 'Groundhog.cast', width: 1100, height: 260, fetchpriority: 'high' })),
-      h('p', { class: 'slogan' }, t('slogan')), h('p', { class: 'lead' }, t('lead')),
+      h('p', { class: 'slogan' }, t('slogan')), h('p', { class: 'lead' }, t('lead').split(/(Holt-Winters)/).map((x, i) => i % 2 ? h('span', { class: 'junto' }, x) : x)),
       prox && !novo ? h('p', { class: 'proxima' }, t('proximaMissao'), ' ', h('b', {}, tx(C.missoes[prox].titulo))) : null,
       h('p', { class: 'acoes' }, h('a', { class: 'btn tinta grande', href: destino[0] }, destino[1])),
       novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei')), '. ', t('entrada'), ' ', h('a', { href: '/coral-py/' }, 'Coral.py'), '.') : null),
