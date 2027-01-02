@@ -25,7 +25,7 @@ const novoId = p => `${p}-${++contador}`;
 export function contexto(c) {
   if (c.tipo === 'codigo') return quadroCodigo(c);
   if (c.tipo === 'saida') return quadroSaida(c.texto, c.titulo);
-  if (c.tipo === 'tabela') return tabela(c.colunas, c.linhas, c.legenda);
+  if (c.tipo === 'tabela') return tabela(c.colunas, c.linhas, c.legenda, null, c.casas);
   if (c.tipo === 'grafico') { const sr = c.serie ? serie(c.serie) : c.dados, y = c.ate ? sr.y.slice(0, c.ate) : sr.y, k = Math.max(0, y.length - (c.ultimos || y.length)); return linhas({ s: { ...sr, ini: sr.ini }, o: y.length, hist: y.slice(k), ...(c.extra || {}) }, { titulo: c.titulo, nomes: c.nomes && Object.fromEntries(Object.entries(c.nomes).map(([a, b]) => [a, tx(b)])), marcas: (c.marcas || []).map(m => ({ ...m, i: m.i - k })) }); }
   if (c.tipo === 'caderno') return caderno(c);
   if (c.tipo === 'nota') return h('div', { class: 'nota-papel' }, c.titulo ? h('p', { class: 'nota-tit' }, tx(c.titulo)) : null, rico(c.texto));
@@ -39,15 +39,15 @@ function caderno(c) {
     h('p', { class: 'acoes' }, h('a', { class: 'btn vazado mini', href: `https://colab.research.google.com/github/YUCAVALCANTE/groundhog-cast/blob/main/cadernos/${c.arquivo}`, target: '_blank', rel: 'noopener' }, L('Abrir no Google Colab', 'Open in Google Colab')), h('a', { class: 'btn vazado mini', href: `cadernos/${c.arquivo}`, download: c.arquivo }, L('Baixar o caderno', 'Download the notebook'))));
 }
 
-function tabela(colunas, linhas, legenda, marcar) {
+function tabela(colunas, linhas, legenda, marcar, casas) {
   return h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': tx(legenda) || L('Tabela', 'Table') },
     h('table', { class: 'tab-papel' },
       legenda ? h('caption', {}, tx(legenda)) : null,
-      h('thead', {}, h('tr', {}, colunas.map(c => h('th', { scope: 'col' }, tx(c))))),
+      h('thead', {}, h('tr', {}, colunas.map((c, i) => h('th', { scope: 'col', class: typeof linhas[0]?.[i] === 'number' ? 'num' : null }, tx(c))))),
       h('tbody', {}, linhas.map((l, i) => {
         const tr = h('tr', {}, l.map(v => v === '' || v == null
           ? h('td', { class: 'vazio' }, h('span', { 'aria-hidden': 'true' }, '—'), h('span', { class: 'visualmente-oculto' }, L('vazio', 'empty')))
-          : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? numeroBR(v) : tx(v))));
+          : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? numeroBR(casas ? v.toFixed(casas) : v) : tx(v))));
         if (marcar) marcar(tr, i);
         return tr;
       }))));

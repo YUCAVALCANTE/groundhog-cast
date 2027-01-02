@@ -128,17 +128,21 @@ ok(await p.locator('.foco-corpo .fichas label').count() >= 3, 'revisão mostra u
 const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', isMobile: true, hasTouch: true });
 const q = await ctx2.newPage(); p.setDefaultTimeout(6000);
 q.on('pageerror', e => erros.push(e.message));
-await q.goto(`${BASE}#/diagnostico/2`);
-const ato2 = C.mundos.filter(m => m.ato === 2);
-const fila = [0, 1, 2, 3].map(k => ato2[k % ato2.length].missoes[k < ato2.length ? k % 2 : 2]); ok(new Set(fila).size === 4, 'as quatro perguntas do teste são diferentes');
-for (const id of fila) {
-  const ex = C.missoes[id].revisao[0];
-  await q.locator('.foco-corpo .fichas label').nth(ex.opcoes.findIndex(o => o.certa)).click();
-  await q.locator('.piso-botoes .btn').click();
+for (const ato of [2, 1]) {
+  await q.goto(`${BASE}#/diagnostico/${ato}`);
+  const mundos = C.mundos.filter(m => m.ato === ato);
+  const fila = [0, 1, 2, 3].map(k => mundos[k % mundos.length].missoes[k < mundos.length ? k % 2 : 2]); ok(new Set(fila).size === 4, `parte ${ato}: as quatro perguntas do teste são diferentes`);
+  for (const id of fila) {
+    const ex = C.missoes[id].revisao[0];
+    await q.locator('.foco-corpo .fichas label').nth(ex.opcoes.findIndex(o => o.certa)).click();
+    await q.locator('.piso-botoes .btn').click();
+  }
+  await q.locator('.piso-botoes a[href="#/"]').waitFor();
 }
 await q.goto(BASE);
 await q.locator('.entrada h1').waitFor();
 ok(await q.locator('.mapa a[href="#/mundo/4"]').count() === 1, 'diagnóstico liberou o ato 2');
+ok(await q.evaluate(() => [...document.querySelectorAll('.entrada a.btn')].some(a => a.getAttribute('href') === '#/missao/m07a')), 'com as partes 1 e 2 puladas, o botão da abertura leva à primeira missão nova');
 ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'celular sem rolagem lateral');
 
 // inglês

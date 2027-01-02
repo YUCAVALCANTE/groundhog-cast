@@ -21,7 +21,7 @@ const varal = (itens, titulo) => h('div', { class: 'quadro q-varal' }, h('p', { 
 // ---------- caçar no código ----------
 export function cacar(ex) {
   const n = ++serie, caixas = {}, arq = tx(ex.arquivo), certo = new Set(ex.alvos);
-  const lista = h('div', { class: 'df df-cacar', role: 'group', 'aria-label': L(`Linhas de ${arq}: marque`, `Lines of ${arq}: mark`) }, ex.linhas.map((o, i) => {
+  const lista = h('div', { class: 'df df-cacar', role: ex.alvos.length === 1 ? 'radiogroup' : 'group', 'aria-label': L(`Linhas de ${arq}: marque`, `Lines of ${arq}: mark`) }, ex.linhas.map((o, i) => {
     const l = tx(o), corpo = h('code', {}, colorir(l || ' ', LING(arq)));
     if (!l.trim()) return h('div', { class: 'df-l' }, h('span', { class: 'df-c' }), corpo);
     const id = `dl${n}-${i}`, c = h('input', { type: ex.alvos.length === 1 ? 'radio' : 'checkbox', name: `dl${n}`, id, onchange: () => lista.querySelectorAll('.certa,.errada').forEach(x => x.classList.remove('certa', 'errada')) }); caixas[i] = c;
@@ -36,7 +36,7 @@ export function cacar(ex) {
       m.forEach(i => caixas[i].closest('.df-l').classList.add(certo.has(i) ? 'certa' : 'errada'));
       if (!sobra.length && !falta.length) return { ok: true, detalhe: 'linhas' };
       return { ok: false, quase: sobra.length + falta.length === 1, porque: sobra.length ? ex.porques?.[sobra[0]] : null, detalhe: `sobra ${sobra.length} falta ${falta.length}`,
-        msg: [sobra.length ? L(`${sobra.length === 1 ? 'Uma linha marcada não é' : `${sobra.length} linhas marcadas não são`} o que se procura (com ✕).`, `${sobra.length === 1 ? 'One marked line isn\'t' : `${sobra.length} marked lines aren't`} what you're after (with ✕).`) : '', falta.length ? L(`Falta marcar ${falta.length}.`, `${falta.length} still to mark.`) : ''].join(' ').trim() };
+        msg: [sobra.length ? L(`${sobra.length === 1 ? 'Uma linha marcada não é' : `${sobra.length} linhas marcadas não são`} o que se procura (com ✕).`, `${sobra.length === 1 ? 'One marked line isn\'t' : `${sobra.length} marked lines aren't`} what you're after (with ✕).`) : '', falta.length && ex.alvos.length === 1 ? L('Escolha outra linha.', 'Pick another line.') : falta.length ? L(`Falta marcar ${falta.length}.`, `${falta.length} still to mark.`) : ''].join(' ').trim() };
     },
     travar() { Object.values(caixas).forEach(c => { c.disabled = true; }); },
   };

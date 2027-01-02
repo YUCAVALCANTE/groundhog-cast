@@ -18,7 +18,7 @@ export function desenhar(ex) {
   const visto = sr.y.slice(0, os[os.length - 1]), topo = Math.ceil(Math.max(...visto) * 1.15 / 10) * 10, base = Math.max(0, Math.floor(Math.min(...visto) * .8 / 10) * 10);
   function pintar() {
     const o = os[vez], g = { s: sr, o, hist: sr.y.slice(Math.max(0, o - (ex.hist || 21)), o), h: ex.h, mao: v, ...(aberta ? { real: sr.y.slice(o, o + ex.h), ref: refDe(ex)(o) } : {}) };
-    const f = linhas({ ...g, real: g.real || [], ref: g.ref || [], abrindo: aberta && !vista }, { semTabela: !aberta });
+    const f = linhas({ ...g, real: g.real || [], ref: g.ref || [], abrindo: aberta && !vista, desenhando: !aberta }, { semTabela: !aberta });
     vista = aberta; limpar(palco).append(f);
     if (!aberta && !travado) arrastar(f);
   }

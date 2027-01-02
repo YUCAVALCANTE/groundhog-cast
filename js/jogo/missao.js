@@ -17,7 +17,7 @@ const FALAS = {
   ok: () => [
     L('Isso. E você sabe dizer por quê, que é a parte que conta.', 'That\'s it. And you can say why, which is the part that counts.'),
     L('Boa! Essa página ficou de pé.', 'Nice! That page is standing.'),
-    L('Vale para qualquer série, não só para esta.', 'It holds for any series, not just this one.'),
+    L('Guarde o raciocínio: ele serve para outras séries.', 'Keep the reasoning: it works on other series too.'),
     L('Acertou mais que eu em fevereiro.', 'You did better than I do in February.'),
     L('Vou sublinhar essa no caderno.', 'I\'m underlining that one in the notebook.'),
     L('Viu? Nem precisou olhar a própria sombra.', 'See? You didn\'t even need to look at your shadow.'),
@@ -30,7 +30,7 @@ const FALAS = {
   ],
   demo: () => [
     L('Agora você já viu o caminho. Na próxima, tente antes de abrir.', 'Now you\'ve seen the way. Next time, try before opening it.'),
-    L('Ler a solução também ensina. Ela volta na revisão, para você fazer sem ajuda.', 'Reading the solution teaches too. It comes back in review, for you to do unaided.'),
+    L('Ler a solução também ensina. Refaça a missão quando quiser, sem abrir.', 'Reading the solution teaches too. Replay the mission whenever you like, without opening it.'),
     L('Anotado, com ajuda. Eu também copiei muita coisa antes de entender.', 'Noted, with help. I copied a lot of things before I understood them too.'),
   ],
   nao: () => [
@@ -147,7 +147,7 @@ export function telaMissao(C, raiz, id) {
         retorno.className = 'retorno nao';
         const dar = pista === 0;
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')), certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
-          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, r.motivos?.length ? h('ul', { class: 'motivos' }, r.motivos.map(([a, b]) => h('li', {}, rico(a, 'b'), ' ', rico(b, 'span')))) : null, dar ? dica(0) : null);
+          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, r.motivos?.length ? h('ul', { class: 'motivos' }, r.motivos.map(([a, b]) => h('li', {}, rico(a, 'b'), rico(b, 'span')))) : null, dar ? dica(0) : null);
         if (dar) { pista = 1; bDica.textContent = rotDica(); }
         dizer(sortear('nao')); reagir('preocupa'); som.erro();
       }

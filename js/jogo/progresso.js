@@ -20,14 +20,15 @@ export const feitasNoMundo = mundo => mundo.missoes.filter(feita).length;
 export function proximaMissao(C) {
   const ult = E.estado().ultima;
   if (ult && C.missoes[ult] && !feita(ult) && (E.estado().missoes[ult]?.passo || 0) > 0) return ult;
-  return C.ordem.find(id => !feita(id) && liberada(C, id)) || null;
+  // quem passou no "Já sei um pouco" vai direto ao que é novo; as puladas ficam para depois
+  const abertas = C.ordem.filter(id => !feita(id) && liberada(C, id)); return abertas.find(id => !E.estado().missoes[id]?.pulada) || abertas[0] || null;
 }
 // Marca da missão: 1 com o raciocínio pronto, 2 sem ajuda nas etapas, 3 levou para um caso novo (sem ajuda)
 export function dominio(C, id) {
   const m = E.estado().missoes[id], mi = C.missoes[id];
   if (!m?.concluida) return 0;
   const etapas = mi.etapas.map((_, i) => m.etapas?.[i]);
-  if (etapas.some(e => !e || e.demo)) return 1;
+  if (etapas.some(e => e?.demo)) return 1;
   if (!m.transf || m.transf.demo || m.transf.pista > 0) return 2;
   return 3;
 }

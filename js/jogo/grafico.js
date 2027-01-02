@@ -80,7 +80,7 @@ export function linhas(g, { titulo, resumo, nomes, semTabela, marcas = [] } = {}
       g.faixa ? s('path', { d: `${d(g.faixa.map(f => f[1]), nh)}${g.faixa.map((f, i) => [f[0], i]).reverse().map(([v, i]) => `L${X(nh + i).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}Z`, class: 'gr-faixa' }) : null,
       s('path', { d: d(hist, 0), class: `l-real${esp < 2.4 ? ' fino' : ''}` }), esp > 7 ? hist.map((v, i) => v == null ? null : ponta('real', X(i), Y(v), esp < 11 ? 2 : 2.7)) : null,
       marcas.map(m => s('g', { class: 'gr-marca' }, s('line', { x1: X(m.i), x2: X(m.i), y1: y0, y2: y1 }), s('text', { x: X(m.i), y: y0 - 5, 'text-anchor': m.i > n * .7 ? 'end' : 'middle' }, tx(m.t)))),
-      h2 && g.o != null && !g.fechada && !g.abrindo ? panejamento(xc, xf, y0, y1, false, false, guarda) : null,
+      g.desenhando ? s('g', { class: 'gr-pano-leve' }, panejamento(xc, xf, y0, y1, true, false, guarda)) : h2 && g.o != null && !g.fechada && !g.abrindo ? panejamento(xc, xf, y0, y1, false, false, guarda) : null,
       liga('ref', g.ref), liga('real', g.real), liga('prev', g.prev), liga('mao', g.mao),
       h2 && g.o != null && (g.fechada || g.abrindo) ? panejamento(xc, xf, y0, y1, g.fechada, g.abrindo, guarda) : null,
       h2 && g.o != null ? s('text', { x: xf, y: 13, class: 'gr-fut-t', 'text-anchor': 'end' }, L('futuro', 'future')) : null));
