@@ -33,7 +33,7 @@ export function telaMissao(C, raiz, id) {
   const largo = () => matchMedia('(min-width: 1021px)').matches;
   ev('licao_inicio', { licao: id });
 
-  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: nn })} · ${nomeMundo(mundo.numero)} · ${extra || tx(mi.titulo)}${mi.desafio ? ` · ${t('desafioAto')}` : ''}`);
+  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: nn })}\u00a0· ${nomeMundo(mundo.numero)}\u00a0· ${extra || tx(mi.titulo)}${mi.desafio ? `\u00a0· ${t('desafioAto')}` : ''}`);
   const botao = (rot, cls, fn) => h('button', { type: 'button', class: `btn ${cls}`, onclick: fn }, rot);
   const focarTitulo = () => { F.corpo.querySelector('h1')?.focus({ preventScroll: true }); scrollTo({ top: 0 }); };
   const mostrar = el => el.scrollIntoView({ block: 'nearest', behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth' });

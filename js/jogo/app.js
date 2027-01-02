@@ -68,7 +68,7 @@ function abrirAjustes() {
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
     alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', L('Sons do jogo', 'Game sounds')), alternar('somBicho', L('Som do bicho', 'Animal sounds')),
     alternar('metricas', t('metricas'), t('metricasTx')), h('hr'), apagar);
-  dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); }); dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg);
   dlg.showModal();
 }
@@ -148,7 +148,7 @@ function telaMundo(n) {
   const pronto = feitasNoMundo(m) === m.missoes.length;
   limpar(raiz).append(h('div', { class: 'pagina larga' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'papel mundo' }, h('div', { class: 'mundo-topo' }, h('figure', { class: 'mundo-fig', 'aria-hidden': 'true' }, cena(m.numero, pronto ? 'pronto' : 'aberto'), bicho(C.missoes[m.missoes[m.missoes.length - 1]].quem)),
-      h('div', {}, h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(C.atos[m.ato - 1].nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`), h('h1', { tabindex: '-1' }, nomeMundo(m.numero)), h('p', { class: 'mundo-tema' }, tx(m.tema)), rico(m.missao, 'p', { class: 'lead' }))),
+      h('div', {}, h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })}\u00a0· ${tx(C.atos[m.ato - 1].nome)}\u00a0· ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`), h('h1', { tabindex: '-1' }, nomeMundo(m.numero)), h('p', { class: 'mundo-tema' }, tx(m.tema)), rico(m.missao, 'p', { class: 'lead' }))),
       h('ol', { class: 'sumario' }, m.missoes.map((id, i) => { const mi = C.missoes[id], sit = situacao(C, id), d = dominio(C, id), rot = t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar');
         return h('li', { class: sit }, h('span', { class: 'cap-n', 'aria-hidden': 'true' }, String(i + 1)), h('div', { class: 'cap-tx' }, h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null), h('p', { class: 'small' }, sit === 'travada' ? L('Abre depois da anterior', 'Opens after the previous one') : t(sit), d ? ` · ${t(`nivel${d}`)}` : '')),
           sit === 'travada' ? null : h('a', { class: `btn mini ${sit === 'concluida' ? 'vazado' : 'tinta'}`, href: `#/missao/${id}`, 'aria-label': `${rot}: ${tx(mi.titulo)}` }, rot)); })),
@@ -219,6 +219,10 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   await baixar();
+  // tabela mais larga que a folha: o › embaixo avisa que há mais para o lado
+  const vistas = new WeakSet(), ver = e => e.classList.toggle('tem-mais', e.scrollLeft + e.clientWidth < e.scrollWidth - 4), olho = new ResizeObserver(es => es.forEach(x => ver(x.target)));
+  new MutationObserver(() => document.querySelectorAll('.tab-rolagem').forEach(e => { if (vistas.has(e)) return; vistas.add(e); olho.observe(e); e.addEventListener('scroll', () => ver(e), { passive: true }); })).observe(document.body, { childList: true, subtree: true });
+  addEventListener('popstate', () => document.querySelectorAll('dialog[open]').forEach(d => d.close())); // o Voltar fecha a janela aberta, mesmo quando a tela de baixo é a mesma
   addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); rota(); });
   iniciarMetricas();
   rota();

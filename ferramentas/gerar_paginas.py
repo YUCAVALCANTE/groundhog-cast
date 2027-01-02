@@ -14,10 +14,10 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 e = lambda s: html.escape(str(s), quote=False)
 def neg(s): return re.sub(r"`(.+?)`", r"<code>\1</code>", re.sub(r"(?<![\w*])\*([^*\s][^*]*)\*(?![\w*])", r"<em>\1</em>", re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e(s)))).replace("R$ ", "R$\u00a0")
 def rico(s):
-    sai, lista = [], []
+    sai, lista, tipo = [], [], "ul"
     for l in s.split("\n") + [""]:
-        if l.startswith("- "): lista.append(f"<li>{neg(l[2:])}</li>"); continue
-        if lista: sai.append("<ul>" + "".join(lista) + "</ul>"); lista = []
+        if l.startswith("- ") or re.match(r"\d\. ", l): tipo = "ul" if l[0] == "-" else 'ol class="lista-passos"'; lista.append(f"<li>{neg(l.split(' ', 1)[1])}</li>"); continue
+        if lista: sai.append(f"<{tipo}>" + "".join(lista) + f"</{tipo[:2]}>"); lista = []
         if l.strip(): sai.append(f"<p>{neg(l)}</p>")
     return "".join(sai)
 def duas(tag, pt, en, cls="", f=neg):
@@ -135,8 +135,8 @@ def trecho(m):
 partes = ""
 for a in range(1, len(ATO) + 1):
     ms = [m for m in C["mundos"] if m["ato"] == a]; x = ATO[a - 1]
-    partes += f'<section class="parte" aria-labelledby="parte-{a}"><h2 id="parte-{a}">{vai(f"Parte {a} · {x[0]}", f"Part {a} · {x[1]}")}</h2>{duas("p", x[2], x[3], "parte-frase")}<ol start="{ms[0]["numero"]}">{"".join(trecho(m) for m in ms)}</ol></section>'
-gente = [("groundhog", 440, 480, "Groundhog", "Groundhog", "Marmota e guia. Todo ano adivinhava o fim do inverno, e errava. Cansou, e foi aprender a medir o próprio erro.", "A groundhog and your guide. Every year she guessed the end of winter, and missed. She got tired of it and went to learn to measure his own error."),
+    partes += f'<section class="parte" aria-labelledby="parte-{a}"><h2 id="parte-{a}">{vai(f"Parte {a}: {x[0]}", f"Part {a}: {x[1]}")}</h2>{duas("p", x[2], x[3], "parte-frase")}<ol start="{ms[0]["numero"]}">{"".join(trecho(m) for m in ms)}</ol></section>'
+gente = [("groundhog", 440, 480, "Groundhog", "Groundhog", "Marmota e guia. Todo ano adivinhava o fim do inverno, e errava. Cansou, e foi aprender a medir o próprio erro.", "A groundhog and your guide. Every year she guessed the end of winter, and missed. She got tired of it and went to learn to measure her own error."),
  ("raposa", 360, 480, "Prefeita Raposa", "Mayor Fox", "Quer um número só, e para hoje. Com ela você aprende a entregar a faixa e a defender o que não sabe.", "She wants one single number, today. With her you learn to hand over a range and to defend what you don't know."),
  ("alce", 460, 480, "Seu Alce", "Mr Moose", "Dono do armazém. Sobra custa, falta custa mais: ele paga a conta de cada previsão.", "He owns the warehouse. Leftovers cost money, running out costs more: he pays the bill for every forecast.")]
 cast = "".join(f'<li>{img("../", f"{g[0]}.webp", g[1], g[2])}<div><h3>{vai(g[3], g[4])}</h3>{duas("p", g[5], g[6])}</div></li>' for g in gente)
@@ -155,7 +155,7 @@ saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa: previsão de sér
   <img class="capa-vila" src="../img/vila.webp" alt="" width="1500" height="900">
   <div class="capa-tx">
     <h1>{img("../", "logo.webp", 1100, 260, "capa-logo", "")}<span class="visualmente-oculto">Groundhog.cast: </span><span class="capa-h1">{vai("Previsão de séries temporais, com o erro à mostra", "Time series forecasting, with the error in plain sight")}</span></h1>
-    {duas("p", "Olhe para trás. Olhe adiante. Assuma o erro.", "Look back. Look ahead. Own the error.", "slogan")}
+    {duas("p", "Olhe para trás. Olhe adiante. Assuma o erro.", "Look back. Look ahead. Own the error.", "slogan")}
     {duas("p", "Quantos pães assar amanhã? Quanta lenha comprar para o inverno? Em 12 mundos, você separa tendência e estação, testa cada método em datas que ele nunca viu e entrega a previsão com a chance de estar errada.", "How many loaves to bake tomorrow? How much firewood to buy for winter? Across 12 worlds, you split trend from season, test each method on dates it has never seen and hand over the forecast with its chance of being wrong.", "lead")}
     <p class="acoes"><a class="btn tinta grande" href="../">{vai("Começar a jogar", "Start playing")}</a><a class="btn vazado" href="#livro">{vai("Ver os 12 mundos", "See the 12 worlds")}</a></p>
     <ul class="fatos"><li><b>{NQ}</b> {vai("missões", "missions")}</li><li><b>{HORAS} h</b> {vai("de curso", "of course")}</li><li><b>PT · EN</b> {vai("nos dois idiomas", "in both languages")}</li><li><b>R$ 0</b> {vai("com certificado", "certificate included")}</li></ul>

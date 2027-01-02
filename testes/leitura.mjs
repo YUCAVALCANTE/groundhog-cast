@@ -22,6 +22,13 @@ ok(lido('dias pulados viram vazio', v(20, i => `${dia(i > 9 ? i + 2 : i)};${i}`)
 ok(lido('mensal', v(20, i => `${mes(i)};${i}`), [0, 1]).serie.freq === 'M', 'frequência mensal');
 lido('vazios nas pontas saem', v(16, i => `${dia(i)};${i > 13 || i < 1 ? '' : i}`), [1, 2], 'pontas');
 lido('só os dias úteis', v(30, i => `${dia(i)};${i}`).split('\n').filter((_, i) => ![6, 0].includes(new Date(Date.UTC(2026, 0, 1 + i)).getUTCDay())).join('\n'), [0, 1, 4, 5], 'uteis');
+// índice, moeda e porcentagem com vírgula: o que o pandas e as planilhas gravam
+lido('pandas com índice', ',y\n' + v(14, i => `${i},${100 + i}.5`), [100.5, 101.5]); lido('índice sem cabeçalho', v(14, i => `${i},${100 + i}.5`), [100.5, 101.5], null, en);
+lido('id e valor inteiros', 'id,valor\n' + v(14, i => `${i + 1},${100 + i}`), [100, 101]); lido('índice e valor de três casas', v(14, i => `${i + 1},${100 + i}`), [100, 101], 'duas', en);
+lido('ano e valor', v(14, i => `${1990 + i},${200 + i}`), [200, 201], 'duas'); lido('ano e decimal', v(14, i => `${1990 + i},${20 + i}.5`), [20.5, 21.5]);
+lido('reais por linha', v(14, i => `R$ ${10 + i % 3},50`), [10.5, 11.5]); lido('reais com cabeçalho', 'vendas\n' + v(14, i => `R$ 1.${200 + i},56`), [1200.56, 1201.56]); lido('dólar com cabeçalho', 'sales\n' + v(14, i => `$1,${200 + i}.56`), [1200.56, 1201.56], null, en);
+lido('porcentagem desde zero', v(14, i => `${i},5%`), [.5, 1.5]); lido('milhar e decimal, sem moeda', v(14, i => i % 2 ? '950,5' : `1.${200 + i},5`), [1200.5, 950.5]); lido('decimais que não contam', v(14, i => `${10 + i},${25 + i}`), [10.25, 11.26]);
+const troca = v(14, i => `${i + 1},${10 + i}`); lido('a pessoa separa', troca, [10, 11], 'duas', { virgula: 2 }); lido('a pessoa junta', troca, [1.1, 2.11], 'duas', { virgula: 1 }); lido('título com vírgula, juntado', 'Vendas, em reais\n' + v(14, i => `${100 + i * 2},5`), [100.5, 102.5], 'duas', { virgula: 1 });
 erra('ponto e vírgula misturados', v(14, i => i % 2 ? `1${i},5` : `1${i}.5`), 'mistura');
 erra('texto no meio', '10\n\n\n11\n\nabc\n' + v(12, () => 5), 'texto', { linha: 6, valor: 'abc' });
 erra('infinito', v(14, i => i === 3 ? 'Infinity' : i), 'texto'); erra('hexadecimal', v(14, i => i === 3 ? '0x10' : i), 'texto');

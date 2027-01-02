@@ -56,7 +56,8 @@ export function ricoBlocos(o, attrs = {}) {
   const linhas = String(tx(o)).split('\n'), el = h('div', attrs);
   let ul = null;
   for (const ln of linhas) {
-    if (/^- /.test(ln)) { if (!ul) el.append(ul = h('ul', { class: 'lista-ideia' })); ul.append(rico(ln.slice(2), 'li')); }
+    if (/^- /.test(ln)) { if (ul?.tagName !== 'UL') el.append(ul = h('ul', { class: 'lista-ideia' })); ul.append(rico(ln.slice(2), 'li')); }
+    else if (/^\d\. /.test(ln)) { if (ul?.tagName !== 'OL') el.append(ul = h('ol', { class: 'lista-passos' })); ul.append(rico(ln.slice(3), 'li')); }
     else if (ln.trim()) { ul = null; el.append(rico(ln, 'p')); }
   }
   return el;

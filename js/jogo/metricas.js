@@ -40,7 +40,7 @@ function enviar() {
 export function iniciarMetricas() {
   addEventListener('pagehide', enviar);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviar(); });
-  addEventListener('error', e => ev('erro', { detalhe: `${e.message || 'erro'} @${String(e.filename || '').split('/').pop()}:${e.lineno || 0}` }));
+  addEventListener('error', e => /^ResizeObserver loop/.test(e.message || '') || ev('erro', { detalhe: `${e.message || 'erro'} @${String(e.filename || '').split('/').pop()}:${e.lineno || 0}` }));
   addEventListener('unhandledrejection', e => ev('erro', { detalhe: String(e.reason?.message || e.reason) }));
   ev('inicio');
 }

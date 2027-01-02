@@ -128,22 +128,32 @@ def farmacia():
     return res, [int(v) for v in Y[225][:104]]
 
 # ---------- voos: a corrida do projeto final, com três famílias e a média delas ----------
-VOOS, HV = np.array(S["voos"]["y"]), 6
+VOOS, HV, CRISE = np.array(S["voos"]["y"]), 6, (122, 144)  # o período marcado vai de mar/2020 a dez/2021, antes de qualquer corte recente
 def um_voo(a):
-    k, o = a; from statsmodels.tsa.holtwinters import ExponentialSmoothing as HW; from statsmodels.tsa.statespace.sarimax import SARIMAX; from statsmodels.stats.diagnostic import acorr_ljungbox
-    p = VOOS[:o]
+    k, o, marca = a; from statsmodels.tsa.holtwinters import ExponentialSmoothing as HW; from statsmodels.tsa.statespace.sarimax import SARIMAX; from statsmodels.stats.diagnostic import acorr_ljungbox
+    p = VOOS[:o].copy()
     if k == "ref": return p[-12:][:HV], None
+    if marca == "marcada" and k == "sarima": p[slice(*CRISE)] = np.nan
+    if marca == "marcada" and k == "hw":  # o Holt-Winters não aceita vazio: cada mês do buraco recebe o do ano anterior
+        for i in range(*CRISE): p[i] = p[i - 12]
     f = HW(p, trend="add", damped_trend=True, seasonal="mul", seasonal_periods=12).fit() if k == "hw" else SARIMAX(p, order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=False)
+    if o > CRISE[0]: return np.asarray(f.forecast(HV)), None  # com o buraco no meio, o teste do resíduo não vale
     return np.asarray(f.forecast(HV)), float(acorr_ljungbox(f.resid[14:], lags=[24], model_df=2 if k == "sarima" else 0).lb_pvalue.iloc[0])
 def voos(ex):
     """voospre: 24 cortes que terminam em dez/2019. voosrec: 24 cortes que terminam seis meses antes do fim. voosfim: os seis meses guardados e os seis seguintes."""
     n = len(VOOS); ks = ["ref", "hw", "sarima"]; fins = {"voospre": 120, "voosrec": n - HV}; O = {t: [f - HV - i for i in range(24)][::-1] for t, f in fins.items()}
-    J = [(k, o) for k in ks for o in sorted({*O["voospre"], *O["voosrec"], 120, n - HV, n})]; R = dict(zip(J, ex.map(um_voo, J))); prev = lambda k, o: np.mean([R[q, o][0] for q in ks], axis=0) if k == "media" else R[k, o][0]
-    for t, f in fins.items():
-        real = np.array([VOOS[o:o + HV] for o in O[t]]); er = {k: np.array([prev(k, o) for o in O[t]]) - real for k in [*ks, "media"]}; m = {k: np.abs(e).mean(1) for k, e in er.items()}; rf = m["ref"].mean()
-        T[t] = {"campos": ["metodo"], "medidas": ["mae", "maeref", "ganho", "vies", "ganhou", "ljung"], "feito": f"statsmodels {statsmodels.__version__}", "linhas": {k: [round(float(m[k].mean()), 3), round(float(rf), 3), round(float(1 - m[k].mean() / rf), 3), round(float(e.mean()), 3), int((m[k] < m["ref"]).sum()), None if k in ("ref", "media") else round(R[k, f][1], 3)] for k, e in er.items()}}
-        mg = {k: np.sort(np.abs(e), axis=0)[int(np.ceil(25 * .8)) - 1] for k, e in er.items()}  # margem conformal de 80% por passo
-    T["voosfim"] = {k: {"guardado": [round(float(v), 2) for v in prev(k, n - HV)], "adiante": [round(float(v), 2) for v in prev(k, n)], "margem": [round(float(v), 2) for v in mg[k]]} for k in [*ks, "media"]}
+    J = [(k, o, "crua") for k in ks for o in sorted({*O["voospre"], *O["voosrec"], 120, n - HV, n})] + [(k, o, "marcada") for k in ks for o in sorted({*O["voosrec"], n - HV, n})]; R = dict(zip(J, ex.map(um_voo, J)))
+    def corrida(t, mc):
+        prev = lambda k, o: np.mean([R[q, o, mc][0] for q in ks], axis=0) if k == "media" else R[k, o, mc][0]
+        real = np.array([VOOS[o:o + HV] for o in O[t]]); er = {k: np.array([prev(k, o) for o in O[t]]) - real for k in [*ks, "media"]}; m = {k: np.abs(e).mean(1) for k, e in er.items()}; rf = m["ref"].mean(); r2 = lambda v: [round(float(x), 2) for x in v]
+        lin = {k: [round(float(m[k].mean()), 3), round(float(rf), 3), round(float(1 - m[k].mean() / rf), 3), round(float(e.mean()), 3), int((m[k] < m["ref"]).sum()), None if k in ("ref", "media") or t == "voosrec" else round(R[k, fins[t], mc][1], 3)] for k, e in er.items()}
+        q = int(np.ceil(25 * .8)) - 1  # conformal de 80% por passo: a margem usa o tamanho do erro; a equipe, o erro com sinal
+        fim = {k: {"guardado": r2(prev(k, n - HV)), "adiante": r2(prev(k, n)), "margem": r2(np.sort(np.abs(e), axis=0)[q]), "equipe": r2(np.sort(-e, axis=0)[q])} for k, e in er.items()} if t == "voosrec" else None
+        return lin, fim
+    base = {"medidas": ["mae", "maeref", "ganho", "vies", "ganhou", "ljung"], "feito": f"statsmodels {statsmodels.__version__}"}; cr = {mc: corrida("voosrec", mc) for mc in ("crua", "marcada")}
+    T["voospre"] = {"campos": ["metodo"], **base, "linhas": corrida("voospre", "crua")[0]}
+    T["voosrec"] = {"campos": ["metodo", "crise"], **base, "linhas": {f"{k}|{mc}": v for mc, (lin, _) in cr.items() for k, v in lin.items()}}
+    T["voosfim"] = {f"{k}|{mc}": v for mc, (_, fim) in cr.items() for k, v in fim.items()}
 
 ARIMAS = [(o, s, x) for o in [(1, 0, 0), (0, 1, 1), (1, 1, 1), (2, 0, 1)] for s in (False, True) for x in ("nao", "informada", "medida")]
 def guarda_pista(ar):

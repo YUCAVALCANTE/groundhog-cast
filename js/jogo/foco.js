@@ -72,6 +72,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
           rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
           caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
         }
+        caixa.style.setProperty('--andou', `${Math.round((fim ? 1 : Math.max(.04, (atual - 1) / total)) * 100)}%`); // em tela estreita, as pegadas dão lugar a uma régua
         trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
         return;
       }

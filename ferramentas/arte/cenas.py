@@ -59,7 +59,7 @@ def c2(R):
 def c3(R):
     corta(R, ret(112, CHAO-232, 396, 240, 6), AZ, 5, 2.4); R.camada(ret(126, CHAO-186, 368, 186), '#14233a', 2, borda=.4)
     V = [150, 118, 132, 74, 140, 110, 126, 66, 132, 100]; P_ = [(146+i*36, CHAO-184+v) for i, v in enumerate(V)]
-    R.tinta(Lx([p+(1,) for p in P_[:7]], AMA, 6, n=2)+''.join(el(a, b, 6, c=BR) for a, b in P_[:7])+f'<path d="M{P_[6][0]} {P_[6][1]}L'+'L'.join(f'{a} {b}' for a, b in P_[7:])+f'" fill="none" stroke="{CEU}" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round"/>')
+    R.tinta(Lx([p+(1,) for p in P_[:7]], AMA, 6, n=2)+''.join(el(a, b, 6, c=BR) for a, b in P_[:7]))
     for sg, x0, x1, n in ((-1, 104, 176, 4), (1, 372, 516, 7)):
         w = (x1-x0)/n
         for i in range(n): a = x0+i*w; corta(R, F([(a,CHAO-184,1),(a+w+3,CHAO-184,1),(a+w*1.02,CHAO-90),(a+w+4,CHAO+14,1),(a+w*.5,CHAO+20),(a-2,CHAO+14,1),(a+w*.06,CHAO-90)], '#000', n=5), VM if i % 2 else '#a2331f', 4, .9, tom=(0, 1.12, .86))

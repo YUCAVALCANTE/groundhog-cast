@@ -31,3 +31,7 @@ summary { padding-left: 1.4rem; text-indent: -1.4rem; } summary > * { text-inden
 
 .capa { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } .capa-logo { margin-left: -2.4%; } .capa-vila { width: 72%; right: 0; top: auto; bottom: 1.6rem; } .capa-bicho { position: absolute; width: 22%; right: 40.5%; bottom: 1rem; translate: none; }
 @media (max-width: 860px) { .capa { min-height: 0; grid-template-columns: 1fr; padding-bottom: calc(min(142vw, 1000px) * .6 + 1rem); } .capa-vila { width: min(142vw, 1000px); left: auto; right: -1vw; top: auto; bottom: 0; } .capa-bicho { width: min(33vw, 232px); right: auto; left: 36vw; bottom: 4px; margin: 0; } }
+.fatos { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .7rem 1.2rem; } .capa-h1, .parte > h2 { text-wrap: balance; }
+@media (max-width: 1100px) { .fatos { grid-template-columns: 1fr 1fr; justify-content: stretch; } }
+@media (max-width: 400px) { .capa-h1 { font-size: 1.5rem; } .parte > h2 { font-size: 1.75rem; } }
+@media (min-width: 1000px) { .capa-vila { width: 76%; bottom: 5.4rem; } .capa-bicho { width: 23%; right: 40.5%; bottom: 4.8rem; } }

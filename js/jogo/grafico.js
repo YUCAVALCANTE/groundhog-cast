@@ -6,7 +6,7 @@ import { h, s } from './ui.js';
 const MES = () => L('jan fev mar abr mai jun jul ago set out nov dez', 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec').split(' ');
 const SEM = () => L('dom seg ter qua qui sex sáb', 'Sun Mon Tue Wed Thu Fri Sat').split(' ');
 // a data de cada ponto, a partir do começo da série e da frequência dela (sr.cada: de quantos em quantos dias ou horas)
-const quando = (sr, i) => { const [d, hm] = sr.ini.split('T'), [a, m = 1, dia = 1] = d.split('-').map(Number), [ho = 0, mi = 0] = (hm || '').split(':').map(Number), k = i * (sr.cada || 1); return new Date(sr.freq === 'A' ? Date.UTC(a + k, 0, 1) : sr.freq === 'M' ? Date.UTC(a, m - 1 + k, 1) : sr.freq === 'H' ? Date.UTC(a, m - 1, dia, ho + k, mi) : Date.UTC(a, m - 1, dia + k * (sr.freq === 'S' ? 7 : 1))); };
+export const quando = (sr, i) => { const [d, hm] = sr.ini.split('T'), [a, m = 1, dia = 1] = d.split('-').map(Number), [ho = 0, mi = 0] = (hm || '').split(':').map(Number), k = i * (sr.cada || 1); return new Date(sr.freq === 'A' ? Date.UTC(a + k, 0, 1) : sr.freq === 'M' ? Date.UTC(a, m - 1 + k, 1) : sr.freq === 'H' ? Date.UTC(a, m - 1, dia, ho + k, mi) : Date.UTC(a, m - 1, dia + k * (sr.freq === 'S' ? 7 : 1))); };
 const mesAno = x => `${MES()[x.getUTCMonth()]}/${String(x.getUTCFullYear()).slice(2)}`, diaMes = x => L(`${x.getUTCDate()}/${x.getUTCMonth() + 1}`, `${x.getUTCDate()} ${MES()[x.getUTCMonth()]}`);
 export function dataDe(sr, i, curta) {
   if (sr.rot) return sr.rot[i] ?? `+${i - sr.rot.length + 1}`; // sem data que dê para contar: o rótulo que veio no arquivo
@@ -48,13 +48,14 @@ function vivo(svg, pinta) {
   let w0 = 0; const faz = w => { w = Math.max(230, Math.round(w)); if (Math.abs(w - w0) < 2) return; w0 = w; pinta(w); };
   faz(ultima || Math.min(600, innerWidth - 90)); new ResizeObserver(e => { const w = e[0].contentRect.width; if (w) { ultima = w; faz(w); } }).observe(svg); return svg;
 }
-// a cortina de papel plissado: fechada cobre o futuro; aberta fica recolhida ao lado do corte, com a sanefa em cima
-function panejamento(xa, xb, ya, yb, fechada, abrindo, esp = 20) {
-  const larg = fechada || abrindo ? xb - xa : Math.max(5, Math.min(24, esp * .8)), n = Math.max(4, Math.round(larg / (fechada || abrindo ? 17 : 6.5))), l = larg / n, T = ['cp-a', 'cp-b', 'cp-c', 'cp-b'];
+// a cortina de papel plissado: fechada cobre o futuro; aberta fica recolhida na ponta direita, depois do último ponto, com a sanefa em cima
+function panejamento(xa, xb, ya, yb, fechada, abrindo, guarda) {
+  const larg = fechada || abrindo ? xb - xa : guarda, n = Math.max(4, Math.round(larg / (fechada || abrindo ? 17 : 6.5))), l = larg / n, T = ['cp-a', 'cp-b', 'cp-c', 'cp-b'];
   const pregas = Array.from({ length: n }, (_, i) => { const x = i * l; return s('path', { d: `M${x.toFixed(1)} ${ya}h${l.toFixed(1)}V${yb - (i % 2 ? 0 : 4)}q${(-l / 2).toFixed(1)} ${i % 2 ? 5 : 7} ${(-l).toFixed(1)} 0Z`, class: T[i % 4] }); });
   const m = Math.max(3, Math.round((xb - xa) / 24)), k = (xb - xa) / m;
-  return s('g', { class: 'gr-cortina', 'aria-hidden': 'true' }, s('g', { transform: `translate(${(fechada || abrindo ? xa : xa - larg / 2).toFixed(1)} 0)` }, s('g', { class: abrindo ? 'cp-pano cp-abre' : 'cp-pano' }, pregas)),
+  const g = s('g', { class: 'gr-cortina', 'aria-hidden': 'true' }, s('g', { transform: `translate(${(xb - larg).toFixed(1)} 0)` }, s('g', { class: abrindo ? 'cp-pano cp-abre' : 'cp-pano' }, pregas)),
     s('path', { d: `M${xa - 3} ${ya - 7}H${xb + 3}V${ya + 4}${Array.from({ length: m }, (_, i) => `a${(k / 2 + 3 / m).toFixed(2)} 7 0 0 1 ${(-(k + 6 / m)).toFixed(2)} 0`).join('')}Z`, class: 'cp-sanefa' }));
+  g.style.setProperty('--fecho', (guarda / (xb - xa)).toFixed(3)); return g; // até onde o pano se recolhe
 }
 // g = { s: série, o: índice do corte, hist, real?, prev?, ref?, mao?, faixa?, fechada?, abrindo? }. Sem o: a série inteira, sem cortina.
 export function linhas(g, { titulo, resumo, nomes, semTabela, marcas = [] } = {}) {
@@ -67,21 +68,22 @@ export function linhas(g, { titulo, resumo, nomes, semTabela, marcas = [] } = {}
   const svg = s('svg', { role: 'img', 'aria-label': desc, class: 'gr-svg' }), fig = h('figure', { class: 'graf folha-lisa' }, titulo ? h('figcaption', { class: 'gr-tit' }, tx(titulo)) : null, svg, ks.length > 1 ? legenda(ks, nomes) : null, semTabela ? null : numeros(g, ini, nomes));
   const gy = degraus(lo, hi), ty = gy.map(v => fmt(v, v % 1 ? undefined : 0)), x0 = Math.max(30, 11 + 7.2 * Math.max(...ty.map(t => t.length)));
   vivo(svg, W => {
-    const H = W < 460 ? 236 : 260, x1 = W - 10, y0 = 32, y1 = H - 26, X = i => x0 + (i + .5) * (x1 - x0) / n, Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0), xc = x0 + nh * (x1 - x0) / n, esp = (x1 - x0) / n;
+    const H = W < 460 ? 236 : 260, xf = W - 10, guarda = h2 && g.o != null ? (W < 460 ? 15 : 22) : 0, x1 = xf - guarda, y0 = 32, y1 = H - 26, X = i => x0 + (i + .5) * (x1 - x0) / n, Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0), xc = x0 + nh * (x1 - x0) / n, esp = (x1 - x0) / n;
     const d = (a, k0) => { let j = 0; return a.map((v, i) => v == null ? '' : `${j++ ? 'L' : 'M'}${X(i + k0).toFixed(1)} ${Y(v).toFixed(1)}`).join(''); }, r = esp < 9 ? 1.9 : 3.2;
-    const liga = (k, a) => a?.length ? [s('path', { d: d(k === 'mao' || !nh ? a : [hist[nh - 1], ...a], k === 'mao' || !nh ? nh : nh - 1), class: `l-${k}` }), esp < 3 ? null : a.map((v, i) => v == null ? null : ponta(k, X(nh + i), Y(v), r))] : null;
+    const solta = k => k === 'mao' || !nh || g.fechada; // com a cortina fechada, nada aponta para o que vem depois
+    const liga = (k, a) => a?.length ? [s('path', { d: d(solta(k) ? a : [hist[nh - 1], ...a], solta(k) ? nh : nh - 1), class: `l-${k}` }), esp < 3 ? null : a.map((v, i) => v == null ? null : ponta(k, X(nh + i), Y(v), r))] : null;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren(s('g', {},
-      h2 && g.o != null ? s('rect', { x: xc, y: y0, width: x1 - xc, height: y1 - y0, class: 'gr-futuro' }) : null,
-      gy.map((v, i) => [s('line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), class: 'gr-grade' }), s('text', { x: x0 - 7, y: Math.min(Y(v) + 4, y1), 'text-anchor': 'end' }, ty[i])]),
-      eixo(sr, ini, n, x1 - x0).map(([i, r]) => [s('line', { x1: X(i), x2: X(i), y1: y1, y2: y1 + 5, class: 'gr-eixo' }), s('text', { x: Math.max(x0 + r.length * 3.3 - 4, Math.min(x1 - r.length * 3.3 + 4, X(i))), y: y1 + 19, 'text-anchor': 'middle' }, r)]),
-      s('line', { x1: x0, x2: x1, y1: y1, y2: y1, class: 'gr-eixo' }), un ? s('text', { x: 2, y: 13, class: 'gr-un' }, un) : null,
+      h2 && g.o != null ? s('rect', { x: xc, y: y0, width: xf - xc, height: y1 - y0, class: 'gr-futuro' }) : null,
+      gy.map((v, i) => [s('line', { x1: x0, x2: xf, y1: Y(v), y2: Y(v), class: 'gr-grade' }), s('text', { x: x0 - 7, y: Math.min(Y(v) + 4, y1), 'text-anchor': 'end' }, ty[i])]),
+      eixo(sr, ini, n, x1 - x0).map(([i, r]) => [s('line', { x1: X(i), x2: X(i), y1: y1, y2: y1 + 5, class: 'gr-eixo' }), s('text', { x: Math.max(x0 + r.length * 3.3 - 4, Math.min(xf - r.length * 3.3 + 4, X(i))), y: y1 + 19, 'text-anchor': 'middle' }, r)]),
+      s('line', { x1: x0, x2: xf, y1: y1, y2: y1, class: 'gr-eixo' }), un ? s('text', { x: 2, y: 13, class: 'gr-un' }, un) : null,
       g.faixa ? s('path', { d: `${d(g.faixa.map(f => f[1]), nh)}${g.faixa.map((f, i) => [f[0], i]).reverse().map(([v, i]) => `L${X(nh + i).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}Z`, class: 'gr-faixa' }) : null,
       s('path', { d: d(hist, 0), class: `l-real${esp < 2.4 ? ' fino' : ''}` }), esp > 7 ? hist.map((v, i) => v == null ? null : ponta('real', X(i), Y(v), esp < 11 ? 2 : 2.7)) : null,
       marcas.map(m => s('g', { class: 'gr-marca' }, s('line', { x1: X(m.i), x2: X(m.i), y1: y0, y2: y1 }), s('text', { x: X(m.i), y: y0 - 5, 'text-anchor': m.i > n * .7 ? 'end' : 'middle' }, tx(m.t)))),
-      h2 && g.o != null && !g.fechada && !g.abrindo ? panejamento(xc, x1, y0, y1, false, false, esp) : null,
+      h2 && g.o != null && !g.fechada && !g.abrindo ? panejamento(xc, xf, y0, y1, false, false, guarda) : null,
       liga('ref', g.ref), liga('real', g.real), liga('prev', g.prev), liga('mao', g.mao),
-      h2 && g.o != null && (g.fechada || g.abrindo) ? panejamento(xc, x1, y0, y1, g.fechada, g.abrindo) : null,
-      h2 && g.o != null ? s('text', { x: x1, y: 13, class: 'gr-fut-t', 'text-anchor': 'end' }, L('futuro', 'future')) : null));
+      h2 && g.o != null && (g.fechada || g.abrindo) ? panejamento(xc, xf, y0, y1, g.fechada, g.abrindo, guarda) : null,
+      h2 && g.o != null ? s('text', { x: xf, y: 13, class: 'gr-fut-t', 'text-anchor': 'end' }, L('futuro', 'future')) : null));
     fig.escala = { X, Y, lo, hi, nh, x0, x1, y0, y1, W, H, inv: y => lo + (y1 - y) / (y1 - y0) * (hi - lo) };
   });
   return fig;
@@ -98,9 +100,9 @@ function numeros(g, ini, nomes = {}) {
 export function pegadas(r, lim, m) {
   const svg = s('svg', { role: 'img', class: 'gr-svg', 'aria-label': r.map((v, i) => `${i + 1}: ${fmt(v, 2)}`).join('; ') });
   vivo(svg, W => {
-    const H = 224, x0 = 42, x1 = W - 8, Y = v => 104 - v * 84, l = (x1 - x0) / r.length, X = i => x0 + (i + .5) * l, rx = Math.min(4.6, l * .42), ciclo = m > 1 && m < 32 ? m : 5, mostra = i => l > 21 || (i + 1) % (l * ciclo > 21 ? ciclo : ciclo * Math.ceil(21 / (l * ciclo))) === 0;
+    const H = 224, x0 = 42, x1 = W - 8, Y = v => 104 - v * 84, l = (x1 - x0) / r.length, X = i => x0 + (i + .5) * l, rx = Math.min(6.4, l * .46), ciclo = m > 1 && m < 32 ? m : 5, mostra = i => l > 21 || (i + 1) % (l * ciclo > 21 ? ciclo : ciclo * Math.ceil(21 / (l * ciclo))) === 0;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren(s('g', {}, s('rect', { x: x0, width: x1 - x0, y: Y(lim), height: Y(-lim) - Y(lim), class: 'gr-acaso' }), [-1, -.5, 0, .5, 1].map(v => [s('line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), class: v ? 'gr-grade' : 'gr-eixo' }), s('text', { x: x0 - 7, y: Y(v) + 4, 'text-anchor': 'end' }, fmt(v, v % 1 ? 1 : 0))]),
-      r.map((v, i) => s('g', { class: Math.abs(v) > lim ? 'pegada forte' : 'pegada' }, s('line', { x1: X(i), x2: X(i), y1: Y(0), y2: Y(v) }), patinha(X(i), Y(v), rx, v < 0))),
+      r.map((v, i) => s('g', { class: Math.abs(v) > lim ? 'pegada forte' : 'pegada' }, s('line', { x1: X(i), x2: X(i), y1: Y(0), y2: Y(v) }), Math.abs(v) > lim ? patinha(X(i), Y(v), rx, v < 0) : s('circle', { cx: X(i), cy: Y(v), r: Math.min(3.4, l * .3) }))),
       r.map((_, i) => mostra(i) ? s('text', { x: X(i), y: 215, 'text-anchor': 'middle' }, String(i + 1)) : null)));
   });
   return h('figure', { class: 'graf folha-lisa' }, h('figcaption', { class: 'gr-tit' }, L('Pegadas: quanto a série parece consigo mesma, k passos atrás', 'Footprints: how much the series resembles itself, k steps back')), svg,

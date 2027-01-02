@@ -49,6 +49,11 @@ const feito = d => !!d && ('dias' in d ? d.dias.includes(20000) : d.notas?.['nes
 const daqui = p => p.evaluate(async u => JSON.parse(JSON.stringify((await import(u)).progresso())), ESTADO);
 
 const testes = {
+  async voltar() { // a janela fechada pelo Voltar do navegador abre de novo no toque seguinte
+    const { ctx, p } = await pessoa({}); await abrir(p); await vai(p, PRIMEIRA); await p.waitForTimeout(500);
+    for (const vez of [1, 2]) { await vai(p, FECHADA); ok(await espera(() => p.locator('dialog.conta[open]').count(), 3000), `a janela de entrar abre (${vez}ª vez)`); await p.goBack(); await p.waitForTimeout(500); ok(await p.locator('dialog.ajustes').count() === 0, 'o Voltar fecha a janela'); await vai(p, '#/'); await p.waitForTimeout(300); ok(await p.locator('dialog.ajustes').count() === 0, 'trocar de tela tira a janela'); }
+    await ctx.close();
+  },
   async caminho() {
     for (const largura of [1280, 390]) {
       const nuvem = {}, { ctx, p } = await pessoa(nuvem, { largura }), n = `${largura} px: `;

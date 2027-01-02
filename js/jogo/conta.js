@@ -110,7 +110,7 @@ function vigiar(ev) {
     const espera = setInterval(() => { if (document.querySelector('.conta-btn')) { clearInterval(espera); setTimeout(pedirParaEntrar, 300); } }, 100);
   }
 }
-function pedirParaEntrar() { if (!U && !document.querySelector('dialog.conta')) abrirConta('', true); }
+function pedirParaEntrar() { if (!U && !document.querySelector('dialog.conta[open]')) abrirConta('', true); }
 addEventListener('hashchange', vigiar);
 vigiar();
 // A sessão acabou (ou a pessoa saiu) com uma tela fechada aberta: volta ao início.
@@ -303,7 +303,7 @@ export function abrirConta(erro = '', pedir = false) {
     h('div', { class: 'aj-cab' }, h('h2', { id: 'ct-t' }, U ? L('Sua conta', 'Your account') : pedir ? L('Entre para continuar', 'Sign in to continue') : L('Entrar na Code Fauna', 'Sign in to Code Fauna')),
       h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
     corpo);
-  dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); }); dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg);
   dlg.showModal();
 

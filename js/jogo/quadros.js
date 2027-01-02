@@ -13,7 +13,9 @@ let serie = 0;
 const oculto = s => h('span', { class: 'visualmente-oculto' }, s);
 const LING = a => (/\.sql$/.test(a) ? 'SQL' : 'Python');
 export const quadroSaida = (txt, titulo) => h('div', { class: 'quadro q-saida' }, h('p', { class: 'q-tit' }, titulo ? tx(titulo) : L('Saída', 'Output')), h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Saída do programa', 'Program output') }, tx(txt)));
-export const quadroCodigo = c => h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tx(c.arquivo))), trecho(tx(c.codigo), L(`${LING(tx(c.arquivo))}: ${tx(c.arquivo)}`, `${LING(tx(c.arquivo))}: ${tx(c.arquivo)}`), LING(tx(c.arquivo))));
+export const quadroCodigo = c => comSobra(h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tx(c.arquivo))), trecho(tx(c.codigo), L(`${LING(tx(c.arquivo))}: ${tx(c.arquivo)}`, `${LING(tx(c.arquivo))}: ${tx(c.arquivo)}`), LING(tx(c.arquivo)))));
+// código mais largo que a folha: o › avisa que há mais para o lado
+function comSobra(fig) { const pre = fig.lastElementChild, ver = () => fig.classList.toggle('tem-mais', pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 4); pre.addEventListener('scroll', ver); new ResizeObserver(ver).observe(pre); return fig; }
 const varal = (itens, titulo) => h('div', { class: 'quadro q-varal' }, h('p', { class: 'q-tit' }, titulo || L('As provas', 'The checks')), h('ul', { class: 'varal' }, itens.map(([x, ok, extra]) => h('li', { class: ok ? 'passou' : 'nao' }, h('span', { class: 'vr-m', 'aria-hidden': 'true' }, ok ? '✓' : '✕'), h('span', {}, oculto(ok ? L('Certo: ', 'OK: ') : L('Problema: ', 'Problem: ')), rico(x, 'span'), extra ? h('small', {}, extra) : null)))));
 
 // ---------- caçar no código ----------

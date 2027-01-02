@@ -11,15 +11,20 @@ function partir(l, sep) { // respeita as aspas: "1.234,5" é uma casa só
 }
 const maioria = (a, f) => a.filter(f).length > a.length / 2;
 
-function separador(ls) {
-  if (maioria(ls, l => l.includes(';'))) return ';'; if (maioria(ls, l => l.includes('\t'))) return '\t';
-  const com = ls.filter(l => l.includes(',')); if (com.length > ls.length / 2) {
-    const P = com.map(l => partir(l, ',')).filter(p => p.length > 1), corpo = P.slice(1), um = corpo.map(p => p[0]);
-    if (!P.length) return null;
-    const milhar = com.slice(1).every(l => /^"?-?\d{1,3}(,\d{3})+(\.\d+)?"?$/.test(l));
-    if (!milhar && (!P[0].some(x => pareceNumero(x)) && P[0].length > 1 && com[0] === ls[0] || maioria(corpo, p => p.length > 2) || maioria(um, x => !/^-?\d+$/.test(x)) || um.every((x, i) => /^\d+$/.test(x) && (i ? +x === +um[i - 1] + 1 : +x < 3)))) return ',';
+// Devolve o separador e, quando a vírgula pode ser as duas coisas, `duvida`: a tela avisa e deixa a pessoa trocar.
+function separador(ls, pedido) {
+  if (maioria(ls, l => l.includes(';'))) return { sep: ';' }; if (maioria(ls, l => l.includes('\t'))) return { sep: '\t' };
+  const cab = partir(ls[0], ','), temCab = ls.length > 1 && cab.every(x => !pareceNumero(x) && !lerData(x, false) && !lerData(x, true)), corpo = temCab ? ls.slice(1) : ls, com = corpo.filter(l => l.includes(','));
+  if (com.length > corpo.length / 2) {
+    const P = com.map(l => partir(l, ',')).filter(p => p.length > 1); if (!P.length) return { sep: null }; if (pedido) return { sep: pedido === 2 ? ',' : null, duvida: true };
+    const um = P.map(p => p[0]), dois = P.every(p => p.length === 2), inteiro = um.every(x => /^\d+$/.test(x)), conta = inteiro && um.every((x, i) => i ? +x === +um[i - 1] + 1 : +x < 2 || +x > 1499 && +x < 2100);
+    if (temCab && cab.length > 1) return { sep: ',', duvida: dois && inteiro && !conta && P.every(p => /^\d+$/.test(p[1])) }; // "id,valor" e ",y" mandam no resto
+    const so = f => com.every(l => f.test(limpo(l))); // a linha inteira é um número só: moeda, porcentagem, milhar com decimal
+    if (so(/^[-−–]?\s*(R\$|US\$|[$€£])\s*[-−–]?\d[\d.,\s\u00a0]*$/) || so(/^[-−–]?\d[\d.,]*\s*(%|€)$/) || so(/^[-−–]?\d{1,3}(\.\d{3})*,\d+$/) && com.some(l => l.includes('.'))) return { sep: null };
+    if (conta) return { sep: ',', duvida: dois && P.every(p => /^\d+$/.test(p[1])) };
+    if (!so(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/) && (maioria(P, p => p.length > 2) || maioria(um, x => !/^-?\d+$/.test(x)))) return { sep: ',' };
   }
-  return maioria(ls, l => /^\d{1,4}[-/.]\d{1,2}([-/.]\d{1,4})?\s+\S+$/.test(l)) ? ' ' : null;
+  return { sep: maioria(ls, l => /^\d{1,4}[-/.]\d{1,2}([-/.]\d{1,4})?\s+\S+$/.test(l)) ? ' ' : null };
 }
 // o formato vale para a coluna inteira: "1.234" só é mil se todas as linhas com ponto tiverem essa cara
 function formato(cs, en) {
@@ -50,10 +55,10 @@ function lerDatas(rs, en) {
 }
 const DIA = 864e5, iso = (t, g) => new Date(t).toISOString().slice(0, { A: 4, M: 7, D: 10, H: 16 }[g]);
 
-export function lerSerie(txt, { en = false, coluna = null } = {}) {
+export function lerSerie(txt, { en = false, coluna = null, virgula = null } = {}) {
   let ls = String(txt).replace(/^\ufeff/, '').replace(/[−–](?=[\d.,])/g, '-').split(/\r\n|\n|\r/).map((l, i) => ({ n: i + 1, l: l.trim() })).filter(x => !/^[\s;,"]*$/.test(x.l));
   if (!ls.length) return { erro: 'curta' }; if (ls.length > 5001) return { erro: 'longa' };
-  const avisos = [], sep = separador(ls.map(x => x.l)); let R = ls.map(x => ({ n: x.n, c: partir(x.l, sep), l: x.l }));
+  const avisos = [], { sep, duvida } = separador(ls.map(x => x.l), virgula); if (duvida) avisos.push({ t: 'duas', n: sep ? 2 : 1 }); let R = ls.map(x => ({ n: x.n, c: partir(x.l, sep), l: x.l }));
   const ehData = x => !!lerData(x, false) && !/^\d{4}$/.test(x) || !!lerData(x, true) && !/^\d{4}$/.test(x);
   let cab = null; if (R[0].c.some(Boolean) && R[0].c.every(x => !pareceNumero(x) && !ehData(x) && (x === '' || !FALTA.test(x)))) cab = R.shift();
   if (!R.length) return { erro: 'curta' };
