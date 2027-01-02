@@ -68,7 +68,8 @@ export function lerSerie(txt, { en = false, coluna = null, virgula = null } = {}
   let k = cab ? cab.c.length : +Object.entries(conta).sort((a, b) => b[1] - a[1])[0][0];
   // "2026-01-01,10,5" sem cabeçalho: duas colunas de números ou um decimal? Em português, o palpite é o decimal, e a tela deixa trocar
   const resto = /^(\d+|\d{3}\.\d+)\s*(%|€|BRL|USD|EUR|GBP)?$/i, antes = /^(R\$|US\$|[$€£]|BRL|USD|EUR|GBP)?\s*-?(\d+|\d{1,3}(\.\d{3})+)$/i;
-  if (sep === ',' && !cab && R.some(r => r.c.length === 3) && R.every(r => ehData(r.c[0]) && (r.c.length === 3 ? antes.test(r.c[1]) && resto.test(r.c[2]) || !r.c[1] && !r.c[2] : r.c.length === 2 && (FALTA.test(r.c[1]) || antes.test(r.c[1]) || resto.test(r.c[1]))))) { const junta = virgula ? virgula === 1 : !en || R.some(r => r.c.length === 2) || R.some(r => /[^\d.-]/.test(r.c[1] + r.c[2])); if (junta) { R.forEach(r => r.c.length === 3 && r.c.splice(1, 2, r.c[1] && `${r.c[1]},${r.c[2]}`)); k = 2; } else k = 3; avisos.push({ t: 'duas', n: junta ? 1 : 2 }); }
+  const disputa = R.filter(r => r.c.length === 3 && r.c[1] && r.c[2]).map(r => r.n); let mostra = null;
+  if (sep === ',' && !cab && disputa.length && R.every(r => ehData(r.c[0]) && (r.c.length === 3 ? antes.test(r.c[1]) && resto.test(r.c[2]) || !r.c[1] && !r.c[2] : r.c.length === 2 && (FALTA.test(r.c[1]) || antes.test(r.c[1]) || resto.test(r.c[1]))))) { const junta = virgula ? virgula === 1 : !en || R.some(r => r.c.length === 2) || R.some(r => /[^\d.-]/.test(r.c[1] + r.c[2])); if (junta) { R.forEach(r => r.c.length === 3 && r.c.splice(1, 2, r.c[1] && `${r.c[1]},${r.c[2]}`)); k = 2; } else k = 3; avisos.push({ t: 'duas', n: junta ? 1 : 2 }); mostra = disputa[0]; }
   // vírgula separando as colunas e também a casa decimal: "2026-01-01,10,5" com cabeçalho de duas colunas
   if (sep === ',' && cab && R.some(r => r.c.length === k + 1)) { R.forEach(r => { if (r.c.length === k + 1 && antes.test(r.c[k - 1]) && resto.test(r.c[k])) r.c.splice(k - 1, 2, `${r.c[k - 1]},${r.c[k]}`); }); avisos.push({ t: 'virgula' }); }
   R.forEach(r => { while (r.c.length > k && r.c[r.c.length - 1] === '') r.c.pop(); while (r.c.length < k) r.c.push(''); });
@@ -99,7 +100,7 @@ export function lerSerie(txt, { en = false, coluna = null, virgula = null } = {}
   const nome = nomeCol(iv), freq = sr?.freq; const serie = freq ? { freq, cada: sr.cada, ini: iso(L[0].t, { A: 'A', M: 'M', H: 'H' }[freq] || 'D') } : { rot: L.map((x, i) => x.rot || String(i + 1)) };
   if (sr?.uteis) serie.rot = [...L.map(x => iso(x.t, 'D')), ...proximosUteis(L[L.length - 1].t, Math.ceil(L.length / 4) + 1)];
   else if (!freq && iRot == null) serie.rot = Array.from({ length: L.length * 2 }, (_, i) => String(i + 1));
-  return { y: L.map(x => x.v), serie, nome: /^(valor|value|y|)$/i.test(nome) ? null : nome, vazios, avisos, coluna: iv, colunas: cand.map(i => ({ i, nome: nomeCol(i) || String(i + 1) })), amostra: L.filter(x => x.txt != null).slice(0, 3).map(x => ({ n: x.n, rot: x.rot, txt: x.txt, v: x.v })) };
+  return { y: L.map(x => x.v), serie, nome: /^(valor|value|y|)$/i.test(nome) ? null : nome, vazios, avisos, coluna: iv, colunas: cand.map(i => ({ i, nome: nomeCol(i) || String(i + 1) })), amostra: L.filter(x => x.txt != null).filter((x, i, a) => i < 2 || (mostra && !a.slice(0, 3).some(z => z.n === mostra) ? x.n === mostra : i === 2)).map(x => ({ n: x.n, rot: x.rot, txt: x.txt, v: x.v })) };
 }
 const exemplosMistura = (R, iv) => { const p = R.find(r => r.c[iv].includes('.')), c = R.find(r => r.c[iv].includes(',')); return { linhas: [p.n, c.n], valores: [p.c[iv], c.c[iv]] }; };
 const proximosUteis = (t, n) => { const o = []; while (o.length < n) { t += DIA; const s = new Date(t).getUTCDay(); if (s % 6) o.push(iso(t, 'D')); } return o; };
