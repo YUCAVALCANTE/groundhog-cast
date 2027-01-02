@@ -20,16 +20,17 @@ jobs:
           persist-credentials: false
       - name: Arquivos gerados em dia, respostas bem distribuídas, código e bancadas que rodam
         run: |
-          python3 -m pip install --quiet --break-system-packages numpy==2.0.2
+          python3 -m pip install --quiet --break-system-packages numpy==2.5.3 pandas==3.0.5 scipy==1.18.1 statsmodels==0.14.6
           python3 ferramentas/gerar_conteudo.py --conferir
           python3 ferramentas/gerar_paginas.py --conferir
+          python3 ferramentas/gerar_cadernos.py --conferir
           python3 ferramentas/conferir_respostas.py
           python3 ferramentas/conferir_codigo.py
           node ferramentas/conferir_bancadas.mjs
       - name: Sintaxe do JavaScript
         run: for f in js/*.js js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done
       - name: Manifest, ruleset e conteúdo são JSON válido
-        run: for f in manifest.webmanifest docs/github/ruleset-groundhog-cast.json conteudo/jogo.json conteudo/site.json; do python3 -m json.tool "$f" > /dev/null; done
+        run: for f in manifest.webmanifest docs/github/ruleset-groundhog-cast.json conteudo/jogo.json conteudo/site.json conteudo/series.json cadernos/prophet.ipynb cadernos/chronos.ipynb; do python3 -m json.tool "$f" > /dev/null; done
       - name: Textos nos dois idiomas
         run: node --experimental-default-type=module testes/textos.mjs
       - name: Tabela, código e certificado iguais aos do esquema.sql

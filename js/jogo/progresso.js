@@ -1,4 +1,4 @@
-// Groundhog.cast: regras de liberação e de domínio, num lugar só (o rolo, o sumário e a missão usam as mesmas).
+// Groundhog.cast: regras de liberação e de domínio, num lugar só (o mapa, o sumário e a missão usam as mesmas).
 import * as E from './estado.js';
 
 export const feita = id => !!E.estado().missoes[id]?.concluida;

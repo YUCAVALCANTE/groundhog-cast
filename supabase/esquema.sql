@@ -1,6 +1,7 @@
 -- Groundhog.cast: tabela do progresso na nuvem, no mesmo projeto Supabase dos outros jogos da Code Fauna
 -- (a conta é a mesma; cada jogo guarda o próprio progresso numa tabela).
--- Pressupõe o code-fauna-tudo.sql do hub já rodado (tabelas eventos, certificados e certificado_cursos).
+-- Pressupõe a base da Code Fauna já rodada (tabelas eventos, certificados e certificado_cursos, e o tempo mínimo do certificado).
+-- Não mexe na função emitir_certificado nem nas regras de tempo e de prova: só cadastra o curso.
 -- Rode no SQL Editor do Supabase (New query -> cole -> Run). Pode rodar de novo sem problema.
 
 ------------------------------------------------------------------------------------------
@@ -71,6 +72,8 @@ on conflict (jogo) do update set sigla = excluded.sigla, curso_pt = excluded.cur
   tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok,
   -- rodar de novo nunca rebaixa um mínimo que já tenha subido
   minimo = greatest(public.certificado_cursos.minimo, excluded.minimo);
+-- tempo mínimo entre a primeira gravação e o certificado: carga de 16 horas x 15 = 240 minutos (docs/certificados.md)
+update public.certificado_cursos set minutos_minimos = 240 where jogo = 'cast';
 
 ------------------------------------------------------------------------------------------
 -- 4. Métricas anônimas: a tabela eventos (code-fauna-tudo.sql) passa a aceitar jogo = 'cast', sem perder os

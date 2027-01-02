@@ -8,7 +8,7 @@
    python3 ferramentas/gerar_conteudo.py
    python3 ferramentas/gerar_paginas.py
    python3 ferramentas/conferir_respostas.py
-   python3 ferramentas/conferir_codigo.py        # precisa de numpy
+   python3 ferramentas/conferir_codigo.py        # precisa de numpy, pandas e statsmodels
    node ferramentas/conferir_bancadas.mjs
    ```
 
@@ -19,10 +19,11 @@
 
 - Todo texto em português e inglês. Linguagem simples; termo técnico explicado na hora.
 - Código é escrito uma vez, com nomes em português; o inglês sai do glossário de `ferramentas/conteudo.py`. Palavra nova precisa entrar lá.
-- Todo exercício de Python tem um começo que falha e uma solução que passa, nos dois idiomas. Toda bancada e todo céu têm uma solução conferida pelas contas de verdade.
+- Todo exercício de Python tem um começo que falha e uma solução que passa, nos dois idiomas. Toda bancada, cortina e disco têm uma solução conferida pelas contas de verdade.
 - Número que aparece numa explicação sai de uma conta que dá para repetir com os dados do repositório, nunca de cabeça.
-- O vermelho é da consulta e das vizinhas dela. Certo e errado se dizem com símbolo e tipo de traço.
-- Nenhum banco vetorial recomendado: pgvector aparece como exemplo aberto. Número citado vai com fonte e data em `js/jogo/paginas.js`.
+- Nenhuma previsão aparece sem a referência simples ao lado. Série real e série inventada são sempre identificadas.
+- No gráfico, real, previsto e palpite mudam de traço e de ponta, além da cor. Certo e errado se dizem com símbolo e borda.
+- Nenhum modelo é apresentado como o melhor: ganha quem erra menos naquela série, em várias datas. Número citado vai com fonte e data em `js/jogo/paginas.js`.
 
 O currículo segue o [GDD do Groundhog.cast](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/groundhog-cast.md).
 

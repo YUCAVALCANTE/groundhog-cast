@@ -1,7 +1,7 @@
 """Confere todo o código do conteúdo, nos dois idiomas, com o mesmo programa que roda no navegador (js/python/preludio.py).
 - exercício de Python: o código inicial não pode passar e a solução tem de passar;
 - código só de leitura: precisa ser Python válido.
-As bancadas e os céus são conferidos por ferramentas/conferir_bancadas.mjs.
+As bancadas são conferidos por ferramentas/conferir_bancadas.mjs.
 Uso: python3 ferramentas/conferir_codigo.py (pede numpy)"""
 import ast, json, runpy, sys
 from pathlib import Path

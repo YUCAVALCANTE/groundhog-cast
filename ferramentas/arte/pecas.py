@@ -104,7 +104,7 @@ def caixa(nome, papel, beira, esp, alt=5, tracejo=None, seed=1, fio=None):
     grava(r_*(1-g_)+hexa(papel)*g_, str(IMG/nome), al, 92)
 def molduras(_):
     CL = '#fffdf6'
-    caixa('cx-linha.webp', CL, None, 0, 4); caixa('cx-forte.webp', CL, AZ, 7, 5, seed=3); caixa('cx-certa.webp', '#f2f8e8', '#4f7a38', 7, 5, seed=5); caixa('cx-errada.webp', '#fdf1e9', '#b8402a', 5, 5, '#b8402a', seed=7); caixa('cx-pontos.webp', CL, None, 0, 4, AZ2, seed=9)
+    caixa('cx-linha.webp', CL, '#a9bac2', 5, 4); caixa('cx-forte.webp', CL, AZ, 7, 5, seed=3); caixa('cx-certa.webp', '#f2f8e8', '#4f7a38', 7, 5, seed=5); caixa('cx-errada.webp', '#fdf1e9', '#b8402a', 5, 5, '#b8402a', seed=7); caixa('cx-pontos.webp', CL, None, 0, 4, AZ2, seed=9)
     caixa('btn-linha.webp', CL, AZ, 9, 4, seed=13)
     # botões: uma fita de papel com dobra na ponta; três partes, o meio repete
     for nome, cor, dob in (('btn', '#a8431b', '#7c2f11'), ('btz', AZ, '#14233a')):
