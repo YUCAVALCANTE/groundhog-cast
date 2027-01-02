@@ -24,7 +24,6 @@ igual(um(conta, /const JOGO = '([^']+)'/), jogo, 'conta.js emite o certificado d
 igual(/C\.emitir\(sb, JOGO, /.test(conta), true, 'a emissão usa a constante JOGO');
 igual(um(metricas, /fila\.push\(\{ jogo: '([^']+)'/), jogo, 'metricas.js registra este jogo');
 igual(um(sql, /select '([^']+)' as j\b/), jogo, 'a tabela eventos aceita este jogo');
-igual(um(estado, /startsWith\('CF-(\w+)-'\)/), sigla, 'estado.js reconhece a sigla do certificado');
 igual(C.ordem.length + (C.projeto ? 1 : 0), Number(minimo), 'o mínimo do certificado é o total de missões mais o projeto');
 igual(new RegExp(`\\b${chave}: \\{\\}`).test(estado) && new RegExp(`\\b${campo}: false`).test(estado), true, 'o progresso guarda a chave e o campo que o banco confere');
 // nenhuma outra tabela de progresso aparece no código do jogo

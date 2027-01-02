@@ -90,7 +90,7 @@ export function cortina(ex) {
 export const ajuste = (ex, m) => forca(serie(ex.serie).y, m);
 export function disco(ex) {
   const sr = serie(ex.serie), y = sr.y.slice(-(ex.pontos || 84)), id = `ds${++n0}`; let m = ex.ini, mexeu = false;
-  const roda = h('div', { class: 'ds-roda' }), saida = h('output', { for: id, class: 'ds-n' }), entrada = h('input', { type: 'range', id, min: ex.min, max: ex.max, step: 1, value: m, oninput: () => { m = Number(entrada.value); mexeu = true; pintar(); } });
+  const roda = h('div', { class: 'ds-roda' }), saida = h('output', { for: id, class: 'ds-n' }), entrada = h('input', { type: 'range', id, 'aria-labelledby': `${id}-r`, min: ex.min, max: ex.max, step: 1, value: m, oninput: () => { m = Number(entrada.value); mexeu = true; pintar(); } });
   function pintar() {
     const lo = Math.min(...y), hi = Math.max(...y), voltas = Math.ceil(y.length / m), P = (i, v) => { const a = (i % m) / m * 2 * Math.PI - Math.PI / 2, r = 26 + (v - lo) / (hi - lo || 1) * 66; return [110 + r * Math.cos(a), 110 + r * Math.sin(a)]; }, f = Math.round(ajuste(ex, m) * 100);
     limpar(roda).append(s('svg', { viewBox: '0 0 220 220', role: 'img', 'aria-label': L(`Disco com ${m} partes. Encaixe de ${f}%.`, `Disc with ${m} parts. ${f}% fit.`) }, s('circle', { cx: 110, cy: 110, r: 104, class: 'ds-papel' }), Array.from({ length: m }, (_, i) => { const a = (i - .5) / m * 2 * Math.PI - Math.PI / 2; return s('line', { x1: 110 + 18 * Math.cos(a), y1: 110 + 18 * Math.sin(a), x2: 110 + 104 * Math.cos(a), y2: 110 + 104 * Math.sin(a), class: 'ds-risco' }); }),

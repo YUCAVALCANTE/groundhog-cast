@@ -47,15 +47,18 @@ ok(await p.locator('dialog.sair-dialogo[open]').count() === 1, 'o ✕ no meio da
 await p.locator('dialog.sair-dialogo button', { hasText: 'Continuar na missão' }).click();
 ok(await p.locator('dialog.sair-dialogo[open]').count() === 0 && /#\/missao\/m01a/.test(p.url()), 'continuar fecha o diálogo e fica na missão');
 
-// todas as missões, em ordem
-const tipos = new Set();
-for (const id of C.ordem) {
+// todas as missões, em ordem. PARTE=2/4 joga só um quarto delas, com as anteriores já feitas, para rodar em paralelo; a última parte segue até o fim
+const tipos = new Set(), [parte, de] = (process.env.PARTE || '1/1').split('/').map(Number), corte = k => Math.round(C.ordem.length * k / de);
+if (parte > 1) await p.evaluate(([k, ids]) => localStorage.setItem(k, JSON.stringify({ v: 1, xp: ids.length * 50, missoes: Object.fromEntries(ids.map(id => [id, { etapas: { 0: { pista: 0, demo: false } }, previsoes: {}, erros: [], passo: 0, concluida: true, concluidaEm: Date.now() }])) })), [CHAVE, C.ordem.slice(0, corte(parte - 1))]);
+if (parte > 1) await p.reload();
+for (const id of C.ordem.slice(corte(parte - 1), corte(parte))) {
   await jogarMissao(p, BASE, id, { aoExercicio: ex => tipos.add(ex.tipo) });
   const t1 = await p.locator('.fim h1').textContent();
   ok(t1.length > 4, `${id} concluída (${t1})`);
   ok(await botao(p, id === C.ordem.at(-1) ? 'Projeto final' : 'Próxima missão').count() === 1, `${id}: botão para seguir`);
 }
-ok(['escolha', 'multipla', 'classificar', 'ordenar', 'cacar', 'ceu', 'bancada', 'codigo', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
+if (parte < de) { ok(!erros.length, 'sem erros de JavaScript: ' + erros.join(' | ')); await b.close(); console.log(`jogo ${parte}/${de}: ${oks} verificações certas, ${falhas} falhas`); process.exit(falhas ? 1 : 0); }
+if (de === 1) ok(['escolha', 'multipla', 'classificar', 'ordenar', 'cacar', 'desenhar', 'cortina', 'disco', 'bancada', 'codigo', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
 const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), CHAVE);
 ok(C.ordem.length === 36 && C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 36 missões');
 ok(st.xp > 1000, `XP acumulado (${st.xp})`);
@@ -71,24 +74,27 @@ ok(await p.locator('.regra-mundo').count() === 12, 'caderno com as regras dos 12
 
 // projeto final e certificado
 await fazerProjeto(p, BASE);
-ok((await p.locator('.foco-corpo h1').textContent()).includes('no papel'), 'projeto final aprovado com as melhores decisões');
+ok((await p.locator('.foco-corpo h1').textContent()).includes('almanaque'), 'projeto final aprovado com as melhores decisões');
 await p.goto(`${BASE}#/conquistas`);
 ok(await p.locator('.selos li.ganho').count() >= 6, 'selos ganhos');
 await p.goto(`${BASE}#/certificado`);
 await p.locator('.certificado').waitFor();
 ok((await p.locator('.cert-texto').textContent()).includes('36 missões'), 'certificado com as 36 missões');
 
-// oficina livre: procurar por sentido, medir um método e levar o caderno, desenhar a própria tabela
-await p.goto(`${BASE}#/oficina`); await p.locator('.of-lista li').first().waitFor({ timeout: 30000 });
-ok(await p.locator('.of-lista li').count() === 8, 'a busca por sentido devolve oito textos');
-const antes = await p.locator('.of-lista').textContent(); await p.locator('.seg button', { hasText: 'Português' }).last().click(); await p.waitForFunction(a => document.querySelector('.of-lista')?.textContent !== a, antes, { timeout: 30000 });
-await p.locator('#of-f').fill('zzzz'); ok(/Nenhum texto/.test(await p.locator('.of-res').first().textContent()), 'filtro sem resultado avisa'); await p.locator('#of-f').fill('');
-for (const c of await p.locator('.oficina .ms-campo').all()) await c.locator('input').first().check();
+// oficina livre: prever a própria série, levar os arquivos, rodar uma bancada solta e desafiar o palpite
+await p.goto(`${BASE}#/oficina`); await p.locator('.oficina .tab-papel .of-met').first().waitFor();
+ok(await p.locator('.oficina .tab-papel .of-met').count() === 9, 'a oficina compara nove métodos');
+const baixa = async rot => { const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.oficina button', { hasText: rot }).first().click()]); return d; };
+ok((await baixa('Baixar a previsão')).suggestedFilename() === 'previsao-groundhog.csv', 'baixa a previsão em CSV');
+ok((await baixa('Levar para o Python')).suggestedFilename() === 'previsao.py', 'baixa o código em Python');
+const prever = async txt => { await p.locator('#of-csv').fill(txt); await p.locator('.oficina .btn', { hasText: /^Prever$/ }).click(); };
+await prever('1\n2\n3'); ok(/12 valores/.test(await p.locator('.of-res .retorno.aviso').textContent()), 'série curta demais avisa');
+await prever('10\n11\nabc\n' + '5\n'.repeat(12)); ok(/linha 3/.test(await p.locator('.of-res .retorno.aviso').textContent()), 'texto no meio: diz qual linha');
+await prever(Array.from({ length: 40 }, (_, i) => `2026-01-${i + 1};${i === 9 ? '' : [10, 20, 30, 40][i % 4] + ',5'}`).join('\n'));
+ok(/1 vazio/.test(await p.locator('.of-res').first().textContent()) && await p.locator('#of-m').inputValue() === '4', 'vírgula decimal, valor vazio e ciclo de 4 reconhecidos');
 await p.locator('.oficina .ms-soltar').click(); await p.locator('.oficina .bc-tab').waitFor({ timeout: 60000 });
-{ const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.oficina button', { hasText: 'CSV' }).first().click()]); ok(/^groundhog-cast-.*\.csv$/.test(d.suggestedFilename()), 'baixa o caderno em CSV'); }
-await p.locator('#of-csv').fill('a;b\n1;2'); await p.locator('.oficina button', { hasText: /^Desenhar$/ }).click(); ok(await p.locator('.of-res .retorno.aviso').count() === 1, 'tabela curta demais avisa');
-await p.locator('.oficina button', { hasText: 'frutas' }).click(); await p.locator('.of-des svg').waitFor(); ok(await p.locator('.of-des circle').count() === 12, 'a tabela das frutas vira desenho');
-{ const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.oficina button', { hasText: 'PNG' }).click()]); ok(/\.png$/.test(d.suggestedFilename()), 'baixa o desenho em PNG'); }
+ok(/^groundhog-prever\.csv$/.test((await baixa('Baixar o caderno')).suggestedFilename()), 'baixa o caderno em CSV');
+await p.locator('.oficina .dz-abrir').click(); ok(/[1]/.test(await p.locator('.of-placar').textContent()), 'o placar contra o palpite conta a rodada');
 for (const r of ['marmota', 'fontes']) { await p.goto(`${BASE}#/${r}`); await p.locator('.papel h1').waitFor(); ok(await p.locator('.papel a[href^="https://"]').count() >= 2, `${r}: página com fontes`); }
 
 // mexer no código enquanto o Python ainda roda: vale o que está escrito, não o resultado velho

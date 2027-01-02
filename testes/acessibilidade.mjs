@@ -1,5 +1,5 @@
 // Auditoria de acessibilidade do Groundhog.cast: axe-core (WCAG 2.0, 2.1 e 2.2, A e AA, mais boas práticas) em todas
-// as telas (início, mundo, caderno, selos, certificado, revisão, diagnóstico, projeto final, cada tipo de pergunta: céu, bancada,
+// as telas (início, mundo, caderno, selos, certificado, revisão, diagnóstico, projeto final, cada tipo de pergunta: desenho, cortina, disco, bancada,
 // diff e Python incluídos), no computador (1280 × 900), no iPhone 13 e em 320 px, em português e inglês; também confere
 // rolagem lateral, alvos de toque de pelo menos 24 px e o modo sem movimento. O jogo só entra com zero problemas.
 // Uso: node testes/acessibilidade.mjs http://localhost:8765/ [0, 1 ou 2: só computador, iPhone ou 320 px]
@@ -19,7 +19,7 @@ const SEMENTE = { v: 1, ajustes: { textoMaior: false, contraste: false, animacoe
 
 // uma missão por tipo de exercício, para auditar cada tela de pergunta
 const alvos = [];
-for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'numero', 'cacar', 'ceu', 'bancada', 'codigo']) {
+for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'numero', 'cacar', 'desenhar', 'cortina', 'disco', 'bancada', 'codigo']) {
   for (const id of C.ordem) {
     const k = C.missoes[id].etapas.findIndex(e => e.tipo === tipo);
     if (k >= 0) { alvos.push({ tipo, id, k }); break; }

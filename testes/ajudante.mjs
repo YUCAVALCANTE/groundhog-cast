@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const C = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/jogo.json'), 'utf8'));
+export const S = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/series.json'), 'utf8'));
 const tx = (o, l = 'pt') => typeof o === 'string' ? o : o[l];
 const limpa = s => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
@@ -33,10 +34,17 @@ export async function responder(p, ex, certo = true) {
   } else if (ex.tipo === 'cacar') {
     const marcas = corpo.locator('.df-cacar input'), txt = ex.linhas.map(l => typeof l === 'string' ? l : l.pt), dif = txt.some(l => /^[+-]/.test(l) && !l.startsWith('--')), muda = txt.map((l, i) => [l, i]).filter(([l]) => dif ? /^[+-]/.test(l) : l.trim()).map(([, i]) => i);
     for (const i of certo ? ex.alvos : [muda.find(i => !ex.alvos.includes(i))]) await marcas.nth(muda.indexOf(i)).check();
-  } else if (ex.tipo === 'ceu') {
-    // toca nas aves (ou abre as regiões, ou voa pelas ligações) na ordem da solução; errado = mede só a mais distante
-    const alvo = ex.modo === 'regioes' ? corpo.locator('.ceu-regs button') : corpo.locator('.ave-bt');
-    for (const i of certo ? ex.solucao : [ex.modo ? ex.solucao[0] : ex.pontos.length - 1]) await alvo.nth(i).click();
+  } else if (ex.tipo === 'desenhar') {
+    // põe cada régua no valor que de fato aconteceu (errado = tudo no mínimo) e abre a cortina
+    const y = S.series[ex.serie].y, q = ex.cortes || 4, o = y.length - (ex.pula || 0) - ex.h - (q - 1) * (ex.passo ?? ex.h), rs = corpo.locator('.dz-regua input');
+    if (!await rs.first().isEnabled()) { for (let k = 0; k < q; k++) await corpo.locator('.dz-abrir').click().then(() => k < q - 1 && corpo.locator('.dz-abrir').click()); } // dá a volta até a primeira data
+    for (let k = 0; k < ex.h; k++) { const r = rs.nth(k), lo = +await r.getAttribute('min'), hi = +await r.getAttribute('max'); await r.fill(String(certo ? Math.round(Math.min(hi, Math.max(lo, y[o + k]))) : lo)); }
+    await corpo.locator('.dz-abrir').click();
+  } else if (ex.tipo === 'cortina') {
+    for (let g = 0; g < 40 && await corpo.locator('.ct-abrir').isEnabled(); g++) await corpo.locator('.ct-abrir').click();
+    await corpo.locator('.dz input[type=radio]').nth(certo ? ex.certa : (ex.certa + 1) % ex.metodos.length).check();
+  } else if (ex.tipo === 'disco') {
+    await corpo.locator('.ds-cont input').fill(String(certo ? ex.certo : ex.certo + 1));
   } else if (ex.tipo === 'bancada') {
     // prevê, escolhe e roda cada configuração da solução, como uma pessoa
     if (ex.prever) { const pv = corpo.locator('.prever input').first(); if (await pv.isEnabled()) await corpo.locator('.prever input').nth(ex.prever.certa).check(); }
@@ -59,7 +67,7 @@ export async function cdn(ctx, { cair = false } = {}) {
   await ctx.route('https://cdn.jsdelivr.net/**', r => {
     const f = !cair && path.join(pasta, new URL(r.request().url()).pathname.split('/').pop());
     if (!f || !fs.existsSync(f)) return r.abort();
-    const tipo = { js: 'text/javascript', wasm: 'application/wasm', json: 'application/json' }[f.split('.').pop()] || 'application/octet-stream';
+    const tipo = { js: 'text/javascript', mjs: 'text/javascript', wasm: 'application/wasm', json: 'application/json' }[f.split('.').pop()] || 'application/octet-stream';
     return r.fulfill({ path: f, contentType: tipo, headers: { 'access-control-allow-origin': '*' } });
   });
 }

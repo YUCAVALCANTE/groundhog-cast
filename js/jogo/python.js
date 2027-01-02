@@ -8,7 +8,7 @@ export const TEMPO = 12000; // conta só depois de começar a rodar; o download 
 function desligar() { W?.terminate(); W = null; espera.forEach(p => clearTimeout(p.t)); espera.clear(); }
 function trabalhador() {
   if (W) return W;
-  W = new Worker(new URL('../python/trabalhador.js', import.meta.url));
+  W = new Worker(new URL('../python/trabalhador.js', import.meta.url), { type: 'module' });
   W.onmessage = e => {
     const p = espera.get(e.data.id);
     if (!p) return;

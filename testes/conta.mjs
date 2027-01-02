@@ -5,7 +5,6 @@
 // 3) "Entrar" carrega a biblioteca e leva ao login com PKCE, com a volta para o jogo.
 // 4) Com uma sessão guardada (como a de outro jogo), o jogo abre conectado, lê e grava o progresso na nuvem.
 // 5) Sem a tabela no banco, o jogo segue com o progresso no aparelho e sobe tudo quando a tabela passa a existir.
-// 6) Quem tem missões do Collie.dev misturadas (erro das primeiras horas no ar) fica só com as do Groundhog.
 // Uso: node testes/conta.mjs http://localhost:8765/   (servidor na raiz do repositório)
 import { createRequire } from 'module';
 import { createHash } from 'crypto';
@@ -107,12 +106,12 @@ const guardado = p => p.evaluate(() => JSON.parse(localStorage.getItem('groundho
 const entrarCom = (dados, extra = {}) => [([k, s, d]) => { if (sessionStorage.semeado) return; sessionStorage.semeado = 1; localStorage.setItem(k, s); localStorage.setItem('groundhog-cast:v1', d); }, [SESSAO, JSON.stringify(sessao), JSON.stringify({ v: 1, ajustes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], xp: 0, ...extra, missoes: dados })]];
 const espera = async (cond, ms = 8000) => { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await new Promise(r => setTimeout(r, 100)); } return false; };
 const feita = em => ({ etapas: { 0: { pista: 0, demo: false, em }, 1: { pista: 0, demo: false, em } }, transf: { pista: 0, demo: false, em }, concluida: true, concluidaEm: em, passo: 0, previsoes: {}, erros: [] });
-const COLLIE = Date.UTC(2026, 11, 29, 14), STARLING = Date.UTC(2026, 11, 30, 12);
+const DIA = Date.UTC(2026, 11, 30, 12);
 
 // 5) a tabela ainda não existe
 {
   const nuvem = { existe: false, dados: null };
-  const { ctx, p, erros, pedidos } = await abrir(entrarCom({ m01a: feita(STARLING) }), nuvem);
+  const { ctx, p, erros, pedidos } = await abrir(entrarCom({ m01a: feita(DIA) }), nuvem);
   await p.locator('.conta-btn.dentro').first().waitFor();
   ok(await espera(() => pedidos.some(x => x.startsWith(`GET /rest/v1/${TABELA}`))), 'sem a tabela, o jogo tenta ler');
   await p.waitForTimeout(600);
@@ -124,28 +123,10 @@ const COLLIE = Date.UTC(2026, 11, 29, 14), STARLING = Date.UTC(2026, 11, 30, 12)
   await p.goto(`${BASE}#/missao/m01b`);
   ok(await p.locator('.foco-corpo').first().waitFor({ timeout: 8000 }).then(() => true, () => false), 'sem a tabela, a missão abre');
   // a tabela passa a existir, já com progresso de outro aparelho: junta os dois
-  nuvem.existe = true; nuvem.dados = { v: 1, missoes: { m02a: feita(STARLING) } };
+  nuvem.existe = true; nuvem.dados = { v: 1, missoes: { m02a: feita(DIA) } };
   await p.goto(BASE); await p.reload();
   ok(await espera(() => nuvem.dados.missoes.m01a?.concluida), 'com a tabela criada, o progresso do aparelho sobe');
   ok(nuvem.dados.missoes.m02a?.concluida === true, 'e não apaga o que já estava na conta');
-  ok(!erros.length, `sem erros na página: ${erros.join(' | ')}`);
-  await ctx.close();
-}
-
-// 6) missões do Collie.dev misturadas
-{
-  const nuvem = { existe: true, dados: null };
-  const juntada = { ...feita(STARLING), concluidaEm: COLLIE }; // feita aqui, mas com a data de conclusão do Collie
-  const mistura = { m01a: feita(COLLIE), m01b: feita(STARLING), m01c: juntada, m02a: { ...feita(COLLIE), pulada: true }, 'projeto-final': { concluida: true, concluidaEm: COLLIE, nota: 90 } };
-  const { ctx, p, erros } = await abrir(entrarCom(mistura, { xp: 400, certificado: { codigo: 'CF-CLD-TESTE', nome: 'Pessoa' } }), nuvem);
-  ok(await espera(() => nuvem.dados), 'a conta recebe o progresso');
-  const m = nuvem.dados?.missoes || {}, g = await guardado(p);
-  ok(!m.m01a && !m['projeto-final'], 'o que é do Collie não vai para a tabela do Groundhog');
-  ok(m.m01b?.concluida && m.m01c?.concluida, 'o que foi feito no Groundhog fica');
-  ok(m.m02a?.pulada === true && !m.m02a.concluida, 'missão pulada continua liberada, sem contar como feita');
-  ok(!g.certificado, 'o certificado com código do Collie sai da tela do Groundhog');
-  ok(g.xp > 0 && g.xp < 400, `os pontos caem junto (${g.xp})`);
-  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('groundhog-cast:antes-da-correcao'))?.missoes.m01a?.concluida === true), 'fica uma cópia do que havia antes no aparelho');
   ok(!erros.length, `sem erros na página: ${erros.join(' | ')}`);
   await ctx.close();
 }

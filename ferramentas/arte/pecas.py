@@ -98,11 +98,14 @@ def caixa(nome, papel, beira, esp, alt=5, tracejo=None, seed=1, fio=None):
     if beira: R.camada(torto(9, 8, 228, 226, 1.8, seed), beira, alt, borda=.7); R.camada(torto(9+esp, 8+esp, 228-esp, 226-esp, 1.2, seed+1), papel, 2, borda=.6, sombra=.3)
     else: R.camada(torto(9, 8, 228, 226, 1.8, seed), papel, alt, borda=.9)
     if tracejo: R.tinta(f'<rect x="{13+esp}" y="{12+esp}" width="{211-2*esp}" height="{210-2*esp}" rx="3" fill="none" stroke="{tracejo}" stroke-width="2.4" stroke-dasharray="9 7"/>')
-    sai(R, nome, 90)
+    # o miolo fica liso: ele estica com a caixa, e o grão viraria risco
+    r_, al = R.fim(); g_ = np.clip((np.minimum.reduce([*np.meshgrid(np.minimum(np.arange(240), 239-np.arange(240)), np.minimum(np.arange(240), 239-np.arange(240)))])-(14+esp))/8, 0, 1)[..., None]
+    if tracejo: g_ = g_*(np.minimum.reduce([*np.meshgrid(np.minimum(np.arange(240), 239-np.arange(240)), np.minimum(np.arange(240), 239-np.arange(240)))]) > 24)[..., None]
+    grava(r_*(1-g_)+hexa(papel)*g_, str(IMG/nome), al, 92)
 def molduras(_):
     CL = '#fffdf6'
     caixa('cx-linha.webp', CL, None, 0, 4); caixa('cx-forte.webp', CL, AZ, 7, 5, seed=3); caixa('cx-certa.webp', '#f2f8e8', '#4f7a38', 7, 5, seed=5); caixa('cx-errada.webp', '#fdf1e9', '#b8402a', 5, 5, '#b8402a', seed=7); caixa('cx-pontos.webp', CL, None, 0, 4, AZ2, seed=9)
-    caixa('btn-linha.webp', CL, AZ, 5, 4, seed=13)
+    caixa('btn-linha.webp', CL, AZ, 9, 4, seed=13)
     # botões: uma fita de papel com dobra na ponta; três partes, o meio repete
     for nome, cor, dob in (('btn', '#a8431b', '#7c2f11'), ('btz', AZ, '#14233a')):
         R = solta(360, 72, 1.5, seed=4); R.camada(Z([(10,14),(30,10),(30,62),(4,66),(14,40)]), dob, 3, borda=.7); R.camada(Z([(350,14),(330,10),(330,62),(356,66),(346,40)]), dob, 3, borda=.7); R.camada(torto(22, 5, 338, 60, 1.3, 11, 22), cor, 4, borda=.8); im = sai(R, '../ferramentas/arte/.bt.png')

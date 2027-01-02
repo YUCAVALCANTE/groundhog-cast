@@ -6,7 +6,7 @@ let pronto = null, rodar = null, py = null;
 const tem = new Set();
 
 async function iniciar() {
-  importScripts(BASE + 'pyodide.js');
+  const { loadPyodide } = await import(BASE + 'pyodide.mjs'); // importado aqui dentro, e não no topo: assim a regra de segurança da página continua só com 'self'
   py = await loadPyodide({ indexURL: BASE, jsglobals: { setTimeout: (...a) => setTimeout(...a), clearTimeout: n => clearTimeout(n), Object } });
   await py.loadPackage('numpy');
   const r = await fetch(new URL('preludio.py', self.location.href));
