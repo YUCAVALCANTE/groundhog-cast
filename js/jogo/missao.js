@@ -12,11 +12,41 @@ import { dominio, liberada } from './progresso.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
-const FALAS_OK = [
-  () => L('Isso. E você sabe dizer por quê, que é a parte que conta.', 'That\'s it. And you can say why, which is the part that counts.'),
-  () => L('Boa! Essa página ficou de pé.', 'Nice! That page is standing.'),
-  () => L('Vale para qualquer série, não só para esta.', 'It holds for any series, not just this one.'),
-];
+// falas sorteadas, sem repetir as últimas: [acertou sozinho], [acertou depois de abrir o raciocínio], [errou]
+const FALAS = {
+  ok: () => [
+    L('Isso. E você sabe dizer por quê, que é a parte que conta.', 'That\'s it. And you can say why, which is the part that counts.'),
+    L('Boa! Essa página ficou de pé.', 'Nice! That page is standing.'),
+    L('Vale para qualquer série, não só para esta.', 'It holds for any series, not just this one.'),
+    L('Acertou mais que eu em fevereiro.', 'You did better than I do in February.'),
+    L('Vou sublinhar essa no caderno.', 'I\'m underlining that one in the notebook.'),
+    L('Viu? Nem precisou olhar a própria sombra.', 'See? You didn\'t even need to look at your shadow.'),
+    L('O Seu Alce balançou a galhada. Para ele, isso é aplauso.', 'Mr. Moose shook his antlers. Coming from him, that\'s applause.'),
+    L('A Prefeita perguntou se você faz discurso também.', 'The Mayor asked if you do speeches too.'),
+    L('A Sombra saiu resmungando. Bom sinal.', 'The Shadow left grumbling. Good sign.'),
+    L('Essa eu levei três invernos para aprender.', 'That one took me three winters to learn.'),
+    L('Certo, e sem espiar atrás da cortina.', 'Right, and without peeking behind the curtain.'),
+    L('Dobra bem feita. Pode virar a página.', 'A well-made fold. Turn the page.'),
+  ],
+  demo: () => [
+    L('Agora você já viu o caminho. Na próxima, tente antes de abrir.', 'Now you\'ve seen the way. Next time, try before opening it.'),
+    L('Ler a solução também ensina. Ela volta na revisão, para você fazer sem ajuda.', 'Reading the solution teaches too. It comes back in review, for you to do unaided.'),
+    L('Anotado, com ajuda. Eu também copiei muita coisa antes de entender.', 'Noted, with help. I copied a lot of things before I understood them too.'),
+  ],
+  nao: () => [
+    L('Erro anotado é erro que ensina. Leia o motivo e tente outra vez.', 'A mistake written down is one that teaches. Read the reason and try again.'),
+    L('Ainda não. Eu erro em público todo ano, e continuo aqui.', 'Not yet. I get it wrong in public every year, and I\'m still here.'),
+    L('Quase todo mundo escorrega nessa neve. Leia o motivo.', 'Nearly everyone slips on this snow. Read the reason.'),
+    L('A Sombra gostou da resposta. Isso costuma ser mau sinal.', 'The Shadow liked that answer. That\'s usually a bad sign.'),
+    L('Volte uma dobra e olhe de novo, sem pressa.', 'Go back one fold and look again, no rush.'),
+    L('O Seu Alce fez cara de “hum”. Vale reler o enunciado.', 'Mr. Moose made a “hmm” face. It\'s worth rereading the question.'),
+  ],
+};
+const ditas = {};
+function sortear(tipo) {
+  const f = FALAS[tipo](), d = ditas[tipo] ||= [], livres = f.map((_, i) => i).filter(i => !d.includes(i)), i = livres[Math.floor(Math.random() * livres.length)];
+  d.push(i); while (d.length > f.length / 2) d.shift(); return f[i];
+}
 
 export function telaMissao(C, raiz, id) {
   const mi = Object.hasOwn(C.missoes, id || '') ? C.missoes[id] : null;
@@ -57,6 +87,7 @@ export function telaMissao(C, raiz, id) {
   }
 
   function exercicio(ex, transf, indice) {
+    const fica = c => c.tipo === 'caderno' || c.depois; // o caderno do Colab e a tabela completa só entram depois do acerto
     const x = montarExercicio(ex), lab = ['bancada', 'desenhar', 'cortina', 'disco', 'codigo'].includes(ex.tipo);
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
@@ -64,7 +95,7 @@ export function telaMissao(C, raiz, id) {
     const certezaEl = lab ? null : h('fieldset', { class: 'certeza', hidden: true }, h('legend', {}, t('certeza')),
       [1, 2, 3].map(k => { const i = `cz-${k}`; return h('label', { for: i, class: 'cz' }, h('input', { type: 'radio', name: 'certeza', id: i, value: String(k), class: 'visualmente-oculto', onchange: () => { certeza = k; } }), h('span', {}, t(`certeza${k}`))); }));
     limpar(F.corpo).append(kicker(transf ? t('casoNovo') : null), rico(ex.enunciado, 'h1', { tabindex: '-1' }), transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
-      ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null, (ex.contexto || []).map(contexto), x.el,
+      ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null, (ex.contexto || []).filter(c => !fica(c)).map(contexto), x.el,
       certezaEl, retorno);
     // a pergunta de certeza só aparece depois que a pessoa mexe na resposta (uma coisa de cada vez)
     if (certezaEl) ['change', 'input', 'click'].forEach(e => x.el.addEventListener(e, () => { if (!resolvido) certezaEl.hidden = false; }));
@@ -107,8 +138,8 @@ export function telaMissao(C, raiz, id) {
         E.registrarEtapa(id, indice, { pista, demo, transf });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok';
-        limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')), certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null, r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica));
-        dizer(FALAS_OK[((Number(indice) || 0) + (transf ? 2 : 0)) % 3]()); reagir('feliz'); som.certo();
+        limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')), certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null, r.porque ? rico(r.porque) : null, demo ? null : ricoBlocos(ex.explica), (ex.contexto || []).filter(fica).map(contexto));
+        dizer(sortear(demo ? 'demo' : 'ok')); reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'tinta', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus({ preventScroll: true });
       } else {
@@ -116,9 +147,9 @@ export function telaMissao(C, raiz, id) {
         retorno.className = 'retorno nao';
         const dar = pista === 0;
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')), certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
-          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, dar ? dica(0) : null);
+          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, r.motivos?.length ? h('ul', { class: 'motivos' }, r.motivos.map(([a, b]) => h('li', {}, rico(a, 'b'), ' ', rico(b, 'span')))) : null, dar ? dica(0) : null);
         if (dar) { pista = 1; bDica.textContent = rotDica(); }
-        dizer(L('Erro anotado é erro que ensina. Leia o motivo e tente outra vez.', 'A mistake written down is one that teaches. Read the reason and try again.')); reagir('preocupa'); som.erro();
+        dizer(sortear('nao')); reagir('preocupa'); som.erro();
       }
       mostrar(retorno); anunciar(retorno.textContent);
     }

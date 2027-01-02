@@ -114,9 +114,9 @@ def escolha(enunciado, opcoes, explica, pistas, contexto=None, apoio=None):
                  opcoes=[{"texto": t, "certa": c, "porque": dois(p)} for t, c, p in opcoes])
 
 def multipla(enunciado, opcoes, explica, pistas, contexto=None, apoio=None):
-    """opcoes = [(texto, certa)]"""
-    assert any(c for _, c in opcoes) and not all(c for _, c in opcoes), enunciado
-    return _base("multipla", enunciado, explica, pistas, contexto, apoio=apoio, opcoes=[{"texto": t, "certa": c} for t, c in opcoes])
+    """opcoes = [(texto, certa)] para as certas e (texto, False, porque) para as erradas: o porquê aparece quando a pessoa marca por engano."""
+    assert any(o[1] for o in opcoes) and not all(o[1] for o in opcoes) and all(o[1] or len(o) == 3 for o in opcoes), enunciado
+    return _base("multipla", enunciado, explica, pistas, contexto, apoio=apoio, opcoes=[{"texto": t, "certa": c, **({"porque": dois(p[0])} if p else {})} for t, c, *p in opcoes])
 
 def classificar(enunciado, categorias, itens, explica, pistas, contexto=None, apoio=None):
     """categorias = [(id, nome)]; itens = [(texto, id)]"""
@@ -186,7 +186,7 @@ def termo(t, d): return {"t": t, "d": d}
 
 def missao(id, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, desafio=False):
     assert quem in ("groundhog", "raposa", "alce")
-    assert len(etapas) == 2 and all(r["tipo"] == "escolha" for r in revisao) and revisao, id
+    assert len(etapas) in (2, 3) and all(r["tipo"] == "escolha" for r in revisao) and revisao, id
     d = {"id": id, "mundo": int(id[1:3]), "titulo": titulo, "quem": quem, "abertura": abertura, "ideia": ideia, "termos": termos,
          "etapas": etapas, "transf": transf, "regra": regra, "revisao": revisao}
     if desafio: d["desafio"] = True

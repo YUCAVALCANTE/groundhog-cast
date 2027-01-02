@@ -106,8 +106,8 @@ dialog { border: 5px solid #0000; border-image: url(../img/cx-forte.webp) 40 fil
 @media (max-width: 720px) { .of-campos { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .bc-tab { font-size: .84rem; } .bc-tab th, .bc-tab td { padding-inline: .28rem; } .bc-tab thead th { font-size: .92rem; line-height: 1.1; } .ms-ops label { white-space: normal; } }
 /* linhas do SQL: escolher é uma marca; depois de verificar, ela vira ✓ ou ✕ no mesmo lugar */
-.df-c input[type=checkbox]:not(.visualmente-oculto) { border-radius: 50%; width: 26px; height: 26px; } .df-c input[type=checkbox]:not(.visualmente-oculto):checked { background: radial-gradient(circle, var(--forte) 0 48%, #0000 54%); } .df-c input[type=checkbox]:not(.visualmente-oculto):checked::before { content: none; }
-.df-l.certa .df-c input[type=checkbox]:not(.visualmente-oculto), .df-l.errada .df-c input[type=checkbox]:not(.visualmente-oculto) { background: none; border-color: #0000; } .df-l.certa .df-c input[type=checkbox]:not(.visualmente-oculto)::before { content: '✓'; color: var(--bom); font: 700 2.1rem/26px var(--tx, sans-serif); } .df-l.errada .df-c input[type=checkbox]:not(.visualmente-oculto)::before { content: '✕'; color: var(--mau); font: 700 2.1rem/26px var(--tx, sans-serif); }
+.df-c input:not(.visualmente-oculto) { border-radius: 50%; width: 26px; height: 26px; } .df-c input:not(.visualmente-oculto):checked { background: radial-gradient(circle, var(--forte) 0 48%, #0000 54%); } .df-c input:not(.visualmente-oculto):checked::before { content: none; }
+.df-l.certa .df-c input:not(.visualmente-oculto), .df-l.errada .df-c input:not(.visualmente-oculto) { background: none; border-color: #0000; } .df-l.certa .df-c input:not(.visualmente-oculto)::before { content: '✓'; color: var(--bom); font: 700 2.1rem/26px var(--tx, sans-serif); } .df-l.errada .df-c input:not(.visualmente-oculto)::before { content: '✕'; color: var(--mau); font: 700 2.1rem/26px var(--tx, sans-serif); }
 .bc-tab .larga { min-width: 7.4rem; } .falta-xp { margin: 0; } .cert-pe img:first-child { background: var(--folha); border-radius: 50%; }
 @media (max-width: 1020px) { .guia { margin-top: 1.6rem; } }
 @media (max-width: 720px) {
@@ -117,7 +117,7 @@ dialog { border: 5px solid #0000; border-image: url(../img/cx-forte.webp) 40 fil
   .of-metodos { flex-wrap: nowrap; overflow-x: auto; margin-right: -1rem; padding: 4px 2.4rem 4px 4px; } .of-met { flex: none; white-space: nowrap; }
 }
 .cz input:checked + span, .gaveta-op input:checked + span, .seg [aria-pressed=true] { background-size: 20px 100%, 16px 100%, calc(100% - 32px) 100%; background-position: 0 0, 100% 0, 18px 0; }
-.df-c input[type=checkbox]:not(.visualmente-oculto) { margin-right: .4rem; }
+.df-c input:not(.visualmente-oculto) { margin-right: .4rem; }
 @media (max-width: 720px) { .tr-aqui { top: 2%; font-size: 1rem; } .trechos { margin-top: 1.7rem; } .certificado { background-size: auto 110px; } }
 @media (max-width: 720px) { .bc-tab tbody tr { position: relative; padding-left: 2rem; } .bc-tab tbody th { position: absolute; left: .4rem; top: .55rem; } }
 
@@ -241,3 +241,4 @@ input[type=range] { appearance: none; height: 44px; background: none; cursor: po
 .foco-topo { container: topo / inline-size; } @container topo (max-width: 68rem) { .foco-topo:has(.fb-passo:nth-child(10)) :is(.marca, .fb-palavra) { display: none; } }
 @media (max-width: 860px) { html.texto-maior .mes-curto { display: inline; white-space: nowrap; } html.texto-maior .mes-longo { display: none; } }
 @media (max-width: 480px) { html.texto-maior .alma-tab .mes-longo { display: inline; } html.texto-maior .alma-tab .mes-curto { display: none; } }
+.df-c input[type=checkbox]:not(.visualmente-oculto) { border-radius: 4px; } .df-c input[type=checkbox]:not(.visualmente-oculto):checked { background: linear-gradient(var(--forte), var(--forte)) 50% / 60% 60% no-repeat; } .motivos { margin: .4rem 0; padding-left: 1.1rem; } .motivos li { margin: .25rem 0; }

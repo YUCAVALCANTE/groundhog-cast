@@ -24,7 +24,7 @@ export function cacar(ex) {
   const lista = h('div', { class: 'df df-cacar', role: 'group', 'aria-label': L(`Linhas de ${arq}: marque`, `Lines of ${arq}: mark`) }, ex.linhas.map((o, i) => {
     const l = tx(o), corpo = h('code', {}, colorir(l || ' ', LING(arq)));
     if (!l.trim()) return h('div', { class: 'df-l' }, h('span', { class: 'df-c' }), corpo);
-    const id = `dl${n}-${i}`, c = h('input', { type: 'checkbox', id, onchange: () => lista.querySelectorAll('.certa,.errada').forEach(x => x.classList.remove('certa', 'errada')) }); caixas[i] = c;
+    const id = `dl${n}-${i}`, c = h('input', { type: ex.alvos.length === 1 ? 'radio' : 'checkbox', name: `dl${n}`, id, onchange: () => lista.querySelectorAll('.certa,.errada').forEach(x => x.classList.remove('certa', 'errada')) }); caixas[i] = c;
     return h('div', { class: 'df-l df-m' }, h('span', { class: 'df-c' }, c), h('label', { for: id }, corpo));
   }));
   return {
