@@ -1,0 +1,47 @@
+// Confere como a oficina entende os números que a pessoa cola. Uso: node testes/leitura.mjs
+import { lerSerie, preencher } from '../js/jogo/leitura.js';
+let falhas = 0, n = 0;
+const ok = (c, o, r) => { n++; if (!c) { falhas++; console.log(`✗ ${o}`, JSON.stringify(r)?.slice(0, 200)); } };
+const v = (q, f) => Array.from({ length: q }, (_, i) => f(i)).join('\n'), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const dia = i => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), mes = i => `${2024 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
+const lido = (o, txt, y, aviso = null, op) => { const r = lerSerie(txt, op); ok(r.y && igual(r.y.slice(0, y.length), y) && (aviso ? r.avisos.some(a => a.t === aviso) : !r.avisos.length), o, r); return r; };
+const erra = (o, txt, erro, mais = {}) => { const r = lerSerie(txt); ok(r.erro === erro && Object.entries(mais).every(([k, x]) => igual(r[k], x)), o, r); };
+const en = { en: true };
+lido('um por linha', v(14, i => i + 1), [1, 2, 3]);
+lido('vírgula decimal', v(14, i => `${i * 3},${i % 10}`), [0, 3.1, 6.2]);
+lido('data e vírgula decimal', 'data;valor\n' + v(14, i => `${dia(i)};${i},5`), [.5, 1.5]);
+ok(lido('CSV em inglês', 'date,sales\n' + v(14, i => `${dia(i)},${i}.5`), [.5, 1.5], null, en).nome === 'sales', 'nome da coluna');
+lido('CSV com aspas', 'data,valor\n' + v(14, i => `${dia(i)},"1.${100 + i},5"`), [1100.5, 1101.5]);
+lido('vírgula nos dois papéis', 'data,valor\n' + v(14, i => `${dia(i)},${i},5`), [.5, 1.5], 'virgula');
+lido('milhar em português', v(14, i => `1.${200 + i}`), [1200, 1201], 'milhar');
+lido('milhar em inglês', v(14, i => `1,${200 + i}`), [1200, 1201], 'milhar', en);
+lido('sinal de menos tipográfico', v(14, i => `−${i + 1},5`), [-1.5, -2.5]);
+lido('reais com milhar', v(14, i => `${dia(i)};R$ 1.${200 + i},50`), [1200.5, 1201.5]);
+lido('fora de ordem', v(14, i => `${dia(13 - i)};${i}`), [13, 12], 'ordem');
+ok(lido('dias pulados viram vazio', v(20, i => `${dia(i > 9 ? i + 2 : i)};${i}`), [0, 1], 'saltos').vazios === 2, 'conta os vazios');
+ok(lido('mensal', v(20, i => `${mes(i)};${i}`), [0, 1]).serie.freq === 'M', 'frequência mensal');
+lido('vazios nas pontas saem', v(16, i => `${dia(i)};${i > 13 || i < 1 ? '' : i}`), [1, 2], 'pontas');
+lido('só os dias úteis', v(30, i => `${dia(i)};${i}`).split('\n').filter((_, i) => ![6, 0].includes(new Date(Date.UTC(2026, 0, 1 + i)).getUTCDay())).join('\n'), [0, 1, 4, 5], 'uteis');
+// índice, moeda e porcentagem com vírgula: o que o pandas e as planilhas gravam
+lido('pandas com índice', ',y\n' + v(14, i => `${i},${100 + i}.5`), [100.5, 101.5]); lido('índice sem cabeçalho', v(14, i => `${i},${100 + i}.5`), [100.5, 101.5], null, en);
+lido('id e valor inteiros', 'id,valor\n' + v(14, i => `${i + 1},${100 + i}`), [100, 101]); lido('índice e valor de três casas', v(14, i => `${i + 1},${100 + i}`), [100, 101], 'duas', en);
+lido('ano e valor', v(14, i => `${1990 + i},${200 + i}`), [200, 201], 'duas'); lido('ano e decimal', v(14, i => `${1990 + i},${20 + i}.5`), [20.5, 21.5]);
+lido('reais por linha', v(14, i => `R$ ${10 + i % 3},50`), [10.5, 11.5]); lido('reais com cabeçalho', 'vendas\n' + v(14, i => `R$ 1.${200 + i},56`), [1200.56, 1201.56]); lido('dólar com cabeçalho', 'sales\n' + v(14, i => `$1,${200 + i}.56`), [1200.56, 1201.56], null, en);
+lido('porcentagem desde zero', v(14, i => `${i},5%`), [.5, 1.5]); lido('milhar e decimal, sem moeda', v(14, i => i % 2 ? '950,5' : `1.${200 + i},5`), [1200.5, 950.5]); lido('decimais que não contam', v(14, i => `${10 + i},${25 + i}`), [10.25, 11.26], 'duas');
+lido('data e decimal sem cabeçalho', v(14, i => `${dia(i)},${10 + i},5`), [10.5, 11.5], 'duas'); lido('data e duas colunas', v(14, i => `${dia(i)},${10 + i},5`), [10, 11], 'duas', { virgula: 2 }); for (const [q, x] of [['inteiro', '14'], ['vazio', ''], ['n/d', 'n/d']]) for (const o of [{}, en]) lido('data e decimal, uma linha com ' + q, v(28, i => `${dia(i)},${i === 9 ? x : 10 + i + ',5'}`), [10.5, 11.5], 'duas', o);
+lido('data e decimal, linha vazia com duas vírgulas', v(28, i => `${dia(i)},${i === 9 ? ',' : 10 + i + ',5'}`), [10.5, 11.5], 'duas'); lido('data e decimal, maioria inteira', v(28, i => `${dia(i)},${10 + i}${i % 5 < 2 ? ',5' : ''}`), [10.5, 11.5, 12], 'duas');
+lido('data e inteiro, uma linha com ,,', v(28, i => `${dia(i)},${i === 9 ? ',' : 10 + i}`), [10, 11]);
+{ const a = lerSerie(v(28, i => `${dia(i)},${10 + i}${i > 5 ? ',5' : ''}`)).amostra; if (a.length !== 3 || a[2].v !== 16.5) throw new Error('a amostra não mostra a linha em dúvida'); }
+lido('data, preço com ponto e quantidade', v(24, i => `${dia(i)},${10 + i}.5,${i}`), [10.5, 11.5]); lido('data, milhar e centavos', v(24, i => `${dia(i)},1.${210 + i},56`), [1210.56, 1211.56], 'duas');
+lido('moeda em minúsculas', v(14, i => `brl ${10 + i},50`), [10.5, 11.5]);
+lido('data e reais', 'data,valor\n' + v(14, i => `${dia(i)},R$ 1.${200 + i},50`), [1200.5, 1201.5], 'virgula'); lido('data e dólar com milhar', 'date,sales\n' + v(14, i => `${dia(i)},$1,${200 + i}.50`), [1200.5, 1201.5], 'virgula', en);
+lido('código da moeda', v(14, i => `BRL ${10 + i},50`), [10.5, 11.5]); lido('taxa com data e vírgula', 'data,taxa\n' + v(14, i => `${dia(i)},${i},5%`), [.5, 1.5], 'virgula'); lido('índice alto, lido como milhar', v(14, i => `${500 + i},${100 + i}.5`), [500100.5, 501101.5], 'duas'); lido('índice alto, separado', v(14, i => `${500 + i},${100 + i}.5`), [100.5, 101.5], 'duas', { virgula: 2 });
+const troca = v(14, i => `${i + 1},${10 + i}`); lido('a pessoa separa', troca, [10, 11], 'duas', { virgula: 2 }); lido('a pessoa junta', troca, [1.1, 2.11], 'duas', { virgula: 1 }); lido('título com vírgula, juntado', 'Vendas, em reais\n' + v(14, i => `${100 + i * 2},5`), [100.5, 102.5], 'duas', { virgula: 1 });
+erra('ponto e vírgula misturados', v(14, i => i % 2 ? `1${i},5` : `1${i}.5`), 'mistura');
+erra('texto no meio', '10\n\n\n11\n\nabc\n' + v(12, () => 5), 'texto', { linha: 6, valor: 'abc' });
+erra('infinito', v(14, i => i === 3 ? 'Infinity' : i), 'texto'); erra('hexadecimal', v(14, i => i === 3 ? '0x10' : i), 'texto');
+erra('data que não existe', v(14, i => i === 4 ? '2026-02-31;4' : `${dia(i)};${i}`), 'data', { linha: 5 });
+erra('data repetida', v(14, i => `${dia(i === 5 ? 4 : i)};${i}`), 'repetida', { linhas: [5, 6] });
+erra('coluna a mais', 'data;valor\n' + v(14, i => `${dia(i)};${i}${i === 5 ? ';7' : ''}`), 'colunas', { linha: 7 }); erra('nada', '', 'curta');
+ok(igual(preencher([null, 1, null, 3, null]), [1, 1, 2, 3, 3]), 'preenche os vazios');
+console.log(falhas ? `${falhas} de ${n} falharam` : `leitura ok: ${n} casos`); process.exit(falhas ? 1 : 0);

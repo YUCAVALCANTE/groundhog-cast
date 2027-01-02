@@ -18,8 +18,8 @@
   "linhas": []
  },
  "situacao": {
-  "pt": "Próxima leva da Code Fauna, ainda sem número",
-  "en": "Next batch of Code Fauna, no number yet"
+  "pt": "Jogo nº 51 da Code Fauna",
+  "en": "Game no. 51 of Code Fauna"
  },
  "esquema": "light",
  "cores": {
@@ -36,8 +36,8 @@
    "en": "Free time series course as a game: ARIMA, Holt-Winters and Prophet · Groundhog.cast"
   },
   "desc": {
-   "pt": "Ementa de um jogo grátis para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost com defasagens e previsão conformal. Em desenho, em português e inglês.",
-   "en": "Syllabus of a free game to learn time series forecasting in Python: exponential smoothing, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost with lags and conformal prediction. In design, in Portuguese and English."
+   "pt": "Jogo grátis para aprender previsão de séries temporais em Python: suavização exponencial, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost com defasagens e previsão conformal. Em português e inglês.",
+   "en": "A free game to learn time series forecasting in Python: exponential smoothing, Holt-Winters, ARIMA, SARIMA, Prophet, XGBoost with lags and conformal prediction. In Portuguese and English."
   },
   "ensina": [
    "previsão de séries temporais",
@@ -224,8 +224,8 @@
    "en": "The Six Weeks almanac"
   },
   "texto": {
-   "pt": "Você escolhe uma série pública ou própria e uma decisão que dependa dela. Entrega limpeza, referência, dois métodos de famílias diferentes, uma faixa conferida, o custo do erro e a regra de revisão. No meio do projeto acontece uma mudança brusca, e você decide se ajusta, refaz ou suspende a previsão.",
-   "en": "You choose a public series or your own and a decision that depends on it. You deliver the cleaning, a baseline, two methods from different families, a checked range, the cost of error and a review rule. Midway through, something changes suddenly, and you decide whether to adjust, redo or suspend the forecast."
+   "pt": "Os passageiros dos voos domésticos do Brasil, mês a mês, e uma equipe para escalar. Você entrega limpeza, referência, métodos de famílias diferentes nas mesmas datas, uma faixa conferida, o custo do erro e a regra de revisão. No meio do caminho chega abril de 2020, e você decide se ajusta, refaz ou suspende a previsão. A sua própria série vai à oficina livre.",
+   "en": "Passengers on Brazil's domestic flights, month by month, and a crew to schedule. You deliver the cleaning, a baseline, methods from different families on the same dates, a checked range, the cost of error and a review rule. Midway through comes April 2020, and you decide whether to adjust, redo or suspend the forecast. Your own series goes to the open workshop."
   }
  },
  "rubrica": [
