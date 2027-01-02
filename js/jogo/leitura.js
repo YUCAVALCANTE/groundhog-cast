@@ -3,7 +3,7 @@
 const FALTA = /^(|n\/?[ad]|#n\/?[ad]|nan|null|none|nulo|vazio|[-–—?.])$/i;
 const MES = { jan: 1, feb: 2, fev: 2, mar: 3, apr: 4, abr: 4, may: 5, mai: 5, jun: 6, jul: 7, aug: 8, ago: 8, sep: 9, set: 9, oct: 10, out: 10, nov: 11, dec: 12, dez: 12 };
 const limpo = x => x.replace(/^"([\s\S]*)"$/, '$1').replace(/""/g, '"').trim();
-const semMoeda = x => x.replace(/[\s\u00a0\u202f]|R\$|US\$|[$€£%]|\b(BRL|USD|EUR|GBP)|(BRL|USD|EUR|GBP)\b/g, '').replace(/[−–](?=[\d.,])/, '-');
+const semMoeda = x => x.replace(/[\s\u00a0\u202f]|R\$|US\$|[$€£%]|\b(BRL|USD|EUR|GBP)|(BRL|USD|EUR|GBP)\b/gi, '').replace(/[−–](?=[\d.,])/, '-');
 const pareceNumero = x => /^[-+]?[\d.,]*\d[\d.,]*(e[-+]?\d+)?$/i.test(semMoeda(x));
 function partir(l, sep) { // respeita as aspas: "1.234,5" é uma casa só
   if (!sep) return [limpo(l)]; if (sep === ' ') return l.split(/\s+/).map(limpo);
@@ -16,11 +16,11 @@ function separador(ls, pedido) {
   if (maioria(ls, l => l.includes(';'))) return { sep: ';' }; if (maioria(ls, l => l.includes('\t'))) return { sep: '\t' };
   const cab = partir(ls[0], ','), temCab = ls.length > 1 && cab.every(x => !pareceNumero(x) && !lerData(x, false) && !lerData(x, true)), corpo = temCab ? ls.slice(1) : ls, com = corpo.filter(l => l.includes(','));
   if (com.length > corpo.length / 2) {
-    const P = com.map(l => partir(l, ',')).filter(p => p.length > 1); if (!P.length) return { sep: null }; if (pedido) return { sep: pedido === 2 ? ',' : null, duvida: true };
-    const um = P.map(p => p[0]), dois = P.every(p => p.length === 2), inteiro = um.every(x => /^\d+$/.test(x)), conta = inteiro && um.every((x, i) => i ? +x === +um[i - 1] + 1 : +x < 2 || +x > 1499 && +x < 2100);
+    const P = com.map(l => partir(l, ',')).filter(p => p.length > 1); if (!P.length) return { sep: null }; const dois = P.every(p => p.length === 2); if (pedido && dois) return { sep: pedido === 2 ? ',' : null, duvida: true };
+    const um = P.map(p => p[0]), inteiro = um.every(x => /^\d+$/.test(x)), conta = inteiro && um.every((x, i) => i ? +x === +um[i - 1] + 1 : +x < 2 || +x > 1499 && +x < 2100);
     if (temCab && cab.length > 1) return { sep: ',', duvida: dois && inteiro && !conta && P.every(p => /^\d+$/.test(p[1])) }; // "id,valor" e ",y" mandam no resto
     const so = f => com.every(l => f.test(limpo(l))); // a linha inteira é um número só: moeda, porcentagem, milhar com decimal
-    if (so(/^[-−–]?\s*(R\$|US\$|[$€£]|BRL|USD|EUR|GBP)\s*[-−–]?\d[\d.,\s\u00a0]*$/) || so(/^[-−–]?\d[\d.,]*\s*(%|€|BRL|USD|EUR|GBP)$/) || so(/^[-−–]?\d{1,3}(\.\d{3})*,\d+$/) && com.some(l => l.includes('.'))) return { sep: null };
+    if (so(/^[-−–]?\s*(R\$|US\$|[$€£]|BRL|USD|EUR|GBP)\s*[-−–]?\d[\d.,\s\u00a0]*$/i) || so(/^[-−–]?\d[\d.,]*\s*(%|€|BRL|USD|EUR|GBP)$/i) || so(/^[-−–]?\d{1,3}(\.\d{3})*,\d+$/) && com.some(l => l.includes('.'))) return { sep: null };
     const sobe = dois && inteiro && um.length > 2 && um.every((x, i) => !i || +x === +um[i - 1] + 1), nomeNum = dois && um.every(x => /[a-z]\W*\d+$/i.test(x) && !lerData(x, false)); // ambíguo: a tela pergunta
     if (conta) return { sep: ',', duvida: dois && P.every(p => /^\d+$/.test(p[1])) };
     if (!so(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/) && (maioria(P, p => p.length > 2) || maioria(um, x => !/^-?\d+$/.test(x)))) return { sep: ',', duvida: nomeNum };
@@ -66,8 +66,11 @@ export function lerSerie(txt, { en = false, coluna = null, virgula = null } = {}
   if (!R.length) return { erro: 'curta' };
   const conta = {}; R.forEach(r => { conta[r.c.length] = (conta[r.c.length] || 0) + 1; });
   let k = cab ? cab.c.length : +Object.entries(conta).sort((a, b) => b[1] - a[1])[0][0];
+  // "2026-01-01,10,5" sem cabeçalho: duas colunas de números ou um decimal? Em português, o palpite é o decimal, e a tela deixa trocar
+  const resto = /^\d+(\.\d+)?\s*(%|€|BRL|USD|EUR|GBP)?$/i, antes = /^(R\$|US\$|[$€£]|BRL|USD|EUR|GBP)?\s*-?[\d.]+$/i;
+  if (sep === ',' && !cab && k === 3 && R.every(r => r.c.length === 3 && ehData(r.c[0]) && antes.test(r.c[1]) && resto.test(r.c[2]))) { const junta = virgula ? virgula === 1 : !en || R.some(r => /[^\d.]/.test(r.c[1] + r.c[2])); if (junta) { R.forEach(r => r.c.splice(1, 2, `${r.c[1]},${r.c[2]}`)); k = 2; } avisos.push({ t: 'duas', n: junta ? 1 : 2 }); }
   // vírgula separando as colunas e também a casa decimal: "2026-01-01,10,5" com cabeçalho de duas colunas
-  if (sep === ',' && cab && R.some(r => r.c.length === k + 1)) { R.forEach(r => { if (r.c.length === k + 1 && /^-?\d+$/.test(r.c[k - 1]) && /^\d+\s*%?$/.test(r.c[k])) r.c.splice(k - 1, 2, `${r.c[k - 1]},${r.c[k]}`); }); avisos.push({ t: 'virgula' }); }
+  if (sep === ',' && cab && R.some(r => r.c.length === k + 1)) { R.forEach(r => { if (r.c.length === k + 1 && antes.test(r.c[k - 1]) && resto.test(r.c[k])) r.c.splice(k - 1, 2, `${r.c[k - 1]},${r.c[k]}`); }); avisos.push({ t: 'virgula' }); }
   R.forEach(r => { while (r.c.length > k && r.c[r.c.length - 1] === '') r.c.pop(); while (r.c.length < k) r.c.push(''); });
   const sobra = R.find(r => r.c.length > k); if (sobra) return { erro: 'colunas', linha: sobra.n, tem: sobra.c.length, espera: k };
   const col = i => R.map(r => r.c[i]), cheias = i => col(i).filter(x => !FALTA.test(x)), todas = Array.from({ length: k }, (_, i) => i);
