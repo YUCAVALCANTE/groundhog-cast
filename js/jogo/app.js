@@ -1,5 +1,6 @@
 // Groundhog.cast: abertura do jogo, rotas e telas (o livro com uma cena de papel por mundo, caderno, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/oficina  #/marmota  #/fontes
+import { aindaFechada } from './cuidados.js';
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, rico, fala, anunciar, limpar, rodape, cena, bicho, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
@@ -145,7 +146,7 @@ function prateleira() {
 // ---------- um mundo: a página com as três missões ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
-  if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
+  if (!m || !mundoLiberado(C, m)) { if (m) aindaFechada(); location.replace('#/'); return; }
   const pronto = feitasNoMundo(m) === m.missoes.length;
   limpar(raiz).append(h('div', { class: 'pagina larga' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'papel mundo' }, h('div', { class: 'mundo-topo' }, h('figure', { class: 'mundo-fig', 'aria-hidden': 'true' }, cena(m.numero, pronto ? 'pronto' : 'aberto'), bicho(C.missoes[m.missoes[m.missoes.length - 1]].quem)),
